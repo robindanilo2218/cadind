@@ -65,8 +65,8 @@ self.addEventListener("fetch", function (e) {
   if (url.origin !== self.location.origin) return;
   if (req.mode === "navigate") { e.respondWith(pagina()); return; }
   if (/\/sw\.js$/.test(url.pathname)) return;
-  /* los catálogos de las tiendas (carpeta «catalogos»): primero la red, así llegan los precios nuevos; sin internet, la última copia */
-  if (/\/catalogos\//.test(url.pathname)) {
+  /* los catálogos de las tiendas («catalogos») y las máquinas («maquinas»): primero la red, así llega lo nuevo; sin internet, la última copia */
+  if (/\/(catalogos|maquinas)\//.test(url.pathname)) {
     e.respondWith(fetch(req, { cache: "no-cache" }).then(function (r) {
       if (r && r.ok && r.type === "basic") {
         var copia = r.clone();

@@ -178,6 +178,7 @@ function drawPlan(g,screen){
     if(sp.dim.length){var gd=dimOf(gl,key);sp.dim.forEach(function(o){fn(gd,o)})}
   }
   hshDraw(g,screen,refs,layer,each);       // piezas de otras hojas que se ven también en esta: debajo de todo lo de esta hoja
+  if(esqAny()){var gle=layer("esq");if(gle)drawEsq(gle)}       // el esquema de máquinas y gabinetes (maquinas.js)
   var gl=layer("wall");
   if(gl){
     var sw=split(S.walls);
@@ -200,7 +201,7 @@ function drawPlan(g,screen){
   gl=layer("fle");if(gl&&arAny())each(gl,"fle",S.dims.filter(arIs),function(q,d){srand(hashStr(d.id));drawArrow(q,d)});
   if(screen&&!MOSQ)drawLinkMode(g);
   if(screen&&showNums&&!MOSQ)drawNums(g);
-  srand(4242);drawLegend(g,refs);
+  if(!(esqAny()&&!S.syms.length)){srand(4242);drawLegend(g,refs)}   // una hoja de esquema sin símbolos de casa no lleva la leyenda de casa
   drawHojaTag(g);
   drawMarks(g);
   if(screen&&!MOSQ)snHost(g,refs);      // al final: las burbujas de los símbolos que no caben van encima de todo

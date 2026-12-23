@@ -32,7 +32,8 @@ function blankContent(){
 }
 /* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */
 function cloneContent(){
-  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr}));
+  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,esq:S.esq}));
+  if(c.esq)c.esq.forEach(function(e){e.id=newId("q")});
   var nm={},wm={},nodes={};
   Object.keys(c.nodes).forEach(function(k){var n=newId("n");nm[k]=n;nodes[n]=c.nodes[k]});
   c.nodes=nodes;

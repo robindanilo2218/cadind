@@ -15,6 +15,7 @@
    Los botones de siempre (barra de arriba y herramientas de abajo) se pueden volver a poner en Ajustes › Pantalla › «Completa». */
 var DK={lv:0,cat:"",last:"ele",noClick:0,top:0,tip:0},DKEL=null,DKMAP={};
 var DKI={
+  maq:'<path d="M4 4h16v16H4z"/><path d="M8 4v6M16 4v6M8 14v6M16 14v6"/><circle cx="8" cy="12" r="1.6"/><circle cx="16" cy="12" r="1.6"/>',
   rec:'<path d="M4 19c3-9 7 3 10-6s4-6 6-8"/><circle cx="4" cy="19" r="1.4"/><circle cx="20" cy="5" r="1.4"/>',
   car:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
   uni:'<path d="M12 3v4"/><rect x="9.5" y="7" width="5" height="4" rx=".6"/><path d="M12 11v3M5 14h14M5 14v6M12 14v6M19 14v6"/>',
@@ -127,7 +128,8 @@ function dkData(cat){
       [dkA("Recorrido",DKI.rec,function(){openRec()}),
        dkA("Cargas",DKI.car,function(){showTab("list");setListMode("car")}),
        dkA("Unifilar",DKI.uni,function(){showTab("list");setListMode("uni")}),
-       dkA("Normas",DKI.nor,function(){openNormas()})]
+       dkA("Normas",DKI.nor,function(){openNormas()}),
+       dkA("Máquinas",DKI.maq,function(){openMaquinas()})]
     ];
     case"civ":return[
       ["wall","room","win","door"].map(dkT).concat([dkO("gra")]),

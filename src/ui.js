@@ -187,7 +187,7 @@ function render(){
 function schedule(){if(rafId)return;rafId=requestAnimationFrame(function(){rafId=0;render()})}
 function selObj(){
   if(!sel)return null;
-  var a={sym:S.syms,win:S.wins,wall:S.walls,txt:S.txts,dim:S.dims,obj:S.objs,pipe:S.pipes,ter:S.terr}[sel.kind];
+  var a={sym:S.syms,win:S.wins,wall:S.walls,txt:S.txts,dim:S.dims,obj:S.objs,pipe:S.pipes,ter:S.terr,esq:S.esq}[sel.kind];
   return a?byId(a,sel.id):null;
 }
 function selMid(){
@@ -198,11 +198,13 @@ function selMid(){
   if(sel.kind==="win"){var s=winSpan(o);return s&&{x:(s.x1+s.x2)/2,y:(s.y1+s.y2)/2}}
   if(sel.kind==="dim"||sel.kind==="pipe")return{x:(o.x1+o.x2)/2,y:(o.y1+o.y2)/2};
   if(sel.kind==="ter"){var tc=terrCentro(o.pts);return{x:tc.x,y:tc.y}}
+  if(sel.kind==="esq")return esqMid(o);
   return null;
 }
 function handlePts(){
   var o=selObj();if(!o)return[];
   if(sel.kind==="ter")return terrHandles(o);
+  if(sel.kind==="esq")return esqHandles(o);
   if(sel.kind==="wall"){var g=wallGeom(o);return g?[{h:"a",x:g.A.x,y:g.A.y},{h:"b",x:g.B.x,y:g.B.y}]:[]}
   if(sel.kind==="win"){var s=winSpan(o);return s?[{h:"s",x:s.x1,y:s.y1},{h:"e",x:s.x2,y:s.y2}]:[]}
   if(sel.kind==="dim"||sel.kind==="pipe"){
@@ -255,6 +257,8 @@ function selMark(sk,o,multi){
     pipeMark(o,multi);
   }else if(sk==="ter"){
     terrMark(o);
+  }else if(sk==="esq"){
+    esqMark(o);
   }
 }
 function renderOverlay(){
@@ -358,6 +362,7 @@ function pickObj(p,any){
     d=dist(p.x,p.y,o.x,o.y);if(d<=symHitR(o)&&d<=bd){bd=d;best={kind:"sym",id:o.id}}
   }
   if(best)return best;
+  best=esqPick(p,any);if(best)return best;
   var pad=Math.max(3,6/k);
   for(i=S.txts.length-1;i>=0;i--)if(objOn("txt",S.txts[i],any)&&hitTxt(S.txts[i],p,pad))return{kind:"txt",id:S.txts[i].id};   // el título de la hoja tiene su capa («Título»)
   var tl=Math.max(8,13/k);
@@ -414,6 +419,7 @@ function startMove(kind,obj,p){
   if(kind==="dim")return{kind:"dimmove",o:obj,p0:p,s:{x1:obj.x1,y1:obj.y1,x2:obj.x2,y2:obj.y2}};
   if(kind==="pipe")return{kind:"pipemove",o:obj,p0:p,s:{x1:obj.x1,y1:obj.y1,x2:obj.x2,y2:obj.y2}};
   if(kind==="ter")return terrMoveStart(obj,p);
+  if(kind==="esq")return esqMoveStart(obj,p);
   return{kind:"pan"};
 }
 function cloneGeo(){return JSON.parse(JSON.stringify({nodes:S.nodes,wins:S.wins}))}
@@ -438,6 +444,7 @@ function onDown(e){
       else if(sel.kind==="dim"){drag={kind:"dimend",o:o0,h:hd.h,sync:dimSynced(o0)};if(afOn()&&!o0.ar)drag.lk=afDimLine(o0,hd.h)}
       else if(sel.kind==="pipe")drag={kind:"pipeend",o:o0,h:hd.h};
       else if(sel.kind==="ter")drag=terrHandleDown(o0,hd);
+      else if(sel.kind==="esq")drag={kind:"esqpt",o:o0,i:+hd.h.slice(1)};
       return;
     }
     var o=pickObj(p);
@@ -452,7 +459,7 @@ function onDown(e){
       var gs=was?null:groupSet(o);
       if(gs){selectMulti(gs,true);drag=startMultiMove(p,o);drag.fresh=true;return}
       selectObj(o,true);
-      if(o.kind==="sym"||o.kind==="txt"||o.kind==="win"||o.kind==="obj"||was)drag=startMove(o.kind,selObj(),p);
+      if(o.kind==="sym"||o.kind==="txt"||o.kind==="win"||o.kind==="obj"||o.kind==="esq"||was)drag=startMove(o.kind,selObj(),p);
       else drag=panDrag(false);
     }else drag=panDrag(true);
   }else if(TOOL==="multi"){
@@ -538,6 +545,8 @@ function onMove(e){
     case "pipemove":
       var pdx=snapTo(p.x-drag.p0.x,5),pdy=snapTo(p.y-drag.p0.y,5);
       o.x1=drag.s.x1+pdx;o.y1=drag.s.y1+pdy;o.x2=drag.s.x2+pdx;o.y2=drag.s.y2+pdy;schedule();break;
+    case "esqmove":esqMoveTo(drag,p);schedule();break;
+    case "esqpt":esqPtTo(drag,p);schedule();break;
     case "tvert":terrDragVert(drag,p);schedule();break;
     case "tmove":terrDragMove(drag,p);schedule();break;
     case "newpipe":drag.b=pipeSnap(p,drag.a);lgFollow(drag);renderOverlay();break;
@@ -730,6 +739,7 @@ function deleteSel(){
     case "wall":deleteWall(o.id);break;
     case "pipe":pipeDel(o);break;
     case "ter":S.terr=S.terr.filter(function(x){return x!==o});if(!S.terr.length)delete S.terr;break;
+    case "esq":esqDel(o);break;
   }
   sel=null;commit();
 }
@@ -741,6 +751,7 @@ function dupSel(){
     var c2=JSON.parse(JSON.stringify(o));c2.id=newId("t");delete c2.g;hshStrip(c2);lyrCopy(o,c2);c2.x=o.x+10;c2.y=o.y+20;c2.ch=0;S.txts.push(c2);lyrSeqReset();commit();selectObj({kind:"txt",id:c2.id});
   }else if(sel.kind==="obj"){objDup(o)}
   else if(sel.kind==="pipe"){pipeDup(o)}
+  else if(sel.kind==="esq"){esqDup(o)}
   else if(sel.kind==="dim"){
     var c3=JSON.parse(JSON.stringify(o));c3.id=newId("d");delete c3.g;lyrCopy(o,c3);
     c3.x1=r1(o.x1+25);c3.y1=r1(o.y1+25);c3.x2=r1(o.x2+25);c3.y2=r1(o.y2+25);
@@ -952,6 +963,7 @@ function renderInspBase(){
   else if(kind==="obj"){title=obName(o);sub=lenText(o.w)+" × "+lenText(o.h)}
   else if(kind==="pipe"){title="Tubería · "+pipeKind(o.k).n;sub=pipeSub(o)}
   else if(kind==="ter"){title=o.n||"Terreno";sub=terrSub(o)}
+  else if(kind==="esq"){title="Esquema · "+esqTitle(o);sub=esqSub(o)}
   if(o.g&&groupSet({kind:kind,id:o.id}))sub=(sub?sub+" · ":"")+"en un grupo";
   ti.appendChild(h("span",{text:title}));if(sub)ti.appendChild(h("i",{text:sub}));
   var oc=objCan(kind,o.id),hb=h("span",{class:"hb"});
@@ -1049,8 +1061,10 @@ function renderInspBase(){
     pipeInsp(box,o);
   }else if(kind==="ter"){
     terrInsp(box,o);
+  }else if(kind==="esq"){
+    esqInsp(box,o);
   }
-  if(adjOpen&&!calib&&kind!=="pipe"&&kind!=="ter")box.appendChild(adjBlock(kind,o));
+  if(adjOpen&&!calib&&kind!=="pipe"&&kind!=="ter"&&kind!=="esq")box.appendChild(adjBlock(kind,o));
 }
 /* actualiza los números de la barra mientras se arrastra (sin reconstruirla) */
 function syncInsp(){
@@ -1099,6 +1113,7 @@ function openMenu(){
   item("Materiales y precios…",function(){matOpen()});
   item("Cuartos y pintura…",function(){roomsDlg()});
   item("Terreno (linderos)…",function(){openTerreno()});
+  item("Máquinas y gabinetes…",function(){openMaquinas()});
   item("Normas y cálculos (NEC, NFPA)…",function(){openNormas()});
   item("Cómo se usa",function(){openHelp()});
   if(tkPc())item("Teclas del ordenador…",function(){openTeclas()},0,"teclas");

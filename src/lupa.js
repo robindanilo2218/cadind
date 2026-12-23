@@ -43,6 +43,8 @@ function lupaFocus(d){
     case "newwall":case "newdim":case "newpipe":return d.b||d.a;
     case "pipeend":return d.h==="1"?{x:d.o.x1,y:d.o.y1}:{x:d.o.x2,y:d.o.y2};
     case "pipemove":return{x:(d.o.x1+d.o.x2)/2,y:(d.o.y1+d.o.y2)/2};
+    case "esqmove":return esqMid(d.o);
+    case "esqpt":return d.o.p[d.i]?{x:d.o.p[d.i][0],y:d.o.p[d.i][1]}:null;
     case "node":n=S.nodes[d.id];return n?{x:n.x,y:n.y}:null;
     case "dimend":return d.h==="1"?{x:d.o.x1,y:d.o.y1}:{x:d.o.x2,y:d.o.y2};
     case "winend":s=winSpan(d.o);return s?(d.h==="s"?{x:s.x1,y:s.y1}:{x:s.x2,y:s.y2}):null;

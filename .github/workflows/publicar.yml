@@ -1,0 +1,74 @@
+name: Publicar
+
+# Cada vez que se guarda un cambio aquí, y cada 6 horas para traer lo nuevo de cad:
+# arma la app, guarda index.html y sw.js, y la publica en el enlace.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+  public:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publicar
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.sitio.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Traer lo nuevo de cad
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash tools/traer_cad.sh
+
+      - name: Armar la app
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 build.py
+          node tools/revisar_js.js
+          git add index.html sw.js
+          git diff --cached --quiet || git commit -q -m "Armar la app"
+          git push origin HEAD:main
+
+      - name: Ver si el enlace ya está encendido
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
+            echo "si=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Falta encender GitHub Pages (Settings, Pages, Source: GitHub Actions)"
+          fi
+
+      - name: Juntar lo que se publica
+        if: steps.pages.outputs.si
+        run: |
+          mkdir sitio
+          cp -r index.html sw.js manifest.webmanifest icons catalogos maquinas sitio/
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.si
+        with:
+          path: sitio
+
+      - uses: actions/deploy-pages@v5
+        id: sitio
+        if: steps.pages.outputs.si

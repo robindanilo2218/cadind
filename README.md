@@ -1,10 +1,13 @@
-# cad
+# cadind
 
-Little cad for domestic electrician.
+Plano Pro, versión de pruebas: https://robindanilo2218.github.io/cadind/
+
+- **Editar:** abre un archivo de `src/`, toca el lápiz, cambia y guarda con «Commit changes». En un par de minutos el enlace trae el cambio. `index.html` y `sw.js` se arman solos: no se editan a mano.
+- **Lo nuevo de cad:** entra solo cada 6 horas. Para traerlo ya: pestaña **Actions › Publicar › Run workflow**. Tus cambios se conservan.
+- **Lo que Pro agrega sobre cad:** «Máquinas y gabinetes» (`src/maquinas.js`, `src/maqlista.js`).
+- **Todo lo que esté aquí lo puede ver cualquiera.** No pongas planos de clientes, máquinas de la planta ni contraseñas.
 
 **Editor de plano eléctrico**: del croquis de campo al plano limpio, con lista de materiales y medidas para CAD.
-
-Sitio previsto: **plano.crgm.systems**
 
 ---
 
@@ -1236,6 +1239,6 @@ Los valores esperados están desactualizados. No son errores del editor.
 
 ## Letras y licencias
 
-El código va con la licencia GPL-3.0 (archivo `LICENSE`).
+**Plano Pro** es de uso cerrado: todos los derechos reservados (archivo `LICENSE`). Viene de la versión libre `cad` (GPL-3.0), del mismo autor.
 
 Las letras son **Patrick Hand** y **Caveat**, bajo licencia SIL OFL 1.1. Sus licencias completas están en `fonts/`.

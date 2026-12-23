@@ -4,7 +4,7 @@
    Capas propias: cada grupo con nombre también se puede ocultar o bloquear (lo guardado queda en este aparato).
    «Título» es el título, el subtítulo, las notas y la firma de la hoja (los textos de la hoja); «Textos» son los demás. «Solo el plano» bloquea
    el título y los cuartos de un toque, y «Mover el plano» (las cuatro flechas) mueve todo lo que no esté bloqueado ni oculto. */
-var LAYERS=[["sym","Símbolos"],["box","Cajas"],["rec","Recorrido"],["tit","Título"],["txt","Textos"],["dim","Medidas"],["fle","Flechas"],["win","Ventanas"],["wall","Paredes"],["room","Cuartos"],["obj","Muebles"],["ter","Terreno"]];
+var LAYERS=[["sym","Símbolos"],["box","Cajas"],["rec","Recorrido"],["tit","Título"],["txt","Textos"],["dim","Medidas"],["fle","Flechas"],["win","Ventanas"],["wall","Paredes"],["room","Cuartos"],["obj","Muebles"],["ter","Terreno"],["esq","Esquema"]];
 var LKEY=KEY+"-capas";
 function layerName(k){for(var i=0;i<LAYERS.length;i++)if(LAYERS[i][0]===k)return LAYERS[i][1];return k}
 function loadLayers(){
@@ -91,7 +91,8 @@ function setLayer(k,field,val){LAY[field][k]=val?1:0;layersChanged()}
 /* las capas de tubería salen en el panel (y en los atajos) solo si ya hay tubos de ese tipo, o si quedaron ocultas o bloqueadas */
 function layerListed(k){
   if(k==="ter")return terrAny()||!!LAY.hide[k]||!!LAY.lock[k];     // «Terreno» sale en el panel cuando hay terreno (o quedó oculta o bloqueada)
-  if(k==="fle")return arAny()||!!LAY.hide[k]||!!LAY.lock[k];     // «Flechas» sale en el panel cuando hay flechas (o quedó oculta o bloqueada)
+  if(k==="fle")return arAny()||!!LAY.hide[k]||!!LAY.lock[k];
+  if(k==="esq")return esqAny()||!!LAY.hide[k]||!!LAY.lock[k];     // «Esquema» sale cuando la hoja tiene esquema de máquina (o quedó oculta o bloqueada)     // «Flechas» sale en el panel cuando hay flechas (o quedó oculta o bloqueada)
   return k.indexOf("tub")!==0||!!LAY.hide[k]||!!LAY.lock[k]||pipeUsed(k.slice(3));
 }
 function layerPreset(only){
