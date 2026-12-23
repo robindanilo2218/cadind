@@ -1,7 +1,7 @@
 name: Publicar
 
 # Cada vez que se guarda un cambio aquí, y cada 6 horas para traer lo nuevo de cad:
-# arma la app, guarda index.html y sw.js, y la publica en el enlace.
+# arma la app, guarda index.html y sw.js, y refresca el enlace.
 on:
   push:
     branches: [main]
@@ -13,16 +13,13 @@ on:
 permissions:
   contents: write
   pages: write
-  id-token: write
 
 concurrency:
   group: publicar
 
 jobs:
-  armar:
+  publicar:
     runs-on: ubuntu-latest
-    outputs:
-      si: ${{ steps.pages.outputs.si }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -46,35 +43,10 @@ jobs:
           git diff --cached --quiet || git commit -q -m "Armar la app"
           git push origin HEAD:main
 
-      - name: Ver si el enlace ya está encendido
-        id: pages
+      # el enlace sale de la rama main; un cambio subido desde aquí no lo refresca solo, hay que pedirlo
+      - name: Refrescar el enlace
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
-            echo "si=1" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::Falta encender GitHub Pages (Settings, Pages, Source: GitHub Actions)"
-          fi
-
-      - name: Juntar lo que se publica
-        if: steps.pages.outputs.si
-        run: |
-          mkdir sitio
-          cp -r index.html sw.js manifest.webmanifest icons catalogos maquinas sitio/
-
-      - uses: actions/upload-pages-artifact@v5
-        if: steps.pages.outputs.si
-        with:
-          path: sitio
-
-  publicar:
-    needs: armar
-    if: needs.armar.outputs.si
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.sitio.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v5
-        id: sitio
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null \
+            || echo "::notice::Falta encender el enlace: Settings, Pages, Branch: main, Save"
