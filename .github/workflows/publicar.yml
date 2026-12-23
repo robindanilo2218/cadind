@@ -19,11 +19,10 @@ concurrency:
   group: publicar
 
 jobs:
-  publicar:
+  armar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.sitio.outputs.page_url }}
+    outputs:
+      si: ${{ steps.pages.outputs.si }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -69,6 +68,13 @@ jobs:
         with:
           path: sitio
 
+  publicar:
+    needs: armar
+    if: needs.armar.outputs.si
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.sitio.outputs.page_url }}
+    steps:
       - uses: actions/deploy-pages@v5
         id: sitio
-        if: steps.pages.outputs.si
