@@ -1,9 +1,9 @@
 # cadind
 
-Plano Pro, versión de pruebas: https://robindanilo2218.github.io/cadind/
+Plano Pro, versión de pruebas: https://planopro.crgm.systems
 
-- **Editar:** abre un archivo de `src/`, toca el lápiz, cambia y guarda con «Commit changes». En un par de minutos el enlace trae el cambio. `index.html` y `sw.js` se arman solos: no se editan a mano.
-- **Lo nuevo de cad:** entra solo cada 6 horas. Para traerlo ya: pestaña **Actions › Publicar › Run workflow**. Tus cambios se conservan.
+- **Editar:** abre un archivo de `src/`, toca el lápiz, cambia y guarda con «Commit changes». `index.html` y `sw.js` no se editan a mano: los arma `python3 build.py`. Claude lo hace en su entorno una vez al día, o cuando se lo pidas, y entonces el cambio sale en el enlace.
+- **Lo nuevo de cad:** Claude lo trae en esa misma revisión con `bash tools/traer_cad.sh`. Tus cambios se conservan. Aquí no se usan tareas de GitHub Actions.
 - **Lo que Pro agrega sobre cad:** «Máquinas y gabinetes» (`src/maquinas.js`, `src/maqplano.js`, `src/maqlista.js`). Carga el `.json` de una máquina o un plano guardado, también desde «Guardar y abrir».
 - **Todo lo que esté aquí lo puede ver cualquiera.** No pongas planos de clientes, máquinas de la planta ni contraseñas.
 
