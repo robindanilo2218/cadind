@@ -260,6 +260,13 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 @media(max-width:380px){#insp{gap:6px}#insp>.bt:not(.mini):not(.sq){padding:0 9px;font-size:13px}}
 #toast{position:absolute;left:50%;top:52px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 14px;border-radius:12px;background:#1d2742;color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
 #toast{pointer-events:none}
+#bkBar{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 16px);padding:6px 6px 6px 12px;border-radius:14px;background:var(--bar);border:1.5px solid #f59e0b;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:13px;line-height:1.25;color:var(--text)}
+#bkBar[hidden]{display:none}
+#bkBar span{min-width:0}
+#bkBar .bt{flex:none}
+#app.dk #bkBar{top:60px}
+#dockT .dt.pend::after,#bMenu.pend::after{content:"";position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:5px;background:#f59e0b}
+#bMenu{position:relative}
 #toast button{border:0;background:transparent;color:#ffd27a;font-weight:700;font-size:14px;padding:0;pointer-events:auto}
 #tools{flex:none;display:flex;gap:2px;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line);scrollbar-width:none;touch-action:pan-x}
 #tools::-webkit-scrollbar{display:none}
@@ -519,7 +526,8 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #app.cp #pillsL{right:82px;gap:6px}
 #app.cp #zoomBtns{gap:4px;right:6px;bottom:6px}
 #app.cp #insp{padding:6px 7px;gap:5px 6px}
-#app.cp #insp>.bt:not(.mini):not(.sq){height:33px;padding:0 9px;font-size:13.5px}
+#app.cp #insp>.bt:not(.mini):not(.sq){height:33px;padding:0 7px;font-size:13.5px}
+#app.cp #insp>.bt.tg:not(.mini):not(.sq){padding-left:40px}
 #app.solo #top,#app.solo #hojas,#app.solo #tools{display:none}
 #soloBar{position:absolute;left:50%;bottom:calc(7px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:8px}
 #app.solo #soloBar{display:flex}
@@ -585,6 +593,43 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #dockT #dtP{width:auto;min-width:40px;padding:0 8px;border-radius:18px;font-size:12.5px;font-weight:700;color:#0f766e;white-space:nowrap}
 #dockT #dtP.cnt{padding-right:19px}
 #dockT #dtP b{background:#0f766e}
+#dockT #dtRv b{background:#d9480f}
+#rvBar{position:absolute;left:8px;right:8px;top:52px;max-width:520px;margin:0 auto;z-index:5;padding:8px 10px;border-radius:14px;background:var(--bar);border:1.5px solid #f59e0b;box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:13.5px;line-height:1.3;color:var(--text)}
+#app.dk #rvBar{top:60px}
+#rvBar[hidden]{display:none}
+#rvBar.s1{border-color:#d9480f}
+#rvBar p{margin:0 0 4px}
+#rvBar .rvw{font-size:12px;opacity:.75}
+#rvBar .acts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;justify-content:flex-start}
+#rvBar:not([hidden])~#bkBar{display:none}
+.rvring{animation:rvp 1.4s ease-in-out infinite}
+@keyframes rvp{50%{fill-opacity:.35;stroke-opacity:.4}}
+#bCot{font:700 14px system-ui,sans-serif;margin:2px 0 8px}
+.cqbox .cqg{display:flex;flex-wrap:wrap;gap:6px 8px}
+.cqf{display:flex;flex-direction:column;gap:2px;flex:1 1 40%;min-width:0;font-size:12px;color:#667089}
+.cqf.ancho{flex-basis:100%}
+.cqf input,.cqf textarea,.cqmo input,.cqex input{font:inherit;font-size:16px;border:1px solid #cfd6e6;border-radius:9px;padding:7px 9px;background:#fff;color:#1f2937;min-width:0;width:100%;box-sizing:border-box}
+#dlg .cqf textarea{height:96px;font:14px/1.35 inherit}
+#dlg .cqbox .acts.l{margin-top:10px}
+.cqdet summary{font-weight:700;padding:6px 0;cursor:pointer}
+.cqlogo{max-height:44px;max-width:130px;border:1px solid #e5e7eb;border-radius:6px}
+.cqmo{display:grid;grid-template-columns:1fr auto 80px 84px;align-items:center;gap:6px;margin:5px 0;font-size:13.5px}
+.cqmo b{text-align:right;font-size:13px}
+.cqm{font-size:13px;color:#667089}
+.cqex{display:grid;grid-template-columns:1fr auto 84px auto;align-items:center;gap:6px;margin:5px 0}
+.cqaviso{display:flex;align-items:center;gap:8px;justify-content:space-between;background:rgba(245,158,11,.12);border-radius:10px;padding:6px 9px;font-size:13px;margin:6px 0}
+.cqtot{margin:10px 0;padding:8px 12px;border-radius:12px;background:#eef2ff}
+.cqtot p{display:flex;justify-content:space-between;margin:2px 0;font-size:14px}
+.cqtot .cqgran{font-size:20px;font-weight:800;color:#1d3a8a}
+.cqwa{text-decoration:none;display:inline-flex;align-items:center}
+.cqpag{display:block;width:100%;margin:8px 0;border:1px solid #d1d5db;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.rvres{font-weight:700}
+.rvit{display:block;border-left:4px solid #f59e0b;border-radius:10px;background:rgba(245,158,11,.08);padding:7px 9px;margin:8px 0}
+.rvit.s1{border-left-color:#d9480f;background:rgba(217,72,15,.08)}
+.rvit p{margin:0}
+.rvit .rvt{font-weight:600}
+.rvit .rvw{font-size:12.5px;opacity:.75;margin:2px 0 0}
+.rvit .acts{margin-top:6px;justify-content:flex-start}
 #app.dk:not(.ls) #top,#app.dk #tools,#app.dk #pillsL,#app.dk #layBtn{display:none}
 #app.dk:not(.ls) #hojas{display:none}
 #app.dk:not(.ls).dkt #hojas{display:flex;position:absolute;left:8px;right:8px;top:54px;z-index:6;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(20,30,50,.28)}
@@ -651,6 +696,11 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #insp .tjr .tjr2{flex:1 1 150px;font-size:12px;color:var(--mut);line-height:1.3}
 #insp .tjr .tjr3{flex:1 1 100%;font-size:12px;color:var(--text);line-height:1.3;font-weight:600}
 #insp .rvr,#dlg .rvr,#insp .tbr,#dlg .tbr{flex:1 1 100%;display:flex;align-items:center;gap:8px;margin:2px 0 0}
+#insp .tbr,#dlg .tbr{flex-wrap:wrap}
+#insp .luzrg,#dlg .luzrg{flex:1 1 100%;margin:2px 0 0}
+#insp .luzrg .fine,#dlg .luzrg .fine{margin:3px 0 0;font-size:12px;line-height:1.3}
+#dlg .luzrg{margin:0 0 10px}
+#insp:not(.tj)>.bt.tg{flex:none}
 #insp .rvl,#dlg .rvl{flex:none;font-size:13px;font-weight:700;color:var(--mut)}
 #insp .rvs,#dlg .rvs{flex:1;margin:0;max-width:none;gap:4px}
 #insp .rvs button,#dlg .rvs button{height:34px;min-width:0;padding:0 6px;font-size:13.5px;border-radius:10px}
@@ -985,6 +1035,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
       <div class="page" id="listPage">
         <h1>Lista de materiales</h1>
         <div class="sub0">instalación eléctrica · se arma sola con los símbolos del plano</div>
+        <button type="button" class="bt on" id="bCot">Cotización para el cliente</button>
         <div id="bom"></div>
       </div>
       <div class="page" id="prPage" hidden></div>
@@ -1304,7 +1355,7 @@ function ensureShape(st){
   st.wins=arrOf(st.wins).filter(function(v){return v&&okId(v.id)&&wid[v.w]&&okN(v.off)&&okN(v.len)});
   st.wins.forEach(winClean);
   st.syms=arrOf(st.syms).filter(function(s){return s&&okId(s.id)&&SYMNAME[s.t]&&okN(s.x)&&okN(s.y)});
-  st.syms.forEach(function(s){motClean(s);tfClean(s);if(!tsOk(s.ts))delete s.ts;else s.ts=Math.round(s.ts*100)/100;if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah});
+  st.syms.forEach(function(s){motClean(s);tfClean(s);if(!tsOk(s.ts))delete s.ts;else s.ts=Math.round(s.ts*100)/100;if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah;if(s.rg!=="s"&&s.rg!=="n")delete s.rg});
   st.txts=arrOf(st.txts).filter(function(t){return t&&okId(t.id)&&typeof t.s==="string"&&okN(t.x)&&okN(t.y)});
   st.txts.forEach(function(t){
     if(!okN(t.sz)||t.sz<4||t.sz>200)t.sz=17;
@@ -1474,6 +1525,21 @@ function ensureShape(st){
       if(l.length){ls[k]=l;any=true}
     });
     if(any)st.links=ls;else delete st.links;
+  }
+  /* la cotización de este plano: cliente, número y otros cobros */
+  if(st.cot!==undefined){
+    var c=st.cot,o={},cs=function(v,n){return typeof v==="string"?v.slice(0,n):""};
+    if(c&&typeof c==="object"){
+      [["cli",80],["tel",30],["lug",120],["num",30]].forEach(function(q){var v=cs(c[q[0]],q[1]);if(v)o[q[0]]=v});
+      if(Array.isArray(c.ex)){var ex=c.ex.slice(0,30).filter(function(x){return x&&typeof x==="object"}).map(function(x){return{d:cs(x.d,120),m:+x.m>0?+x.m:0}});if(ex.length)o.ex=ex}
+    }
+    if(Object.keys(o).length)st.cot=o;else delete st.cot;
+  }
+  /* avisos de «Revisar» que se omitieron */
+  if(st.rv!==undefined){
+    var om={},hay=false;
+    if(st.rv&&st.rv.om&&typeof st.rv.om==="object")Object.keys(st.rv.om).slice(0,500).forEach(function(k){if(k.length<80&&st.rv.om[k]){om[k]=1;hay=true}});
+    if(hay)st.rv={om:om};else delete st.rv;
   }
   if(st.cj!==undefined){var cjl=cjClean(st.cj);if(cjl)st.cj=cjl;else delete st.cj}
   st.v=1;
@@ -2032,6 +2098,7 @@ function openAjustes(){
     mkBtn("Compactas","mini"+(panCompact()?" on":""),function(){panCompactSet(true);openAjustes()},"Barras más delgadas: se ve más plano"),
     mkBtn("Normales","mini"+(!panCompact()?" on":""),function(){panCompactSet(false);openAjustes()},"Barras con botones más grandes")
   ]));
+  kids.push(seg("Copias (en este aparato)",[mkTog("Aviso de copia",bkOn(),function(){bkSet(!bkOn());openAjustes()},"Recordarme bajar una copia cuando hay cambios que no están en ninguna","mini")]));
   kids.push(seg("Pantalla (en este aparato)",[
     mkBtn("Mínima","mini"+(PAN.dock!==0?" on":""),function(){dockSet(true);openAjustes()},"Un engranaje y cinco iconos que se deslizan, en el celular y en el ordenador (ahí más extendida y con nombres): se ve casi todo el plano"),
     mkBtn("Completa","mini"+(PAN.dock===0?" on":""),function(){dockSet(false);openAjustes()},"La barra de arriba y las herramientas de abajo de siempre")
@@ -2267,7 +2334,7 @@ function drawPlan(g,screen){
   gl=layer("box");if(gl)each(gl,"symbox",S.syms.filter(function(s){return symLay(s.t)==="box"}),function(q,s){symDraw(q,s,refs,screen)});
   /* las flechas van encima de todo, para señalar cualquier cosa */
   gl=layer("fle");if(gl&&arAny())each(gl,"fle",S.dims.filter(arIs),function(q,d){srand(hashStr(d.id));drawArrow(q,d)});
-  if(screen&&!MOSQ)drawLinkMode(g);
+  if(screen&&!MOSQ){drawLinkMode(g);drawOrden(g)}
   if(screen&&showNums&&!MOSQ)drawNums(g);
   if(!(esqAny()&&!S.syms.length)){srand(4242);drawLegend(g,refs)}   // una hoja de esquema sin símbolos de casa no lleva la leyenda de casa
   drawHojaTag(g);
@@ -11743,6 +11810,7 @@ function applyAlign(p){
   if(alignMode&&alignMode.pared){alzApplyPick(p);return}
   if(alignMode&&(alignMode.link||alignMode.linkLuz)){applyLink(p);return}
   if(alignMode&&alignMode.tubo){tbApplyPick(p);return}
+  if(alignMode&&alignMode.orden){ordTap(p);return}
   var cur=selObj(),axis=alignMode&&alignMode.axis;if(!cur||!axis){cancelAlign();return}
   var hit=pickObj(p,true);
   if(!hit){cancelAlign();renderInsp();return}
@@ -11804,6 +11872,7 @@ function adjToggle(){
 function renderInspBase(){
   var box=$("insp");box.textContent="";inspRefs={};box.classList.remove("tool");
   if(alignMode&&alignMode.pared){box.hidden=false;alzPickInsp(box);return}
+  if(alignMode&&alignMode.orden){box.hidden=false;ordInsp(box);return}
   if(cotaMode){if(renderCotaInsp(box))return;cotaMode=null}
   if(ms||TOOL==="multi"){renderMultiInsp(box);return}
   var o=selObj();
@@ -11958,7 +12027,9 @@ function openMenu(){
   m.textContent="";resetArmed=false;blankArmed=false;
   function item(txt,fn,keep,tk){var b=h("button",{type:"button",text:txt});if(tk&&tkSuf(tk))b.title=txt+tkSuf(tk);b.addEventListener("click",function(){if(!keep)closeMenu();fn(b)});m.appendChild(b);return b}
   item("Guardar y abrir…",function(){openArchivo()},0,"guardar");
+  item("Revisar el plano…"+(rvCuenta()?" ("+rvCuenta()+")":""),function(){openRevisar()});
   item("Compartir…",function(){openCompartir()});
+  item("Cotización…",function(){openCotizar()});
   item("Vista previa e imprimir…",function(){openVista()});
   if(DL||!dlAsked)item("Guardar PDF (plano y lista)",function(){exportPDF()});
   else m.appendChild(h("div",{class:"st",text:"Para el PDF, pídeselo a Claude en el chat y te lo manda."}));
@@ -12061,6 +12132,7 @@ function openHelp(){
     li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende». Para ver solo el trayecto de una pieza, tócala y en la pestaña «Recorrido» (con las barras completas, en «Circuito») elige «Esta pieza» (del tablero hasta ella, con los metros), «Su circuito» o «Todos» los recorridos; un tablero trae «Sus circuitos»."),
     li("Tubo, diámetro y registros: ","en Lista › «Tubo y cable» escribes el largo de cada tubo (2 m es lo normal) y la Lista cuenta piezas de ese largo. El diámetro sale solo, circuito por circuito, según el calibre y los hilos que lleva. Si un tramo de tubo pasa de «Registro cada» (15 m; 0 = ninguno) lleva un registro: lo hace la caja octagonal de una luz de techo que pase a 1,5 m o menos, y si no hay, la Lista suma una caja de registro. En «Ver en el plano» se marca como «registro». Cada tramo de tubo y cada bajada lleva como mínimo 2 abrazaderas por tubo y una cada metro; el recorrido dice los ductos y abrazaderas de cada circuito (y la tarjeta de la pieza, hasta ahí) y la Lista suma las abrazaderas con tornillo y taco. Se cambian en «Recorrido» › «Ductos y abrazaderas» o en la Lista (0 = no contarlas)."),
     li("Circuitos a mano: ","con un tablero en el plano, toca un toma, una luz o un equipo y «Circuito»: ves en cuál está y la pasas a otro o a uno nuevo (con «Varias» puedes pasar varias a la vez; las luces van con su interruptor). En «Recorrido», «Editar» en un circuito cambia su pastilla (15, 20, 30 A, 2 polos…), el calibre del cable (#14 a #6), el tipo de cable (hilo suelto, que es lo normal, o un cable con forro: TSJ, encauchetado, multiconductor, armado u otro que escribas, con 2, 3 o 4 hilos) y su nombre. Lo que cambies deja ese circuito «fijo»; «Automático» lo suelta. La lista de materiales y los metros se rehacen solos: el cable con forro sale en su propia fila, aparte del hilo suelto THHN."),
+    li("Orden y cajas de registro: ","una caja de registro que pongas a menos de 2 m del tubo entra sola al recorrido y de ella siguen las salidas cercanas. Para elegir tú el orden, toca una luz o toma y «Ordenar tocando»: toca en orden (la primera sale del tablero) y, para abrir una rama, toca una ya numerada. «Quitar último» o «Atrás» deshacen. En cada luminaria eliges «Caja de registro»: Auto (solo en tramos largos), Sí (el tubo de otro circuito que pase a 2 m o menos entra y sale por su caja) o No."),
     li("Cajas: ","la lista de materiales ya cuenta las cajas de cada pieza (octagonal por luz, rectangular 2x4 por toma e interruptor, cuadrada 4x4 por 240 V y equipos). Para verlas en el plano, abre «Capas» y toca «Mostrar» en «Caja de cada pieza»: se dibujan bajo cada símbolo y salen en el PDF y en la leyenda. En «Más» › «Cajas de registro» hay registro octagonal, rectangular, caja de paso y registro de concreto en el suelo; se ponen donde van, viven en la capa «Cajas» (se pueden ocultar o bloquear) y entran a la lista."),
     li("Cargas: ","en la pestaña Lista, toca «Cargas». Con un tablero en el plano, cada circuito muestra su carga en VA y amperios contra su pastilla, la caída de tensión hasta la caja más lejana (lo recomendado es no pasar del 3 %), la fase en que queda y el diámetro del tubo; abajo, la potencia que se supone por pieza, que puedes cambiar (por ejemplo, un aire de 2 toneladas). Con «Editar» cambias la pastilla, el cable o repartes las piezas. Sale también en el PDF, sección E."),
     li("Precios de referencia: ","en la pestaña Lista, toca «Precios». Escribe dónde cotizas (una tienda) y el precio de cada material; si cambias de tienda puedes comparar, y el total te dice cuánto sale todo en cada una. En «Materiales y precios» está «Catálogos de tiendas»: cada tienda (Maderas San Miguel viene incluida; CELASA, Novex, EPA, Cemaco…) es un archivo con sus productos y precios, que subes en JSON, CSV o Excel, pegas como texto o lees de la carpeta «catalogos» del sitio; en el despiece, «Buscar precio» en un herraje lo busca ahí y le pone el precio y la tienda. Cuando una tienda cambia sus precios, «Actualizar mis precios» (en Catálogos de tiendas) los pone al día en esos herrajes y en las maderas de San Miguel, mostrando antes lo que cambia y sin tocar lo que escribiste a mano. Los precios se guardan en tu aparato, sirven para todos tus planos y se pasan en «Copia del plano». En el PDF solo salen si activas «Poner los precios en el PDF»."),
@@ -12105,11 +12177,11 @@ function openBackup(){
   function fallbackCopy(){
     showOut();pickText();
     var ok=false;try{ok=document.execCommand("copy")}catch(_){}
-    say(ok?"Texto copiado. Pégalo en una nota o mándatelo por mensaje.":"Mantén presionado el texto de abajo y elige Copiar.",!ok);
+    say(ok?"Texto copiado. Pégalo en una nota o mándatelo por mensaje.":"Mantén presionado el texto de abajo y elige Copiar.",!ok);if(ok)bkHecha();
   }
   var bSave=mkBtn("Guardar archivo","on",function(){
     if(!DL){say("Aquí no se pueden guardar archivos. Usa «Copiar texto».",true);return}
-    DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){say("Copia guardada.")},function(err){
+    DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){say("Copia guardada.");bkHecha()},function(err){
       var c=err&&err.code;if(c==="declined")return;
       say(c==="host_unavailable"||c==="unavailable"?"Tu app no deja guardar archivos. Usa «Copiar texto» y pégalo en una nota.":"No se pudo guardar el archivo. Usa «Copiar texto».",true);
     });
@@ -12117,13 +12189,13 @@ function openBackup(){
   var bCopy=mkBtn("Copiar texto","",function(){
     var txt=planEnvelope();
     if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){say("Texto copiado. Pégalo en una nota o mándatelo por mensaje.")},fallbackCopy);
+      navigator.clipboard.writeText(txt).then(function(){say("Texto copiado. Pégalo en una nota o mándatelo por mensaje.");bkHecha()},fallbackCopy);
     }else fallbackCopy();
   });
   function tryLoad(text){
     var st=parsePlanText(text);
     if(!st){say(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
-    d.hidden=true;replacePlan(st,"Plano abierto");
+    d.hidden=true;replacePlan(st,"Plano abierto");bkHecha();
   }
   var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
   fi.addEventListener("change",function(){
@@ -12167,7 +12239,7 @@ function pickPlanFile(){
       rd.onload=function(){
         var st=parsePlanText(String(rd.result));
         if(!st){toast(FACIL.err||"Ese archivo no es una copia de este editor. Tiene que ser el .json que sale de «Copia del plano».");return}
-        replacePlan(st,"Plano abierto");
+        replacePlan(st,"Plano abierto");bkHecha();
       };
       rd.onerror=function(){toast("No se pudo leer el archivo.")};
       rd.readAsText(f);
@@ -12426,7 +12498,7 @@ function sheetFor(i,pages,nH,src){
     TXSINK=[];
     try{if(src)src.draw(i,g);else if(i<nH)drawPlan(g);else drawListSheet(g,i-nH,pages)}
     finally{texts=TXSINK;TXSINK=null}
-    return{svg:new XMLSerializer().serializeToString(svg),texts:texts,w:w,h:hh,k:k};
+    return{svg:new XMLSerializer().serializeToString(svg),texts:texts,w:w,h:hh,k:k,imgs:src&&src.imgs?src.imgs(i):null};
   }
   return src?withSize(src.size(i),go):withPage(i,nH,go);
 }
@@ -12441,9 +12513,10 @@ function rasterSheet(sh){
         ctx.fillStyle=PAPER;ctx.fillRect(0,0,EW,EH);
         ctx.drawImage(img,0,0,EW,EH);
         ctx.setTransform(EW/sh.w,0,0,EH/sh.h,0,0);
+        (sh.imgs||[]).forEach(function(m){ctx.drawImage(m.img,m.x,m.y,m.w,m.h)});
         sh.texts.forEach(function(t){
           ctx.save();ctx.translate(t.x,t.y);if(t.rot)ctx.rotate(t.rot*Math.PI/180);
-          ctx.font=(t.hand?"700 ":"400 ")+t.size+"px "+(t.hand?"Caveat":"'Patrick Hand'")+",cursive";
+          ctx.font=t.sans?(t.bold?"700 ":"400 ")+t.size+"px Helvetica, Arial, sans-serif":(t.hand?"700 ":"400 ")+t.size+"px "+(t.hand?"Caveat":"'Patrick Hand'")+",cursive";
           ctx.textAlign=t.anchor==="middle"?"center":(t.anchor==="end"?"right":"left");
           ctx.textBaseline="alphabetic";ctx.fillStyle=t.fill;ctx.globalAlpha=t.op;
           if(t.halo){ctx.lineJoin="round";ctx.lineWidth=t.halo*2;ctx.strokeStyle=PAPER;ctx.strokeText(t.s,0,0)}
@@ -12483,7 +12556,7 @@ function pdfTextLayer(pg){
     var hex="",hw=0,i,b;
     for(i=0;i<s.length;i++){b=pdfCode(s.charAt(i));hex+=("0"+b.toString(16)).slice(-2);hw+=helvW(s.charAt(i))}
     hw=hw*t.size/1000;                                   // ancho natural en Helvetica (px del plano)
-    var mw=textW(s,t.size,t.hand)||hw;                   // ancho de la letra que se dibujó
+    var mw=t.w||textW(s,t.size,t.hand)||hw;                   // ancho de la letra que se dibujó
     var sh=t.anchor==="middle"?mw/2:(t.anchor==="end"?mw:0),a=(t.rot||0)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);
     var x=t.x-sh*c,y=t.y-sh*sn,z=hw>0?Math.max(20,Math.min(400,mw/hw*100)):100;
     /* matriz del texto en el PDF: y hacia arriba y .72 puntos por píxel del plano */
@@ -17365,7 +17438,7 @@ function mosxTap(key){
    tablero, recorre sus cajas por el camino más corto (árbol de mínima longitud) y el interruptor cuelga de una luz suya. */
 var REC_COL=["#0b8f8c","#d9730d","#7b2cbf","#c2185b","#2e7d32","#1565c0","#8a5a2b","#b8860b"];
 /* altura (m) a la que queda la caja de equipos de pared; las luces de techo no bajan */
-var REC_H={apl:2,ref:2.4,emerg:2.2,ext:2.3,ac:2.2,ducha:2.1,cal:1.6,est:.5,bomba:.6,mot1:.6,mot3:.6,masa:.6,moli:.6,pica:.6,mezc:.6};
+var REC_H={reg:0,apl:2,ref:2.4,emerg:2.2,ext:2.3,ac:2.2,ducha:2.1,cal:1.6,est:.5,bomba:.6,mot1:.6,mot3:.6,masa:.6,moli:.6,pica:.6,mezc:.6};
 var REC_BRK={"15":"15 A","20":"20 A",d20:"20 A","30":"30 A","2p20":"2 polos 20 A","2p30":"2 polos 30 A","2p40":"2 polos 40 A","2p50":"2 polos 50 A"};
 var REC_BRKS=["15","20","30","2p20","2p30","2p40","2p50"];   // pastillas que se pueden elegir a mano
 var REC_CABS=["14","12","10","8","6"];                       // calibres THHN que se pueden elegir a mano
@@ -17430,7 +17503,7 @@ function recHeight(t,P,hov){
   var k=recKind(t);
   if(k==="int")return P.hs;
   if(k==="tab")return P.hp;
-  if(t==="t120"||t==="gfci"||t==="t240")return P.hc;
+  if(t==="t120"||t==="gfci"||t==="t240"||t==="crr")return P.hc;
   return REC_H[t]!=null?REC_H[t]:null;
 }
 /* metros de tubo que bajan (o suben, si va por el piso) desde el tubo principal hasta la caja */
@@ -17439,6 +17512,8 @@ function recDrop(t,P,porPiso,hov,ch){
   return porPiso?hh:Math.max(0,(ch!=null?ch:P.H)-hh);       // ch: el alto del techo en ese punto (si el cuarto tiene techo inclinado)
 }
 function recMan(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
+/* para armar la ruta, llegar a una caja de registro que pusiste «cuesta» un poco menos: junta a las salidas de alrededor */
+function recDist(a,b){return recMan(a,b)*(a.paso||b.paso?.75:1)}
 function recLoad(s,v,refs){return{id:s.id,t:s.t,ref:refs[s.id]||"",h:v.i,ppm:v.ppm,px:s.x,py:s.y,x:s.x/v.ppm,y:s.y/v.ppm,hh:typeof s.ah==="number"?s.ah:null,ch:rmCeilAt(v.i,s.x,s.y),sy:s}}
 function recRefKey(r){return String(r).replace(/\d+/,function(d){return("0000"+d).slice(-4)})}
 function recRefs(list){
@@ -17515,11 +17590,11 @@ function recSplit(items,root,cap){
 /* ---------- el recorrido de un circuito ---------- */
 function recRoute(root,boxes,leaves){
   var nodes=[root].concat(boxes),n=nodes.length,edges=[],inT=[true],d=[],par=[],i,j;
-  for(i=1;i<n;i++){d[i]=recMan(nodes[i],root);par[i]=0;inT[i]=false}
+  for(i=1;i<n;i++){d[i]=recDist(nodes[i],root);par[i]=0;inT[i]=false}
   for(var c=1;c<n;c++){
     var b=-1;for(j=1;j<n;j++)if(!inT[j]&&(b<0||d[j]<d[b]))b=j;
     inT[b]=true;edges.push({a:nodes[par[b]],b:nodes[b],leaf:false});
-    for(j=1;j<n;j++)if(!inT[j]){var dd=recMan(nodes[j],nodes[b]);if(dd<d[j]){d[j]=dd;par[j]=b}}
+    for(j=1;j<n;j++)if(!inT[j]){var dd=recDist(nodes[j],nodes[b]);if(dd<d[j]){d[j]=dd;par[j]=b}}
   }
   leaves.forEach(function(lf){
     var cand=lf.near&&lf.near.length?lf.near:boxes,best=null,bd=1e18;
@@ -17572,14 +17647,15 @@ function recReg(R,P,h,segs,dm,pdr){
     var pm=sg.pts.map(function(q){return[q[0]/pp,q[1]/pp]});
     var gap=T/(k+1),sl=(lim-gap)/(k>1?2:1),usadas={};                         // sl: cuánto se puede correr cada registro sin que un pedazo pase del límite
     for(var i=1;i<=k;i++){
-      var ctr=gap*i,best=null;
+      var ctr=gap*i,best=null,bp=0;
       R.lz.forEach(function(q){
         if(q.h!==h||q.id===sg.a||q.id===sg.b||usadas[q.id])return;
         var w=recNear(pm,q);
         if(w.d>REC_NEAR+1e-9)return;
         var t=da+w.t;
         if(Math.abs(t-ctr)>sl+1e-9)return;
-        if(!best||w.d<best.d-1e-9||(Math.abs(w.d-best.d)<1e-9&&Math.abs(t-ctr)<Math.abs(best.t-ctr)))best={q:q,d:w.d,t:t,x:w.x,y:w.y};
+        var pr=q.sy.rg==="s"?1:0;                                               // primero la que marcaste con «Sí»
+        if(!best||pr>bp||(pr===bp&&(w.d<best.d-1e-9||(Math.abs(w.d-best.d)<1e-9&&Math.abs(t-ctr)<Math.abs(best.t-ctr))))){best={q:q,d:w.d,t:t,x:w.x,y:w.y};bp=pr}
       });
       if(best){
         usadas[best.q.id]=1;out.luz++;out.extra+=2*best.d;                       // el tubo se desvía hasta la luz y vuelve
@@ -17645,6 +17721,7 @@ function recDms(P,u){
 /* segunda etapa: metros, bajadas, cable, pastilla y tubo de un circuito, con su ruta ya definitiva */
 function recFinish(R,P,u,byN){
   var kind=u.kind,pn=u.pn,h=u.h,root=u.root,boxes=u.boxes,leaves=u.leaves,n=u.n,ov=u.ov,todos=u.todos,m=0,mw=0,segs=[],fsum=0;
+  var sals=todos.filter(function(q){return!q.paso}),cargas=boxes.filter(function(q){return!q.paso});   // las cajas de registro no son salidas ni carga
   /* cada tramo guarda de qué caja a qué caja va (a, b; "" es el tablero) y sus metros: con eso se calcula la caída de tensión.
      Los tramos marcados sh son de otro circuito: este circuito va dentro de ese tubo (sus metros cuentan para el cable, no para el tubo) */
   u.edges.forEach(function(e){
@@ -17675,12 +17752,12 @@ function recFinish(R,P,u,byN){
   if(kind==="luz"){cab="14";brk="15";label="Luces"}
   else if(kind==="toma"){cab="12";brk="20";label="Tomas"}
   else{
-    var t=boxes[0].t,sp=SYMX[t]||{};
+    var t=(cargas[0]||boxes[0]).t,sp=SYMX[t]||{};
     cab=t==="t240"?"10":(sp.cab||"12");brk=t==="t240"?"2p30":(sp.brk||"20");label=SYMNAME[t]||t;
     /* motores: cable y pastilla salen del NEC (Art. 430 y 455), no de la ficha del tipo */
-    if(boxes.every(function(b){return b.sy&&motIs(b.t)})){
-      var mg=motGrupo(boxes.map(function(b){return b.sy}));
-      cab=mg.cab;brk=mg.brk;if(boxes.length>1)label="Motores";
+    if(cargas.length&&cargas.every(function(b){return b.sy&&motIs(b.t)})){
+      var mg=motGrupo(cargas.map(function(b){return b.sy}));
+      cab=mg.cab;brk=mg.brk;if(cargas.length>1)label="Motores";
     }
   }
   var db=brk,dc=cab;   // lo que saldría solo
@@ -17694,9 +17771,10 @@ function recFinish(R,P,u,byN){
     if(ov.ct){ct=ov.ct;cn=ov.cn||"";ch=ov.ch||3}
   }
   var c={name:"C"+n,n:n,kind:kind,h:h,panel:pn.ref,pid:pn.id,label:label,cab:cab,brk:brk,col:REC_COL[(n-1)%REC_COL.length],
-    refs:recRefs(todos),sal:todos.length,m:m,drops:drops,nd:nd,pd:pdw,pdo:pdo,rz:rz,rzo:rzo,tubo:tubo,tw:tw,mw:mw,rx:rg.extra,segs:segs,reg:rg.list,
+    refs:recRefs(sals),sal:sals.length,m:m,drops:drops,nd:nd,pd:pdw,pdo:pdo,rz:rz,rzo:rzo,tubo:tubo,tw:tw,mw:mw,rx:rg.extra,segs:segs,reg:rg.list,
     root:{px:root.px,py:root.py,remote:!!root.remote,ref:pn.ref,ph:pn.h},
-    tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,ct:ct,cn:cn,ch:ch,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.map(function(q){return q.id}),
+    tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,ct:ct,cn:cn,ch:ch,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.filter(function(q){return!q.luzreg}).map(function(q){return q.id}),
+    pasan:todos.filter(function(q){return q.luzreg}).map(function(q){return q.id}),     // luminarias de otro circuito cuya caja usa de registro
     dm:dm,nc:nc,dia:calcDia(cab,nc),ed:u.edges,rid:u.rid||[],srd:u.stubRid||{}};
   var own=segs.filter(function(q){return!q.sh}),ra=recRuns(P,recCircRuns(own,dm,pdo,rzo,rg.extra));c.duc=ra.duc;c.abr=ra.abr;      // ductos (piezas de tubo) y abrazaderas de este circuito
   R.sal+=c.sal;
@@ -17712,7 +17790,10 @@ function recCompute(){
   var R={ok:false,P:P,circuits:[],tubo:0,tuboD:{},abr:0,abrD:{},cab:{},cabT:{},sal:0,swOf:{},luzOf:{},cOf:{},gOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[],tb:null,tr:{avisos:{}}};
   /* para los registros: la escala de cada hoja y las luces de techo (su caja octagonal puede servir de registro) */
   R.ppm=views.map(function(v){return v.ppm});R.lz=[];R.reg={nuevos:0,luz:{}};
-  views.forEach(function(v){v.syms.forEach(function(s){if(s.on!==0&&s.t==="luz")R.lz.push(recLoad(s,v,refs))})});
+  views.forEach(function(v){v.syms.forEach(function(s){
+    /* las cajas que pueden servir de registro en un tramo largo: las luces de techo (salvo las que dicen «No») y la luminaria que diga «Sí» */
+    if(s.on!==0&&s.rg!=="n"&&(s.t==="luz"||(s.rg==="s"&&recKind(s.t)==="luz")))R.lz.push(recLoad(s,v,refs));
+  })});
   var panels=[];
   views.forEach(function(v){v.syms.forEach(function(s){if(s.on!==0&&s.t==="tab")panels.push(recLoad(s,v,refs))})});
   R.nPan=panels.length;
@@ -17805,7 +17886,9 @@ function recCompute(){
   });
   /* ya están las rutas: se aplican los tramos que se definieron a mano (de dónde viene cada tubo y por dónde va) y recién entonces se calculan los metros */
   var pend=R.circuits,byN={};R.circuits=[];
+  recCajas(R,P,pend,views,refs);
   recTramos(R,P,pend);
+  recLuzReg(R,P,pend,views,refs);
   pend.forEach(function(u){byN[u.n]=u;recDms(P,u)});
   pend.forEach(function(u){R.circuits.push(recFinish(R,P,u,byN))});
   tbBuild(R,P);
@@ -17817,7 +17900,7 @@ function recSig(){
   var a=[JSON.stringify(S.par||0),JSON.stringify(S.links||0),JSON.stringify(S.cc||0),JSON.stringify(S.cq||0),JSON.stringify(S.tr||0)];
   hojaViews().forEach(function(v){
     a.push(v.id+"|"+v.ppm);
-    v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:"")+(s.mh||s.mf||s.mv||s.mc||s.mi||s.gr||s.gd?","+(s.mh||"")+(s.mf||"")+(s.mv||"")+(s.mc||"")+","+(s.mi||"")+(s.gr?"g":"")+(s.gd||""):""))});
+    v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:"")+(s.rg?","+s.rg:"")+(s.mh||s.mf||s.mv||s.mc||s.mi||s.gr||s.gd?","+(s.mh||"")+(s.mf||"")+(s.mv||"")+(s.mc||"")+","+(s.mi||"")+(s.gr?"g":"")+(s.gd||""):""))});
     if((v.rooms||[]).some(rmRoofOn))a.push("techo"+mosGen);        // con techo inclinado, cualquier cambio (paredes, cuartos) puede mover el alto de una pieza
   });
   return a.join(";");
@@ -17880,9 +17963,10 @@ function recCardSync(){
 function drawRecorrido(g,screen){
   var F=(screen&&!MOSQ)?recFiltro():null;          // el filtro solo se ve en la hoja de trabajo
   if(screen&&!MOSQ)RVF.drawn=F?F.key:"";
-  if(!F&&(!S.par||!S.par.rv))return;
+  var oc=(screen&&!MOSQ)?ordCirc():null;           // ordenando tocando: se ve ese circuito
+  if(!F&&!oc&&(!S.par||!S.par.rv))return;
   var R=recResult();if(!R.ok)return;
-  var cur=S.hojas?S.cur:0,aqui=R.circuits.filter(function(c){return c.h===cur&&(!F||F.cs.indexOf(c)>=0)});
+  var cur=S.hojas?S.cur:0,aqui=R.circuits.filter(function(c){return c.h===cur&&(oc?c.n===oc.n:(!F||F.cs.indexOf(c)>=0))});
   /* los nombres de los circuitos van en rueda alrededor del tablero, cada uno con el color de su línea */
   var rueda={};
   aqui.forEach(function(c){var k=Math.round(c.root.px)+","+Math.round(c.root.py);(rueda[k]=rueda[k]||[]).push(c)});
@@ -18110,6 +18194,7 @@ function openRec(){
       var rl=Object.keys(R.reg.luz).map(function(k){return R.reg.luz[k].ref}),rp=[];
       if(rl.length)rp.push(rl.length+(rl.length===1?" en la caja de la luz ":" en las cajas de las luces ")+rl.join(", "));
       if(R.reg.nuevos)rp.push(R.reg.nuevos+(R.reg.nuevos===1?" caja de registro nueva":" cajas de registro nuevas"));
+      kids.push(h("p",{class:"fine",text:"El NEC no fija una distancia máxima entre cajas; sí un máximo de 360° de curvas entre ellas (Art. 352.26 y 358.26). Los "+P.rg+" m son la práctica para poder jalar el cable."}));
       kids.push(h("p",{class:"fine",text:rp.length?"Registros (tramos de más de "+P.rg+" m): "+rp.join(" y ")+". Una luz de techo a 1,5 m o menos del recorrido sirve de registro; usa caja honda y revisa el llenado (NEC 314.16).":"Registros: ningún tramo de tubo pasa de "+P.rg+" m."}));
     }
     var av=[];
@@ -18178,12 +18263,16 @@ function recTramos(R,P,pend){
     while(id&&g++<400){e=padre(u,id);if(!e)break;out.unshift(e);id=e.a.id||""}
     return out;
   }
+  var hecho={};
   function resolver(u){
     if(st[u.n])return;
     st[u.n]=1;
-    u.todos.forEach(function(d){
+    function uno(d){
+      if(hecho[d.id])return;hecho[d.id]=1;
       var t=TR[d.id];if(!t)return;
       if(!t.f&&t.v!=="p"&&t.v!=="s")return;
+      /* si la caja de donde sale también se cambió a mano, esa primero (al invertir una cadena, el orden de guardado no estorba) */
+      if(t.f&&t.f!=="p"){var q=nodoDe(u,t.f);if(q&&TR[t.f]&&TR[t.f].f)uno(q)}
       var pe=padre(u,d.id),i;
       /* sin «de dónde sale»: solo cambia por dónde va el tubo que ya llega a esa caja */
       if(!t.f){
@@ -18229,7 +18318,8 @@ function recTramos(R,P,pend){
         var ow=byN[e.on];if(ow&&ow.rid.indexOf(u.n)<0)ow.rid.push(u.n);
       });
       if(fu!==u&&vv!=="t"){var sr=fu.stubRid[fa.id]||(fu.stubRid[fa.id]=[]);if(sr.indexOf(u.n)<0)sr.push(u.n)}
-    });
+    }
+    u.todos.slice().forEach(uno);
     st[u.n]=2;
   }
   pend.forEach(resolver);
@@ -18333,7 +18423,7 @@ function tbBuild(R,P){
       sg.abr=rr0?rr0.abr:0;if(rr0)rr0.bid=sg.b;
     });
     /* la bajada a cada caja de pared: un tubo y un conector a la caja */
-    c.ids.forEach(function(id){
+    c.ids.concat(c.pasan).forEach(function(id){
       var L=dm[id]||0;if(!(L>.005))return;
       var sr=c.srd[id],ns2=nsStub(sr?sr:[]);
       var rb0=run(c,"bajada",L,tbDia(ns2.map(function(n){return byN[n]})),ns2,{cb:1});
@@ -18368,6 +18458,7 @@ function cleanTrIn(st){
   if(st.tr===undefined)return;
   var ids={};allSyms(st).forEach(function(q){ids[q.id]=1});
   var out={},any=false,src=(st.tr&&typeof st.tr==="object"&&!Array.isArray(st.tr))?st.tr:{};
+  var tipo={};allSyms(st).forEach(function(q){tipo[q.id]=q.t});
   Object.keys(src).forEach(function(k){
     var t=src[k];if(!ids[k]||!t||typeof t!=="object"||Array.isArray(t))return;
     var o={},n=0,fok=typeof t.f==="string"&&(t.f==="p"||(ids[t.f]&&t.f!==k)),roto=t.f!==undefined&&t.f!==null&&!fok;
@@ -18375,6 +18466,7 @@ function cleanTrIn(st){
     /* si el enlace se rompió (borraste la caja de donde salía), también se va lo que dependía de él: por dónde iba y a qué altura */
     if(!roto&&(t.v==="p"||t.v==="s"||(t.v==="t"&&o.f))){o.v=t.v;n++}
     if(!roto&&typeof t.z==="number"&&isFinite(t.z)&&t.z>=0&&t.z<=12&&o.v==="p"){o.z=Math.round(t.z*100)/100;n++}
+    if(t.x===1&&LAYBOX[tipo[k]]){o.x=1;n++}            // caja de registro quitada del recorrido
     if(Array.isArray(t.o)){
       var l=t.o.filter(function(x,i){return typeof x==="string"&&ids[x]&&t.o.indexOf(x)===i}).slice(0,8);
       if(l.length>1){o.o=l;n++}
@@ -18454,7 +18546,7 @@ function tbDrawTube(g,R,sg,key,k){
 function tbDrawBoxes(g,R,c,k){
   var vs={};
   c.segs.forEach(function(sg){if(!sg.sh)vs[sg.b]=1});
-  c.ids.forEach(function(id){
+  c.ids.concat(c.pasan).forEach(function(id){
     var s=symById(id);if(!s)return;
     var d=(c.dm&&c.dm[id])||0;
     if(d>.005){
@@ -18471,7 +18563,7 @@ function trMerge(bid,p){
   Object.keys(p).forEach(function(k){if(p[k]==null)delete o[k];else o[k]=p[k]});
   if(o.v==="t"&&!o.f)delete o.v;
   if(o.v!=="p")delete o.z;
-  if(!o.f&&!o.v&&!o.o)delete T[bid];
+  if(!o.f&&!o.v&&!o.o&&!o.x)delete T[bid];
   if(!Object.keys(T).length)delete S.tr;
 }
 /* hace el cambio y mira si el motor lo aceptó: si no (otra hoja, otro tablero, un circuito dentro de otro…), lo deshace y dice por qué */
@@ -18683,6 +18775,229 @@ function tbSecciones(R,P,kids){
   TB.avisos.forEach(function(a){kids.push(h("p",{class:"msg bad",text:(a.bid&&refs[a.bid]?"«"+refs[a.bid]+"»: ":"")+a.t}))});
 }
 
+/* ================= CAJAS DE REGISTRO EN EL RECORRIDO Y «ORDENAR TOCANDO» =================
+   1) Una caja de registro (o de paso) que pones a mano entra sola al recorrido del circuito cuyo tubo le pasa cerca: el tubo llega a ella y de ella
+      siguen las salidas que le quedan a mano. No cuenta como salida ni como carga. S.tr[caja].x = 1: la quitaste del recorrido.
+   2) «Ordenar tocando»: tocas las cajas en el orden en que va el cable; cada una sale de la anterior (S.tr[caja].f). Tocar una ya numerada
+      (o el tablero) abre una rama desde ahí. Cada toque se guarda, así «Atrás» y «Quitar último» lo deshacen. */
+var CAJA_CERCA=2;                 // m: hasta dónde del tubo una caja puesta a mano se une sola
+/* distancia (m) de una caja al tubo de un circuito */
+function cajaDist(u,j){
+  var best=1e9,q={x:j.px,y:j.py};
+  u.edges.forEach(function(e){var n=recNear(recPath(e.a,e.b),q);if(n&&n.d/j.ppm<best)best=n.d/j.ppm});
+  return best;
+}
+/* distancia (m) a la salida más próxima del circuito: decide cuando dos tubos van por el mismo sitio */
+function cajaSalida(u,j){
+  var best=1e9;
+  u.todos.forEach(function(q){if(q.paso)return;var d=Math.hypot(q.px-j.px,q.py-j.py)/j.ppm;if(d<best)best=d});
+  return best;
+}
+/* con las rutas de las salidas ya hechas, se meten las cajas: primero las que fijaste o enlazaste a mano; después, por cercanía, de la más cercana a la más lejana */
+function recCajas(R,P,pend,views,refs){
+  var TR=S.tr||{},PIN=S.cc||{},libres=[],donde={};
+  views.forEach(function(v){v.syms.forEach(function(s){
+    if(s.on===0||!LAYBOX[s.t]||(TR[s.id]&&TR[s.id].x))return;
+    var q=recLoad(s,v,refs);q.paso=1;libres.push(q);
+  })});
+  if(!libres.length)return;
+  pend.forEach(function(u){u.todos.forEach(function(q){donde[q.id]=u})});
+  function meter(j,u){
+    u.boxes.push(j);donde[j.id]=u;R.cOf[j.id]=u.n;
+    u.edges=recRoute(u.root,u.boxes,u.leaves);
+    u.edges.forEach(function(e){
+      e.on=u.n;
+      if(e.a.t==="reg"||e.b.t==="reg"){e.ln=1;e.v="s"}      // el registro de concreto está en el suelo: su tubo va por el piso
+    });
+    u.todos=u.boxes.concat(u.leaves.map(function(l){return l.sw}));
+    libres.splice(libres.indexOf(j),1);
+  }
+  /* la caja de la que sale otra cosa, o que sale de algo, va al circuito de eso */
+  function enlazado(j){
+    var k,u=null,f=TR[j.id]&&TR[j.id].f;
+    for(k in TR)if(TR[k].f===j.id&&donde[k]&&donde[k].h===j.h){u=donde[k];break}
+    if(!u&&f&&f!=="p"&&donde[f]&&donde[f].h===j.h)u=donde[f];
+    return u;
+  }
+  libres.slice().forEach(function(j){
+    var tag=PIN[j.id],u=tag&&pend.filter(function(q){return q.ov&&q.ov.tag===tag&&q.h===j.h})[0];
+    if(u)meter(j,u);
+  });
+  var g=0,i,hit,best;
+  while(libres.length&&g++<200){
+    hit=null;
+    for(i=0;i<libres.length&&!hit;i++){var u0=enlazado(libres[i]);if(u0)hit={j:libres[i],u:u0}}
+    if(!hit){
+      best=null;
+      libres.forEach(function(j){pend.forEach(function(u){
+        if(u.h!==j.h)return;
+        var d=cajaDist(u,j)+(u.kind==="ded"?.5:0);      // a un circuito aparte (AC, ducha…) solo si está claramente más cerca
+        if(d>CAJA_CERCA)return;
+        var p=d+.15*cajaSalida(u,j);                     // con dos tubos igual de cerca, gana el de la salida más próxima
+        if(!best||p<best.p)best={p:p,j:j,u:u};
+      })});
+      hit=best;
+    }
+    if(!hit)break;
+    meter(hit.j,hit.u);
+  }
+}
+
+/* ---------- «Caja de registro: Auto · Sí · No» de cada luminaria (s.rg: "" = sola en tramos largos, "s" = sí, "n" = nunca) ----------
+   Con «Sí», el tubo de otro circuito que pasa a CAJA_CERCA o menos entra y sale por su caja. Va después de los tramos puestos a mano, partiendo en
+   dos el tramo más cercano: así nunca queda un tubo que no lleva a ninguna parte. El circuito de la luminaria no cambia. */
+function recLuzReg(R,P,pend,views,refs){
+  views.forEach(function(v){v.syms.forEach(function(s){
+    if(s.on===0||s.rg!=="s"||recKind(s.t)!=="luz")return;
+    var L=recLoad(s,v,refs),best=null;L.paso=1;L.luzreg=1;
+    pend.forEach(function(u){
+      if(u.h!==L.h||u.n===R.cOf[L.id]||(P.piso&&u.kind!=="luz"))return;
+      u.edges.forEach(function(e){
+        /* solo sus propios tubos por el techo: no los que van por pared o piso, ni los que comparte, ni la bajada a un interruptor */
+        if(e.sh||e.fu||e.leaf||(e.ln&&e.v&&e.v!=="t")||(e.src&&e.src!==e)||(e.rn&&e.rn.length))return;
+        var d=cajaDist({edges:[e]},L)+(u.kind==="ded"?.5:0);
+        if(d>CAJA_CERCA)return;
+        var p=d+.15*Math.min(Math.hypot(e.a.px-L.px,e.a.py-L.py),Math.hypot(e.b.px-L.px,e.b.py-L.py))/L.ppm;
+        if(!best||p<best.p)best={p:p,u:u,e:e};
+      });
+    });
+    if(!best)return;
+    var u=best.u,e=best.e;
+    function parte(a,b){return{a:a,b:b,leaf:false,ln:e.ln,v:e.v,z:e.z,on:u.n}}
+    u.edges.splice(u.edges.indexOf(e),1,parte(e.a,L),parte(L,e.b));
+    u.boxes.push(L);u.todos=u.todos.concat([L]);
+    var en=R.reg.luz[L.id]||(R.reg.luz[L.id]={ref:L.ref,cs:[]});en.cs.push("C"+u.n);
+  })});
+}
+/* los circuitos que pasan por la caja de una luminaria sin ser el suyo */
+function luzRegDe(R,id){return R.circuits.filter(function(c){return c.pasan.indexOf(id)>=0})}
+/* la fila de la tarjeta (y del cuadro «Circuito») */
+function luzRegRow(o,redo){
+  if(o.on===0||recKind(o.t)!=="luz")return null;
+  var R=recResult();if(!R.ok)return null;
+  var cur=o.rg||"",cs=luzRegDe(R,o.id),box=h("div",{class:"luzrg"});
+  box.appendChild(mkSeg("Caja de registro",[["","Auto","Solo si un tramo largo necesita dónde jalar el cable"],["s","Sí","El tubo que pase cerca entra y sale por esta caja"],["n","No","Ningún otro tubo pasa por esta caja"]],cur,function(v){
+    var s=symById(o.id);if(!s)return;
+    if(v)s.rg=v;else delete s.rg;
+    commit();redo();render();
+  }));
+  box.appendChild(h("p",{class:"fine",text:cur==="n"?"Ningún otro tubo ni tramo largo usa esta caja.":
+    cs.length?"Por esta caja también pasa: "+cs.map(function(c){return c.name+" "+c.label}).join(", ")+".":
+    cur==="s"?"No hay otro tubo por el techo a "+CAJA_CERCA+" m: queda para los tramos largos.":"Se usa sola si un tramo largo necesita dónde jalar el cable."}));
+  return box;
+}
+
+/* quitar una caja del recorrido (lo que salía de ella vuelve a ser automático) o volverla a unir */
+function cajaFuera(id,fuera){
+  if(fuera){
+    Object.keys(S.tr||{}).forEach(function(k){if(S.tr&&S.tr[k]&&S.tr[k].f===id)trMerge(k,{f:null,v:null,z:null})});
+    if(S.cc)delete S.cc[id];
+    trMerge(id,{f:null,v:null,z:null,o:null,x:1});
+  }else trMerge(id,{x:null});
+  commit();renderInsp();render();
+}
+/* la página «Recorrido» de una caja que no está en ningún circuito */
+function ordCajaBox(o){
+  var R=o.on!==0&&LAYBOX[o.t]?recResult():null;
+  if(!R||!R.ok||R.cOf[o.id])return null;
+  var x=!!(S.tr&&S.tr[o.id]&&S.tr[o.id].x),box=h("div",{class:"tjr"});
+  box.appendChild(h("div",{class:"tjr1"},[h("b",{text:"Fuera del recorrido"})]));
+  box.appendChild(h("div",{class:"tjr2",text:x?"La quitaste del recorrido.":"No hay tubo a menos de "+CAJA_CERCA+" m. En una luz o toma de su circuito toca «Ordenar tocando» y luego esta caja."}));
+  if(x)box.appendChild(h("div",{class:"tbr"},[mkBtn("Unir al recorrido","",function(){cajaFuera(o.id,false)},"Que vuelva a entrar sola al tubo más cercano")]));
+  return box;
+}
+
+/* ---------- el modo «Ordenar tocando» ---------- */
+var ORD_CLASE={luz:"luces",toma:"tomas",ded:"equipos aparte"};
+function ordModo(){return(alignMode&&alignMode.orden)||null}
+function ordCirc(){var m=ordModo();return m?circOf(m.key):null}
+function ordStart(id){
+  var c=circOf(id);
+  if(!c){toast("Esta pieza no tiene circuito todavía: pon el tablero en el plano");return}
+  if(S.hojas&&c.h!==S.cur)goHoja(c.h);
+  setTool("select");                       // cierra cualquier otro modo
+  sel=null;ms=null;
+  if(LAY.hide.rec){LAY.hide.rec=0;layersChanged()}
+  alignMode={orden:{key:c.ids[0],seq:[],cur:"p"}};
+  renderInsp();render();
+}
+function ordFin(){alignMode=null;renderInsp();render()}
+/* lo que ya no coincide con lo guardado (se usó «Atrás», se borró una pieza) sale de la cuenta */
+function ordLimpia(m){
+  m.seq=m.seq.filter(function(e){var t=S.tr&&S.tr[e.id];return!!(t&&t.f===e.from&&symById(e.id))});
+  if(m.cur!=="p"&&!m.seq.some(function(e){return e.id===m.cur}))m.cur=m.seq.length?m.seq[m.seq.length-1].id:"p";
+}
+function ordDesde(m){return m.cur==="p"?"el tablero":(computeRefs()[m.cur]||"la caja")}
+function ordTap(p){
+  var m=ordModo(),c=ordCirc();
+  if(!c){ordFin();return}
+  ordLimpia(m);
+  var hit=pickObj(p,true),o=hit&&hit.kind==="sym"?symById(hit.id):null;
+  if(!o||o.on===0){toast("Toca una caja del plano");return}
+  if(o.t==="tab"){
+    if(o.id!==c.pid){toast("Ese es otro tablero: este circuito sale de "+c.panel);return}
+    m.cur="p";toast("Lo siguiente sale del tablero");renderInsp();render();return;
+  }
+  var paso=!!LAYBOX[o.t],k=circKind(o.t);
+  if(!paso&&!k){toast("Toca una luz, toma, interruptor, equipo o caja de registro");return}
+  if(m.seq.some(function(e){return e.id===o.id})){
+    m.cur=o.id;toast("Lo siguiente sale de "+ordDesde(m));renderInsp();render();return;
+  }
+  if(!paso&&k!==c.kind){toast("Esa pieza es de "+ORD_CLASE[k]+": no se mezcla con "+ORD_CLASE[c.kind]+" en el mismo circuito");return}
+  var antes={tr:S.tr?JSON.stringify(S.tr):"",cc:S.cc?JSON.stringify(S.cc):""};
+  var tag=circFix(c);                                  // al ordenarlo a mano el circuito queda fijo: ya no se reparte solo
+  circPin(paso?[o.id]:circExpand([o.id]),tag);
+  trMerge(o.id,{f:m.cur,x:null});
+  var av=recResult().tr.avisos[o.id];
+  if(av){
+    if(antes.tr)S.tr=JSON.parse(antes.tr);else delete S.tr;
+    if(antes.cc)S.cc=JSON.parse(antes.cc);else delete S.cc;
+    toast(av);return;
+  }
+  commit();
+  m.seq.push({id:o.id,from:m.cur});m.cur=o.id;
+  renderInsp();render();
+}
+function ordQuitar(){
+  var m=ordModo();if(!m)return;
+  ordLimpia(m);
+  var e=m.seq.pop();
+  if(!e){toast("Todavía no has tocado ninguna");return}
+  var am=alignMode;undo();alignMode=am;
+  m.cur=e.from;
+  renderInsp();render();
+}
+/* el circuito vuelve a elegir solo de dónde sale cada caja (las piezas se quedan en él) */
+function ordAuto(){
+  var m=ordModo(),c=ordCirc();if(!c)return;
+  c.ids.forEach(function(id){if(S.tr&&S.tr[id]&&S.tr[id].f)trMerge(id,{f:null,v:null,z:null})});
+  m.seq=[];m.cur="p";commit();
+  toast("Orden automático");renderInsp();render();
+}
+function ordInsp(box){
+  var m=ordModo(),c=ordCirc();
+  if(!c){alignMode=null;box.hidden=true;return}
+  ordLimpia(m);
+  box.appendChild(h("div",{class:"alt",text:c.name+" · "+c.label+": toca en orden. La siguiente sale de "+ordDesde(m)+"."}));
+  box.appendChild(h("p",{class:"fine",text:"Para abrir una rama, toca una ya numerada o el tablero."}));
+  box.appendChild(h("div",{class:"tbr"},[mkBtn("Quitar último","",ordQuitar,"Deshacer el último toque"),
+    mkBtn("Automático","",ordAuto,"Que el circuito vuelva a elegir solo el orden"),mkBtn("Listo","on",ordFin)]));
+}
+/* los números sobre el plano y el aro en la caja de donde sale la siguiente */
+function drawOrden(g){
+  var m=ordModo();if(!m)return;
+  var c=ordCirc();if(!c)return;
+  ordLimpia(m);
+  var z=1/view.k,cur=m.cur==="p"?symById(c.pid):symById(m.cur);
+  if(cur)el(g,"circle",{cx:cur.x,cy:cur.y,r:Math.max(symHalf(cur)+10*z,15*z),fill:"none",stroke:c.col,"stroke-width":2.6*z,"stroke-dasharray":(5*z)+" "+(4*z)});
+  m.seq.forEach(function(e,i){
+    var s=symById(e.id);if(!s)return;
+    var x=s.x+symHalf(s)+6*z,y=s.y-symHalf(s)-6*z;
+    el(g,"circle",{cx:x,cy:y,r:11*z,fill:c.col,stroke:"#fff","stroke-width":1.5*z});
+    var t=el(g,"text",{x:x,y:y+4.5*z,"text-anchor":"middle",style:"fill:#fff","font-size":13*z,"font-weight":"700","class":"ordn"});t.textContent=String(i+1);
+  });
+}
+
 /* ================= COORDENADAS DEL RECORRIDO =================
    Cada punto por donde pasa el tubo de la hoja (el tablero, cada caja, cada vuelta y cada registro), con sus coordenadas como las de
    «Medidas para dibujar» (el 0,0 es la esquina de abajo a la izquierda), su altura y si el tubo llega por arriba (techo), por abajo (piso)
@@ -18795,7 +19110,7 @@ function ufCompact(ids,refs){
   }).join(", ");
 }
 function ufRow0(c,refs){
-  var pz=ufCompact(c.ids,refs);
+  var pz=ufCompact(c.ids.filter(function(id){var q=symById(id);return!(q&&LAYBOX[q.t])}),refs);
   return{c:c,name:c.name,amp:c.amps,poles:/^2p/.test(c.brk)?2:1,lv:c.lv||0,
     l1:c.name+" · "+c.label+(c.lv?" · "+c.st:""),
     l2:ctTxt(c)+" · tubo "+c.dia+" · "+calcFmt(c.va)+" VA · "+c.v+" V · fase "+c.ph,
@@ -21301,21 +21616,21 @@ function openCompartir(){
   }
 
   /* ----- acciones (el toque llama directo a share) ----- */
-  function afterShare(p){
-    Promise.resolve(p).then(function(){setMsg("Listo.")},function(err){
+  function afterShare(p,hecho){
+    Promise.resolve(p).then(function(){setMsg("Listo.");if(hecho)hecho()},function(err){
       if(err&&err.name==="AbortError")return;     // cerró el menú sin mandar
       setMsg("No se pudo abrir el menú de compartir. "+(opt==="lista"?"Usa «Copiar texto» o «WhatsApp».":(DL?"Usa «Guardar archivo».":"Pídele el archivo a Claude.")),true);
     });
   }
-  function shareNow(f,title){
+  function shareNow(f,title,hecho){
     clearMsg();
     var p;try{p=navigator.share({files:[f],title:title})}catch(err){p=Promise.reject(err)}
-    afterShare(p);
+    afterShare(p,hecho);
   }
-  function saveFile(name,data,okMsg){
+  function saveFile(name,data,okMsg,hecho){
     clearMsg();
     if(!DL){setMsg("Aquí no se pueden guardar archivos.",true);return}
-    DL.save({filename:name,data:data}).then(function(){setMsg(okMsg)},function(err){
+    DL.save({filename:name,data:data}).then(function(){setMsg(okMsg);if(hecho)hecho()},function(err){
       var c=err&&err.code;if(c==="declined")return;
       setMsg(c==="host_unavailable"||c==="unavailable"||c==="not_granted"?"Tu app no deja guardar archivos.":"No se pudo guardar el archivo.",true);
     });
@@ -21379,8 +21694,8 @@ function openCompartir(){
       acts.appendChild(wa);
     }else{
       var okf=!!copia;
-      var bcs=mkBtn("Compartir","on",function(){if(copia)shareNow(copia,copia.name)});bcs.id="cpShare";bcs.disabled=!okf;acts.appendChild(bcs);
-      if(DL){var bgc=mkBtn("Guardar archivo","",function(){saveFile(copiaNombre("json"),planEnvelope(),"Copia guardada.")});bgc.id="cpSave";acts.appendChild(bgc)}
+      var bcs=mkBtn("Compartir","on",function(){if(copia)shareNow(copia,copia.name,bkHecha)});bcs.id="cpShare";bcs.disabled=!okf;acts.appendChild(bcs);
+      if(DL){var bgc=mkBtn("Guardar archivo","",function(){saveFile(copiaNombre("json"),planEnvelope(),"Copia guardada.",bkHecha)});bgc.id="cpSave";acts.appendChild(bgc)}
       if(!okf)st="Este navegador no abre el menú de compartir archivos"+(DL?": guarda la copia y mándala desde tus archivos.":". Usa «Copia del plano (.json)» del menú y copia el texto.");
     }
     if(st)body.appendChild(h("p",{class:"cpst",id:"cpSt",text:st}));
@@ -21479,6 +21794,7 @@ function openCirc(ctx){
   var kids=[h("h3",{text:title})];
   /* una sola pieza: ver en el plano solo su trayecto, su circuito o todos (la tarjeta de siempre no tiene lugar para esos botones) */
   if(T.length===1){
+    var lrq=luzRegRow(circSym(T[0]),reopen);if(lrq)kids.push(lrq);
     var rvq=recVerRow(circSym(T[0]),function(){d.hidden=true});
     if(rvq){
       kids.push(h("div",{class:"sec",text:"Ver en el plano"}));kids.push(rvq);
@@ -21498,6 +21814,7 @@ function openCirc(ctx){
       circSet(cur,{nm:v});reopen();
     });
     kids.push(h("label",{class:"rf cjl"},["Nombre",nm]));
+    kids.push(mkBtn("Ordenar tocando","",function(){$("dlg").hidden=true;ordStart(cur.ids[0])},"Tocar en el plano las cajas en el orden en que va el cable"));
     function fila(rot,opts,val,dflt,ovr,etq,key){
       kids.push(h("div",{class:"sec",text:rot}));
       var acts=h("div",{class:"acts l cpa"});
@@ -21636,7 +21953,7 @@ function calcCompute(){
       if(s.on!==0&&motIs(s.t))ms.push(s);
       var q=calcVAs(s);if(q>0){va+=q;if(CAL_CONT[s.t])cont=true}
     });
-    var mot=ms.length&&ms.length===c.ids.length?motGrupo(ms):null;   // un circuito solo de motores se calcula con el Art. 430
+    var mot=ms.length&&ms.length===c.ids.filter(function(id){return!(by[id]&&LAYBOX[by[id].t])}).length?motGrupo(ms):null;   // un circuito solo de motores se calcula con el Art. 430
     /* el árbol del circuito: de cada caja, de cuál cuelga y cuántos metros; la corriente de un tramo es la de todo lo que queda más allá */
     var kids={},par={},sub={},mine={};
     c.ids.forEach(function(id){mine[id]=1});
@@ -25570,6 +25887,7 @@ function dockBuild(){
     dkTop(false);toggleLayers();
   },"Capas");
   var tl=tb("dtL","Lista de materiales",dkSvg('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>')+'<b>0</b>',function(){showTab("list")},"Lista");
+  tb("dtRv","Revisar el plano",dkSvg('<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>')+'<b hidden></b>',function(){openRevisar()},"Revisar");
   tb("dtA","Guardar y abrir: versiones, archivo, abrir, PDF, imprimir y compartir",dkSvg(DKI.sav),function(){openArchivo()},"Guardar y abrir");
   vp.appendChild(tp);
   DKEL={wrap:wrap,strip:strip,dock:dock,chip:chip,top:tp,q:qbox,qs:qsep};
@@ -25909,7 +26227,7 @@ function tjIcon(k){
 }
 /* el recorrido de esta pieza: su circuito, el tablero, los metros de tubo desde el tablero hasta ella y por dónde pasa */
 function tjRuta(o){
-  var R=circKind(o.t)&&o.on!==0?recResult():null;
+  var R=(circKind(o.t)||LAYBOX[o.t])&&o.on!==0?recResult():null;
   if(!R||!R.ok||!R.cOf[o.id])return null;
   var c=R.circuits[R.cOf[o.id]-1];if(!c)return null;
   var m=0,id=o.id,g=0,sg,runs=[];
@@ -25959,9 +26277,12 @@ function tjRutaBox(o){
   box.appendChild(h("div",{class:"tjr2",text:"~"+lenTextM(q.m)+" de tubo hasta aquí · "+(REC_BRK[c.brk]||c.brk)+" · "+ctTxt(c)+(c.dia?" · tubo "+c.dia:"")+" · "+c.sal+(c.sal===1?" salida":" salidas")}));
   var ab=recPar().ab>0;
   box.appendChild(h("div",{class:"tjr3",text:"Hasta aquí: "+q.duc+(q.duc===1?" ducto":" ductos")+" de "+tuboLTxt()+" m"+(ab?" · "+q.abr+(q.abr===1?" abrazadera":" abrazaderas"):"")}));
+  var lr=luzRegRow(o,renderInsp);if(lr)box.appendChild(lr);
   var rv=recVerRow(o);if(rv)box.appendChild(rv);
   box.appendChild(tbModoRow(renderInsp));
-  box.appendChild(h("div",{class:"tbr"},[mkBtn("Tubo de esta caja…","",function(){openTubo(o.id)},"De dónde viene el tubo que llega a esta caja, por dónde va y qué circuitos lleva juntos")]));
+  box.appendChild(h("div",{class:"tbr"},[mkBtn("Ordenar tocando","",function(){ordStart(o.id)},"Tocar las cajas en el orden en que va el cable"),
+    mkBtn("Tubo de esta caja…","",function(){openTubo(o.id)},"De dónde viene el tubo que llega a esta caja, por dónde va y qué circuitos lleva juntos"),
+    LAYBOX[o.t]?mkBtn("Quitar del recorrido","",function(){cajaFuera(o.id,true)},"Que el tubo no pase por esta caja"):null]));
   return box;
 }
 /* la página «Recorrido» de un tablero: cuántos circuitos salen de él y los botones «Ver» */
@@ -26066,7 +26387,7 @@ function tjBuild(){
     var f=n.tagName==="LABEL"?n.firstChild:null;
     if(f&&f.nodeType===3&&/\s\(ft in\)\s*$/.test(f.nodeValue))f.nodeValue=f.nodeValue.replace(/\s\(ft in\)\s*$/,"");
   })});
-  if(sel.kind==="sym"){var ro=selObj(),rb=ro?(ro.t==="tab"?tjRutaTab(ro):tjRutaBox(ro)):null;if(rb)(pages.r||(pages.r=[])).unshift(rb)}
+  if(sel.kind==="sym"){var ro=selObj(),rb=ro?(ro.t==="tab"?tjRutaTab(ro):(tjRutaBox(ro)||ordCajaBox(ro))):null;if(rb)(pages.r||(pages.r=[])).unshift(rb)}
   /* «Mover» y las medidas, juntos en la primera página: salen al elegir la pieza, sin pestaña aparte */
   var fu=TJ_FU[sel.kind],fl="";
   if(fu){
@@ -26654,15 +26975,15 @@ function arCopy(box){
     box.value=txt;box.hidden=false;box.focus();box.select();
     try{box.setSelectionRange(0,box.value.length)}catch(_){}
     var ok=false;try{ok=document.execCommand("copy")}catch(_){}
-    arMsg(ok?ok1:"Mantén presionado el texto de abajo y elige Copiar.",!ok);
+    arMsg(ok?ok1:"Mantén presionado el texto de abajo y elige Copiar.",!ok);if(ok)bkHecha();
   }
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){arMsg(ok1)},fb);
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){arMsg(ok1);bkHecha()},fb);
   else fb();
 }
 function arSaveFile(){
   if(!DL){arMsg("Aquí no se pueden guardar archivos. Usa «Copiar texto».",true);return}
   if(AR.inp)arObra(AR.inp.value);
-  DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){arMsg("Copia guardada.")},function(err){
+  DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){arMsg("Copia guardada.");bkHecha()},function(err){
     var c=err&&err.code;if(c==="declined")return;
     arMsg(c==="host_unavailable"||c==="unavailable"?"Tu app no deja guardar archivos. Usa «Copiar texto» y pégalo en una nota.":"No se pudo guardar el archivo. Usa «Copiar texto».",true);
   });
@@ -26714,9 +27035,10 @@ function arPaintG(box){
   box.appendChild(prev);
   box.appendChild(h("div",{class:"acts l"},(DL||!dlAsked)?[mkBtn("Guardar archivo","on",arSaveFile),mkBtn("Copiar texto","",function(){arCopy(out)})]:[mkBtn("Copiar texto","on",function(){arCopy(out)})]));
   box.appendChild(out);
+  box.appendChild(h("p",{class:"fine",id:"bkEstado",text:bkEstado()}));
   box.appendChild(h("div",{class:"sec",text:"PDF, imprimir y mandar"}));
   box.appendChild(h("p",{class:"fine",text:"Ves cada hoja como saldrá en el papel y de ahí guardas el PDF o lo imprimes. «Compartir» manda el PDF, la lista o una copia por WhatsApp, correo…"}));
-  box.appendChild(h("div",{class:"acts l"},[mkBtn("Vista previa e imprimir…","",function(){openVista()}),mkBtn("Compartir…","",function(){openCompartir()})]));
+  box.appendChild(h("div",{class:"acts l"},[mkBtn("Cotización…","",function(){openCotizar()}),mkBtn("Vista previa e imprimir…","",function(){openVista()}),mkBtn("Compartir…","",function(){openCompartir()})]));
 }
 function arPaintA(box){
   var d=$("dlg"),list=h("div",{class:"vlist"}),
@@ -26725,7 +27047,7 @@ function arPaintA(box){
     if(maqEsTexto(text)){maqLeerTexto(text,maqElegir);return}          // el JSON de una máquina también se abre desde aquí
     var st=parsePlanText(text);
     if(!st){arMsg(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
-    d.hidden=true;replacePlan(st,"Plano abierto");
+    d.hidden=true;replacePlan(st,"Plano abierto");bkHecha();
   }
   var fi=h("input",{type:"file",accept:maqAccept(".json,application/json,text/plain,.txt")});
   fi.addEventListener("change",function(){
@@ -30442,13 +30764,926 @@ function alzOcupado(sc){
   return{usa:suma(mu),libre:Math.max(0,e[1]-e[0]-suma(mu.concat(pu)))};
 }
 
+/* ================= AVISO DE COPIA =================
+   El plano se guarda solo en este aparato: si se borran los datos del navegador, se pierde. Cuando hay cambios que no están en
+   ninguna copia fuera del aparato, sale una barrita arriba del plano con «Bajar copia» y «Luego», y un puntito en el botón de
+   guardar. Con la nube funcionando (la versión dentro de Claude) no hace falta y no sale. Se apaga en ⋯ › Ajustes. */
+var BK={t:0,OFF:"plano-elec-aviso",LAP:20*3600e3,POCO:10*60e3,DIA:24*3600e3};
+function bkOn(){try{return localStorage.getItem(BK.OFF)!=="0"}catch(_){return true}}
+function bkSet(v){try{localStorage.setItem(BK.OFF,v?"1":"0")}catch(_){}bkSync()}
+function bkLeer(){try{var o=JSON.parse(localStorage.getItem(PKEY+"-copia"));return o&&typeof o==="object"?o:{}}catch(_){return{}}}
+function bkPoner(o){try{localStorage.setItem(PKEY+"-copia",JSON.stringify(o))}catch(_){}}
+function bkSig(){return hashStr(JSON.stringify(S))}
+/* salió una copia (archivo, texto o compartida), o se abrió una de un archivo: lo de ahora ya está afuera */
+function bkHecha(){var o=bkLeer();o.at=Date.now();o.sig=bkSig();o.n=0;o.desde=0;o.luego=0;bkPoner(o);bkSync()}
+/* un cambio del plano hecho por la persona */
+function bkCambio(){var o=bkLeer();o.n=(o.n|0)+1;if(!o.desde)o.desde=Date.now();bkPoner(o);clearTimeout(BK.t);BK.t=setTimeout(bkSync,1200)}
+/* ¿toca avisar? muchos cambios (25 y más de 10 min) o pocos pero viejos (5 y casi un día), y el plano distinto del de la última copia */
+function bkToca(){
+  if(!bkOn()||SLOT_LOST||(DB&&dbState!=="local"))return false;
+  var o=bkLeer(),now=Date.now(),edad=now-(o.desde||now);
+  if(!(o.n>0)||(o.luego&&now<o.luego))return false;
+  if(!((o.n>=25&&edad>BK.POCO)||(o.n>=5&&edad>BK.LAP)))return false;
+  return o.sig!==bkSig();
+}
+function bkCuando(at){
+  var d=new Date(at),hoy=new Date(),p=function(n){return(n<10?"0":"")+n},hm=d.getHours()+":"+p(d.getMinutes());
+  var dia=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime()},n=Math.round((dia(hoy)-dia(d))/864e5);
+  if(n<=0)return"hoy a las "+hm;
+  if(n===1)return"ayer a las "+hm;
+  return"el "+d.getDate()+" "+["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][d.getMonth()];
+}
+/* la línea de la ventana «Guardar y abrir» */
+function bkEstado(){
+  var o=bkLeer();
+  if(!o.at)return"Todavía no has sacado una copia de este plano fuera del aparato.";
+  return"Última copia fuera del aparato: "+bkCuando(o.at)+((o.n>0&&o.sig!==bkSig())?". Desde entonces hubo cambios.":". Está al día.");
+}
+function bkSync(){
+  var show=bkToca(),bar=$("bkBar");
+  ["dtA","bMenu"].forEach(function(id){var b=$(id);if(b)b.classList.toggle("pend",show)});
+  if(!show){if(bar)bar.hidden=true;return}
+  if(!bar){
+    bar=h("div",{id:"bkBar",role:"status"},[h("span",{}),mkBtn("Bajar copia","on mini",bkBajar),mkBtn("Luego","mini",bkLuego,"Recordármelo mañana")]);
+    $("viewPlan").appendChild(bar);
+  }
+  var o=bkLeer();
+  bar.firstChild.textContent=o.at?"Hay cambios sin copia desde "+bkCuando(o.at):"Este plano no tiene copia fuera del aparato";
+  bar.hidden=false;
+}
+function bkBajar(){
+  if(!DL){openArchivo("g");return}
+  saveFile(copiaNombre("json"),planEnvelope(),function(t){toast(t)},"Copia guardada en tu aparato.").then(function(ok){if(ok)bkHecha()});
+}
+function bkLuego(){var o=bkLeer();o.luego=Date.now()+BK.DIA;bkPoner(o);bkSync()}
+function bkInit(){
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")bkSync()});
+  setTimeout(bkSync,3000);
+}
+
+/* ================= REVISAR EL PLANO =================
+   Cuarto por cuarto y hoja por hoja busca lo que el NEC pide y al plano le falta: luz e interruptor, GFCI cerca del agua,
+   tomas a cada tanto en las paredes y en la cubierta de cocina, gradas, puertas que dan afuera, tablero… Cada aviso tiene
+   «Ir», «Arreglar» (pone lo que falta) y «Omitir» (se recuerda con el plano, en S.rv.om). Es una ayuda para que no se
+   olviden cosas: no reemplaza la revisión de un profesional. */
+var RV={list:[],om:0,i:-1,t:0,g:null};
+var RV_LUZ={luz:1,apl:1,lin:1},RV_SW={sw:1,sw2:1,sw3:1},RV_TOMA={t120:1,gfci:1};
+var RV_PARED=1.83,RV_CUB=.61;     // NEC 210.52: 6 pies en pared y 24 pulgadas en cubierta, en metros
+
+/* ---------- qué es cada cuarto y cada mueble ---------- */
+function rvTipos(nom,objs,ex){
+  var t={},n=String(nom||"").toLowerCase(),has=function(re){return objs.some(function(o){return re.test(o.t+" "+(o.n||"").toLowerCase())})};
+  if(ex||/patio|balc[oó]n|terraza|jard[ií]n|exterior|azotea/.test(n))t.ext=1;
+  if(/ba[ñn]o|sanitario|\bwc\b|w\.c\./.test(n)||has(/^(inod|duch|tina) |inodoro|regadera/))t.bano=1;
+  if(/cocina/.test(n)||has(/^(est|fre) |estufa|fregadero/))t.coc=1;
+  if(/lavander|oficios|\bpila\b/.test(n)||has(/^(lav|sec|pila) /))t.lavn=1;
+  if(/pasillo|corredor|vest[ií]bulo|\bhall\b|recibidor/.test(n))t.pas=1;
+  if(/grada|escalera/.test(n)||has(/^gra /))t.gra=1;
+  if(/cochera|garaje|garage|parqueo|estacionamiento/.test(n))t.coch=1;
+  if(/closet|cl[oó]set|ropero|despensa|bodega|alacena/.test(n))t.clo=1;
+  return t;
+}
+function rvObNom(o){return(o.t+" "+(o.n||"")).toLowerCase()}
+/* mueble fijo contra la pared: ese pedazo no cuenta como pared libre */
+function rvFijo(o){
+  if(/^(arm|gra|ref|est|fre|gab|lav|sec|duch|tina|inod|pila)$/.test(o.t))return true;
+  var n=rvObNom(o);
+  return/gabinete|cajon|caj[oó]n|esquinero|bajo|fregadero|closet|cl[oó]set|ropero|alacena/.test(n)&&!/aereo|a[eé]reo|estanter|mesa|banca|panel|baul|ba[uú]l/.test(n);
+}
+function rvCubierta(o){
+  if(o.t==="gab"||o.t==="fre")return true;
+  var n=rvObNom(o);
+  return/gabinete|cajon|caj[oó]n|esquinero|bajo|fregadero/.test(n)&&!/aereo|a[eé]reo|estanter|alacena|closet|cl[oó]set|baul|ba[uú]l/.test(n);
+}
+function rvSinCubierta(o){return o.t==="est"||o.t==="ref"||/estufa|refri/.test(rvObNom(o))}
+function rvAgua(o){return/^(fre|lava|duch|tina|pila|lav)$/.test(o.t)||/fregadero|lavamanos|regadera/.test(rvObNom(o))}
+function rvDistOb(o,x,y){
+  var a=(o.rot||0)*Math.PI/180,dx=x-o.x,dy=y-o.y,lx=dx*Math.cos(a)+dy*Math.sin(a),ly=-dx*Math.sin(a)+dy*Math.cos(a);
+  return Math.hypot(Math.max(0,Math.abs(lx)-o.w/2),Math.max(0,Math.abs(ly)-o.h/2));
+}
+
+/* ---------- el borde de un cuarto como una sola línea (s = cuánto se ha caminado por la pared) ---------- */
+function rvPer(poly){
+  var L=0,e=[],i,n=poly.length;
+  for(i=0;i<n;i++){
+    var a=poly[i],b=poly[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.5)continue;
+    var ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l,nx=-uy,ny=ux;
+    if(!rmIn(poly,a[0]+ux*l/2+nx*2,a[1]+uy*l/2+ny*2)){nx=-nx;ny=-ny}
+    e.push({a:a,l:l,s:L,ux:ux,uy:uy,nx:nx,ny:ny});L+=l;
+  }
+  return{e:e,L:L};
+}
+function rvProy(per,x,y){
+  var best=null;
+  per.e.forEach(function(q){
+    var t=clamp((x-q.a[0])*q.ux+(y-q.a[1])*q.uy,0,q.l),d=Math.hypot(x-q.a[0]-q.ux*t,y-q.a[1]-q.uy*t);
+    if(!best||d<best.d)best={s:q.s+t,d:d};
+  });
+  return best;
+}
+function rvPto(per,s){
+  s=((s%per.L)+per.L)%per.L;
+  var i,q=per.e[per.e.length-1];
+  for(i=0;i<per.e.length;i++)if(s<=per.e[i].s+per.e[i].l+1e-6){q=per.e[i];break}
+  var t=s-q.s;
+  return{x:q.a[0]+q.ux*t,y:q.a[1]+q.uy*t,nx:q.nx,ny:q.ny};
+}
+/* lo que queda de [0,L] al quitar los cortes [a,b] (b puede pasar de L: da la vuelta). Sin cortes, es la vuelta entera */
+function rvLibres(L,cortes){
+  var c=[];
+  cortes.forEach(function(q){
+    var d=q[1]-q[0];if(d>=L){c.push([0,L]);return}
+    var a=((q[0]%L)+L)%L;if(a+d>L){c.push([a,L]);c.push([0,a+d-L])}else c.push([a,a+d]);
+  });
+  c.sort(function(p,q){return p[0]-q[0]});
+  var u=[];c.forEach(function(q){var l=u[u.length-1];if(l&&q[0]<=l[1]+.5)l[1]=Math.max(l[1],q[1]);else u.push(q.slice())});
+  if(!u.length)return[{a:0,b:L,circ:true}];
+  var f=[],x=0;
+  u.forEach(function(q){if(q[0]>x+.5)f.push({a:x,b:q[0]});x=Math.max(x,q[1])});
+  if(L>x+.5)f.push({a:x,b:L});
+  if(f.length>1&&f[0].a<=.5&&f[f.length-1].b>=L-.5){var z=f.pop();f[0]={a:z.a,b:L+f[0].b}}
+  return f;
+}
+/* los pedazos de un tramo que quedan a más de R de las posiciones ps (se perdonan 5 cm) */
+function rvFaltan(t,ps,R,L){
+  var iv=[],tol=.05*S.ppm;
+  ps.forEach(function(p){[-L,0,L].forEach(function(d){iv.push([p+d-R,p+d+R])})});
+  iv.sort(function(a,b){return a[0]-b[0]});
+  var x=t.a,out=[];
+  iv.forEach(function(q){if(q[1]<x||q[0]>t.b)return;if(q[0]>x+tol)out.push([x,Math.min(q[0],t.b)]);x=Math.max(x,q[1])});
+  if(x<t.b-tol)out.push([x,t.b]);
+  return out;
+}
+/* dónde poner las que faltan en un tramo */
+function rvReparte(t,ps,R,L){
+  var add=[],k,g,u,p,m=Math.min(.2*S.ppm,(t.b-t.a)/2);
+  for(k=0;k<30;k++){
+    g=rvFaltan(t,ps.concat(add),R,L);if(!g.length)break;
+    u=g[0][0];p=u+R*.95;
+    if(!t.circ)p=Math.max(Math.min(p,t.b-m),t.a+m);
+    add.push(p);
+  }
+  return add;
+}
+/* pone las que faltan en esos tramos, contando dónde quedó de verdad cada una (puede correrse para no montarse en otra) */
+function rvCubrir(per,tramos,ps,R,tipo,ah){
+  var hay=ps.slice();
+  tramos.forEach(function(q){
+    var k,add,p,o,s;
+    for(k=0;k<20;k++){
+      add=rvReparte(q,hay,R,per.L);if(!add.length)break;
+      p=rvPto(per,add[0]);o=rvPon(per,add[0],typeof tipo==="function"?tipo(p.x,p.y):tipo,ah);
+      s=rvProy(per,o.x,o.y).s;if(hay.indexOf(s)>=0)break;hay.push(s);
+    }
+  });
+}
+/* dónde se apoya un mueble en el borde: los pedazos [a,b] */
+function rvApoyo(o,per){
+  var tol=.12*S.ppm+cotaHalf(),cs=obCorners(o,0),out=[];
+  per.e.forEach(function(q){
+    var ts=[];
+    cs.forEach(function(p){
+      var t=(p[0]-q.a[0])*q.ux+(p[1]-q.a[1])*q.uy,d=Math.abs((p[0]-q.a[0])*q.nx+(p[1]-q.a[1])*q.ny);
+      if(d<=tol&&t>=-tol&&t<=q.l+tol)ts.push(clamp(t,0,q.l));
+    });
+    if(ts.length>=2){var a=Math.min.apply(null,ts),b=Math.max.apply(null,ts);if(b-a>.1*S.ppm)out.push([q.s+a,q.s+b])}
+  });
+  return out;
+}
+
+/* ---------- los cuartos de la hoja que está en S ---------- */
+function rvCuartos(){
+  var faces=rmFaces(),infos=rmInfos(),half=cotaHalf(),ppm=S.ppm,cs=[];
+  faces.forEach(function(f){
+    var r=null,i,poly,area,lp;
+    for(i=0;i<infos.length;i++)if(infos[i].ok&&infos[i].f===f&&!infos[i].dup){r=infos[i].r;break}
+    poly=rmInset(rmCorners(f.pts),half);area=rmPolyArea(poly)/(ppm*ppm);
+    if(poly.length<3||!(area>=1))return;
+    lp=rmLabelPt(poly);
+    cs.push({r:r,poly:poly,area:area,x:lp[0],y:lp[1],syms:[],objs:[]});
+  });
+  S.objs&&S.objs.forEach(function(o){var c=rvCuartoDe(cs,o.x,o.y,0);if(c)c.objs.push(o)});
+  S.syms.forEach(function(s){
+    if(s.on===0)return;
+    var c=rvCuartoDe(cs,s.x,s.y,symTecho(s.t)?0:.2*ppm);
+    if(c)c.syms.push(s);
+  });
+  cs.forEach(function(c){
+    c.nm=(c.r&&String(c.r.n||"").trim())||"Cuarto sin nombre";
+    c.t=rvTipos(c.nm,c.objs,!!(c.r&&c.r.ex));
+    c.key=c.r?c.r.id:"f"+Math.round(c.x/ppm)+"_"+Math.round(c.y/ppm);
+    c.per=rvPer(c.poly);
+  });
+  return cs;
+}
+/* el cuarto donde cae un punto (el más chico que lo contiene) o, si está sobre la pared, el que quede a menos de «cerca» */
+function rvCuartoDe(cs,x,y,cerca){
+  var best=null;
+  cs.forEach(function(c){if(rmIn(c.poly,x,y)&&(!best||c.area<best.area))best=c});
+  if(best||!cerca)return best;
+  var bd=cerca;
+  cs.forEach(function(c){var p=rvProy(c.per||rvPer(c.poly),x,y);if(p&&p.d<bd){bd=p.d;best=c}});
+  return best;
+}
+function rvPuertas(c){
+  var out=[],half=cotaHalf(),per=c.per;
+  S.wins.forEach(function(v){
+    if(!winIsDoor(v))return;
+    var sp=winSpan(v);if(!sp)return;
+    var mx=(sp.x1+sp.x2)/2,my=(sp.y1+sp.y2)/2,p=rvProy(per,mx,my);
+    if(!p||p.d>half+.15*S.ppm)return;
+    var a=rvProy(per,sp.x1,sp.y1).s,b=rvProy(per,sp.x2,sp.y2).s,s0=Math.min(a,b),s1=Math.max(a,b);
+    if(s1-s0>per.L/2){var z=s0;s0=s1;s1=z+per.L}
+    out.push({v:v,sp:sp,corte:[s0,s1],mx:mx,my:my});
+  });
+  return out;
+}
+
+/* ---------- poner lo que falta ---------- */
+/* una pieza en la pared, en s del borde del cuarto, un poco hacia adentro y sin montarse en otra */
+function rvPon(per,s,t,ah){
+  var ppm=S.ppm,off=[0,.25,-.25,.5,-.5],i,p,x,y;
+  for(i=0;i<off.length;i++){
+    p=rvPto(per,s+off[i]*ppm);x=p.x+p.nx*.08*ppm;y=p.y+p.ny*.08*ppm;
+    if(!S.syms.some(function(q){return!symTecho(q.t)&&Math.hypot(q.x-x,q.y-y)<.22*ppm}))break;
+  }
+  var o=addSym(t,x,y);if(ah)o.ah=ah;
+  return o;
+}
+/* junto a una puerta, del lado de la chapa y adentro del cuarto */
+function rvJuntoPuerta(c,pu,t){
+  var ppm=S.ppm,sp=pu.sp,g=sp.g,half=cotaHalf(),latch=pu.v.hg===1?0:1,ends=[latch,1-latch],i,k,d,px,py,x,y;
+  for(i=0;i<2;i++){
+    d=ends[i]?sp.off+sp.len+.18*ppm:sp.off-.18*ppm;
+    if(d<.08*ppm||d>sp.L-.08*ppm)continue;
+    px=g.A.x+g.ux*d;py=g.A.y+g.uy*d;
+    for(k=-1;k<=1;k+=2){
+      x=px+g.nx*k*(half+.08*ppm);y=py+g.ny*k*(half+.08*ppm);
+      if(c?rmIn(c.poly,x,y):true)if(!S.syms.some(function(q){return!symTecho(q.t)&&Math.hypot(q.x-x,q.y-y)<.2*ppm}))return addSym(t,x,y);
+    }
+  }
+  return c?rvPon(c.per,pu.corte[1]+.2*ppm,t):null;
+}
+function rvInterruptor(c,t){
+  var pu=rvPuertas(c)[0],o=pu?rvJuntoPuerta(c,pu,t||"sw"):null;
+  if(!o){var q=c.per.e.slice().sort(function(a,b){return b.l-a.l})[0];o=rvPon(c.per,q.s+q.l/2,t||"sw")}
+  return o;
+}
+/* antes de poner un interruptor: con cuál prende cada luz hoy, para que el nuevo no se quede con las de otros */
+function rvAntes(){try{return recResult().swOf||{}}catch(_){return{}}}
+function rvNoRobar(antes,nuevo){
+  if(!nuevo)return;
+  var por={},manual={};allSyms().forEach(function(s){por[s.id]=s});
+  if(S.links)Object.keys(S.links).forEach(function(k){if(k!=="-")S.links[k].forEach(function(l){manual[l]=1})});
+  Object.keys(antes).forEach(function(l){
+    var q=por[antes[l]&&antes[l][0]],z=por[l];
+    if(manual[l]||!q||!z||q===nuevo||Math.hypot(z.x-nuevo.x,z.y-nuevo.y)>=Math.hypot(z.x-q.x,z.y-q.y))return;
+    antes[l].forEach(function(id){rvEnlaza(por[id],[z])});
+  });
+}
+function rvEnlaza(sw,luces){
+  if(!sw||!luces.length)return;
+  if(!S.links)S.links={};
+  var l=S.links[sw.id]||[];
+  luces.forEach(function(q){if(l.indexOf(q.id)<0)l.push(q.id)});
+  S.links[sw.id]=l;
+  if(S.links["-"]){S.links["-"]=S.links["-"].filter(function(x){return!luces.some(function(q){return q.id===x})});if(!S.links["-"].length)delete S.links["-"]}
+}
+
+/* ¿hay pared hacia los cuatro lados? entonces es adentro de la casa, aunque el cuarto no esté cerrado del todo */
+function rvEncerrado(x,y){
+  var l=0,r=0,u=0,d=0;
+  S.walls.forEach(function(w){
+    var g=wallGeom(w);if(!g)return;var A=g.A,B=g.B,q;
+    if((A.y-y)*(B.y-y)<=0&&A.y!==B.y){q=A.x+(B.x-A.x)*(y-A.y)/(B.y-A.y);if(q<x)l=1;else r=1}
+    if((A.x-x)*(B.x-x)<=0&&A.x!==B.x){q=A.y+(B.y-A.y)*(x-A.x)/(B.x-A.x);if(q<y)u=1;else d=1}
+  });
+  return!!(l&&r&&u&&d);
+}
+
+/* ---------- las reglas de una hoja ---------- */
+function rvHoja(add,G,refs){
+  var cs=rvCuartos(),ppm=S.ppm,R=RV_PARED*ppm,RC=RV_CUB*ppm,half=cotaHalf();
+  var todos=S.syms.filter(function(s){return s.on!==0}),enCuarto={};
+  cs.forEach(function(c){c.syms.forEach(function(s){enCuarto[s.id]=c})});
+  var manual={};
+  if(S.links)Object.keys(S.links).forEach(function(k){if(k!=="-")S.links[k].forEach(function(l){manual[l]=1})});
+  function afuera(c,x,y){return c?!!c.t.ext:!rvEncerrado(x,y)}
+
+  cs.forEach(function(c){
+    var t=c.t,nm="«"+c.nm+"»",luces=c.syms.filter(function(s){return RV_LUZ[s.t]}),sws=c.syms.filter(function(s){return RV_SW[s.t]}),
+        tomas=c.syms.filter(function(s){return RV_TOMA[s.t]}),puertas=rvPuertas(c),agua=c.objs.filter(rvAgua),per=c.per;
+
+    /* luz e interruptor (210.70) */
+    if(!t.ext&&!luces.length&&c.area>=(t.clo?2.5:1.2)){
+      add({c:"luz",id:c.key,sev:t.clo?2:1,x:c.x,y:c.y,t:nm+" no tiene luz",w:"Cada cuarto, baño, pasillo y gradas lleva al menos una luz con interruptor (NEC 210.70).",
+        fix:function(){var antes=rvAntes(),l=addSym("luz",snapTo(c.x,5),snapTo(c.y,5)),sw=sws[0]||rvInterruptor(c);rvEnlaza(sw,[l]);if(!sws.length)rvNoRobar(antes,sw)}});
+    }else if(!t.ext&&luces.length&&!sws.length&&!luces.some(function(l){return manual[l.id]})&&
+        !todos.some(function(s){return RV_SW[s.t]&&puertas.some(function(p){return distSeg(s.x,s.y,p.sp.x1,p.sp.y1,p.sp.x2,p.sp.y2).d<.6*ppm})})){
+      add({c:"sw",id:c.key,sev:1,x:c.x,y:c.y,t:nm+" no tiene interruptor a la entrada",w:"El interruptor va en el cuarto, junto a la puerta por donde se entra (NEC 210.70).",
+        fix:function(){var antes=rvAntes(),sw=rvInterruptor(c);rvEnlaza(sw,luces);rvNoRobar(antes,sw)}});
+    }
+
+    /* cubierta de cocina: en la pared de los gabinetes, menos la estufa y la refri */
+    var cub=[],fijos=[];
+    c.objs.forEach(function(o){if(rvCubierta(o)&&t.coc)cub=cub.concat(rvApoyo(o,per));if(rvFijo(o))fijos=fijos.concat(rvApoyo(o,per))});
+    var huecos=[];c.objs.forEach(function(o){if(rvSinCubierta(o))huecos=huecos.concat(rvApoyo(o,per))});
+    var tramosCub=cub.length?rvLibres(per.L,rvLibres(per.L,cub).map(function(q){return[q.a,q.b]}).concat(huecos)).filter(function(q){return q.b-q.a>=.3*ppm}):[];
+    function necesitaGfci(x,y){
+      if(t.bano||t.lavn||t.coch||t.ext)return true;
+      if(agua.some(function(o){return rvDistOb(o,x,y)<=RV_PARED*ppm}))return true;
+      var p=rvProy(per,x,y);
+      return p.d<.35*ppm&&tramosCub.some(function(q){return(p.s>=q.a-.15*ppm&&p.s<=q.b+.15*ppm)||(p.s+per.L>=q.a-.15*ppm&&p.s+per.L<=q.b+.15*ppm)});
+    }
+
+    /* GFCI (210.8) */
+    tomas.forEach(function(s){
+      if(s.t!=="t120"||!necesitaGfci(s.x,s.y))return;
+      var donde=t.bano?"en el baño":t.lavn?"en la lavandería":t.ext?"a la intemperie":t.coch?"en la cochera":"cerca del agua o en la cubierta";
+      add({c:"gfci",id:s.id,sev:1,x:s.x,y:s.y,t:(refs[s.id]||"Toma")+" de "+nm+": toma normal "+donde,w:"Debe ser GFCI, o estar protegida por un GFCI antes en su circuito (NEC 210.8).",
+        fix:function(){s.t="gfci"}});
+    });
+    c.syms.forEach(function(s){
+      if(s.t!=="t240"||!(t.bano||t.lavn||t.ext))return;
+      add({c:"g240",id:s.id,sev:2,x:s.x,y:s.y,t:(refs[s.id]||"Toma 240")+" de "+nm+": que su pastilla sea GFCI",w:"En lavandería, baño y afuera las tomas de 240 V también piden GFCI (NEC 210.8). Ponlo en el tablero."});
+    });
+
+    /* posiciones de las tomas sobre el borde */
+    var ps=tomas.map(function(s){return rvProy(per,s.x,s.y)}).filter(function(p){return p.d<=.35*ppm}).map(function(p){return p.s});
+
+    /* pared: ningún punto a más de 1.8 m de una toma (210.52 A), en cuartos, sala, comedor y cocina */
+    if(!(t.ext||t.bano||t.pas||t.gra||t.clo||t.coch||t.lavn)){
+      var cortes=fijos.concat(puertas.map(function(p){return p.corte}));
+      var libres=rvLibres(per.L,cortes).filter(function(q){return q.b-q.a>=.6*ppm}),faltan=[];
+      libres.forEach(function(q){faltan=faltan.concat(rvFaltan(q,ps,R,per.L))});
+      if(faltan.length){
+        var largo=faltan.reduce(function(a,q){return a+q[1]-q[0]},0),peor=faltan.slice().sort(function(a,b){return(b[1]-b[0])-(a[1]-a[0])})[0],p0=rvPto(per,(peor[0]+peor[1])/2);
+        add({c:"pared",id:c.key,sev:1,x:p0.x,y:p0.y,t:nm+": "+fmtM(largo)+" de pared sin toma cerca",w:"Ningún punto de la pared debe quedar a más de "+fmtM(R)+" de un tomacorriente (NEC 210.52 A).",
+          fix:function(){rvCubrir(per,libres,ps,R,function(x,y){return necesitaGfci(x,y)?"gfci":"t120"})}});
+      }
+    }
+    /* cubierta: ningún punto a más de 60 cm (210.52 C) */
+    if(tramosCub.length){
+      var fc=[];tramosCub.forEach(function(q){fc=fc.concat(rvFaltan(q,ps,RC,per.L))});
+      if(fc.length){
+        var lc=fc.reduce(function(a,q){return a+q[1]-q[0]},0),pc=rvPto(per,(fc[0][0]+fc[0][1])/2);
+        add({c:"cub",id:c.key,sev:1,x:pc.x,y:pc.y,t:nm+": "+fmtM(lc)+" de cubierta sin toma cerca",w:"Ningún punto de la cubierta debe quedar a más de "+fmtM(RC)+" de un tomacorriente GFCI (NEC 210.52 C).",
+          fix:function(){rvCubrir(per,tramosCub,ps,RC,"gfci",1.1)}});
+      }
+    }
+    /* junto al lavamanos (210.52 D) */
+    if(t.bano)c.objs.forEach(function(o){
+      if(!(o.t==="lava"||/lavamanos/.test(rvObNom(o))))return;
+      if(tomas.some(function(s){return rvDistOb(o,s.x,s.y)<=.92*ppm}))return;
+      add({c:"lava",id:o.id,sev:1,x:o.x,y:o.y,t:nm+": falta una toma junto al lavamanos",w:"Una toma GFCI a menos de 90 cm del lavamanos (NEC 210.52 D).",
+        fix:function(){var p=rvProy(per,o.x,o.y);rvPon(per,p.s+Math.max(o.w,o.h)/2+.2*ppm,"gfci",1.1)}});
+    });
+    /* al menos una: lavandería, pasillo de 3 m o más y cochera (210.52 F, H y G) */
+    var xs=c.poly.map(function(q){return q[0]}),ys=c.poly.map(function(q){return q[1]}),lado=Math.max(Math.max.apply(null,xs)-Math.min.apply(null,xs),Math.max.apply(null,ys)-Math.min.apply(null,ys));
+    if(!tomas.length&&!t.ext&&(t.lavn||t.coch||(t.pas&&lado>=3*ppm))){
+      var q1=c.per.e.slice().sort(function(a,b){return b.l-a.l})[0];
+      add({c:"una",id:c.key,sev:1,x:c.x,y:c.y,t:nm+": no tiene ningún tomacorriente",w:"La lavandería, la cochera y los pasillos de 3 m o más llevan al menos uno (NEC 210.52).",
+        fix:function(){rvPon(per,q1.s+q1.l/2,t.pas?"t120":"gfci")}});
+    }
+  });
+
+  /* tomas fuera de todo cuarto: a la intemperie */
+  if(cs.length)todos.forEach(function(s){
+    if(!RV_TOMA[s.t]||enCuarto[s.id]||rvEncerrado(s.x,s.y))return;
+    G.extToma=true;
+    if(s.t==="t120")add({c:"gfci",id:s.id,sev:1,x:s.x,y:s.y,t:(refs[s.id]||"Toma")+": toma normal afuera",w:"Las tomas de afuera deben ser GFCI y a prueba de agua (NEC 210.8 y 406.9).",fix:function(){s.t="gfci"}});
+  });
+  cs.forEach(function(c){if(c.t.ext&&c.syms.some(function(s){return RV_TOMA[s.t]}))G.extToma=true});
+
+  /* gradas: interruptor de 3 vías abajo y arriba (210.70 A 2 c) */
+  (S.objs||[]).forEach(function(o){
+    if(o.t!=="gra"||obSteps(o)<6)return;
+    var M=obMap(o),puntas=[M(-o.w/2,0),M(o.w/2,0)];
+    var faltan=puntas.filter(function(p){return!todos.some(function(s){return RV_SW[s.t]&&Math.hypot(s.x-p[0],s.y-p[1])<2*ppm})});
+    if(!faltan.length)return;
+    add({c:"gra",id:o.id,sev:1,x:faltan[0][0],y:faltan[0][1],t:"Gradas: falta interruptor "+(faltan.length>1?"arriba y abajo":"en una de las puntas"),
+      w:"Las gradas de 6 escalones o más se prenden desde abajo y desde arriba (NEC 210.70).",
+      fix:function(){
+        var antes=rvAntes(),luces=S.syms.filter(function(s){return RV_LUZ[s.t]&&Math.hypot(s.x-o.x,s.y-o.y)<2.5*ppm});
+        if(!luces.length)luces=[addSym("luz",snapTo(o.x,5),snapTo(o.y,5))];
+        puntas.forEach(function(p){
+          if(faltan.indexOf(p)>=0){
+            var c=rvCuartoDe(cs,p[0],p[1],.6*ppm),sw;
+            if(c)sw=rvPon(c.per,rvProy(c.per,p[0],p[1]).s,"sw3");else sw=addSym("sw3",p[0],p[1]);
+            rvEnlaza(sw,luces);rvNoRobar(antes,sw);
+          }else{
+            var q=S.syms.filter(function(s){return RV_SW[s.t]&&Math.hypot(s.x-p[0],s.y-p[1])<2*ppm})[0];
+            if(q){if(q.t==="sw")q.t="sw3";rvEnlaza(q,luces)}
+          }
+        });
+      }});
+  });
+
+  /* puertas que dan afuera: luz del lado de afuera (210.70 A 2 b) */
+  S.wins.forEach(function(v){
+    var k=winKind(v);if(k!=="d"&&k!=="c")return;
+    var sp=winSpan(v);if(!sp||!cs.length)return;
+    var mx=(sp.x1+sp.x2)/2,my=(sp.y1+sp.y2)/2,d=half+.3*ppm,
+        a=rvCuartoDe(cs,mx+sp.nx*d,my+sp.ny*d,0),b=rvCuartoDe(cs,mx-sp.nx*d,my-sp.ny*d,0),
+        fa=afuera(a,mx+sp.nx*d,my+sp.ny*d),fb=afuera(b,mx-sp.nx*d,my-sp.ny*d);
+    if(fa===fb||!(fa?b:a))return;
+    var dentro=fa?b:a,sg=fa?1:-1;
+    if(!G.puerta)G.puerta={hj:curHojaId(S),x:mx+sp.nx*sg*(half+.12*ppm),y:my+sp.ny*sg*(half+.12*ppm),v:v.id,sg:sg};
+    if(todos.some(function(s){return(RV_LUZ[s.t]||s.t==="ref")&&afuera(enCuarto[s.id],s.x,s.y)&&Math.hypot(s.x-mx,s.y-my)<2*ppm}))return;
+    add({c:"entrada",id:v.id,sev:1,x:mx,y:my,t:"Puerta de «"+dentro.nm+"» hacia afuera: sin luz afuera",w:"Cada entrada lleva una luz afuera con interruptor adentro (NEC 210.70 A).",
+      fix:function(){
+        var antes=rvAntes(),lx=mx+sp.nx*sg*(half+.12*ppm)+sp.ux*(sp.len/2+.2*ppm),ly=my+sp.ny*sg*(half+.12*ppm)+sp.uy*(sp.len/2+.2*ppm),l=addSym("apl",lx,ly);
+        var sw=S.syms.filter(function(s){return RV_SW[s.t]&&Math.hypot(s.x-mx,s.y-my)<1.2*ppm&&rmIn(dentro.poly,s.x,s.y)})[0],nuevo=!sw;
+        if(nuevo)sw=rvJuntoPuerta(dentro,{v:v,sp:sp,corte:[0,0]},"sw");
+        rvEnlaza(sw,[l]);if(nuevo)rvNoRobar(antes,sw);
+      }});
+  });
+
+  /* tablero: que exista, y nunca en baños ni closets (240.24) */
+  todos.forEach(function(s){
+    if(s.t!=="tab")return;
+    G.tab++;
+    var c=enCuarto[s.id];
+    if(c&&(c.t.bano||c.t.clo&&!/bodega/i.test(c.nm)))add({c:"tab",id:s.id,sev:1,x:s.x,y:s.y,t:"El tablero está en «"+c.nm+"»",w:"No puede ir en baños ni en closets de ropa (NEC 240.24 D y E)."});
+  });
+  /* interruptores que no prenden nada */
+  todos.forEach(function(s){
+    if(G.vacio[refs[s.id]]&&!(S.links&&S.links[s.id]))add({c:"vacio",id:s.id,sev:2,x:s.x,y:s.y,t:refs[s.id]+" no prende ninguna luz",w:"Revisa a qué luces va: toca el interruptor y «Luces que prende»."});
+  });
+}
+
+/* ---------- todas las hojas ---------- */
+function rvCorrer(){
+  var keep=S,list=[],om=(S.rv&&S.rv.om)||{},vs=hojaViews(S),refs=computeRefs(),G={tab:0,extToma:false,puerta:null,vacio:{}};
+  try{var R=recResult();(R&&R.swVacio||[]).forEach(function(q){G.vacio[q]=1})}catch(_){}
+  try{
+    vs.forEach(function(v){
+      S=viewHoja(v.i,keep);
+      if(!S.walls.length&&!S.syms.length)return;
+      var hj=curHojaId(S),pre=vs.length>1?v.n+" · ":"";
+      rvHoja(function(o){o.hj=hj;o.hn=pre;o.k=(hj||"0")+":"+o.c+":"+o.id;list.push(o)},G,refs);
+    });
+  }finally{S=keep}
+  if(!G.tab&&allSyms().some(function(s){return RV_LUZ[s.t]||RV_TOMA[s.t]}))
+    list.push({k:"tab",c:"tab",sev:1,hj:"",hn:"",t:"Falta el tablero",w:"Sin tablero no se pueden armar los circuitos ni calcular la acometida."});
+  if(G.puerta&&!G.extToma){
+    var p=G.puerta;
+    list.push({k:"exterior",c:"ext",sev:2,hj:p.hj,hn:"",x:p.x,y:p.y,t:"No hay ningún tomacorriente afuera",w:"Conviene uno GFCI junto a la entrada (NEC 210.52 E).",
+      fix:function(){var v=byId(S.wins,p.v),sp=v&&winSpan(v),x=p.x,y=p.y;if(sp){x=p.x-sp.ux*(sp.len/2+.3*S.ppm);y=p.y-sp.uy*(sp.len/2+.3*S.ppm)}var o=addSym("gfci",x,y);o.ah=.5}});
+  }
+  RV.om=list.filter(function(o){return om[o.k]}).length;
+  RV.list=list.filter(function(o){return!om[o.k]}).map(function(o,i){o.n=i;return o}).sort(function(a,b){return a.sev-b.sev||a.n-b.n});
+  return RV.list;
+}
+function rvBusca(k){rvCorrer();return RV.list.filter(function(o){return o.k===k})[0]||null}
+function rvCuenta(){return RV.list.filter(function(o){return o.sev===1}).length}
+
+/* ---------- botón, ventana y recorrido de avisos ---------- */
+function rvBadge(){
+  var b=$("dtRv"),n=rvCuenta();if(!b)return;
+  var bb=b.querySelector("b");bb.textContent=n>99?"99+":String(n);bb.hidden=!n;
+  b.setAttribute("aria-label","Revisar el plano"+(n?": "+n+" cosas por revisar":""));
+}
+function rvPronto(){
+  clearTimeout(RV.t);
+  RV.t=setTimeout(function(){
+    if(drag){rvPronto();return}
+    try{rvCorrer()}catch(err){if(window.console)console.warn("revisar",err);return}
+    rvBadge();
+  },900);
+}
+function rvAplica(it){
+  if(it.hj)focusHoja(it.hj);
+  it.fix();
+}
+function rvArreglar(k){
+  var it=rvBusca(k);if(!it||!it.fix)return false;
+  rvAplica(it);commit();render();rvCorrer();rvBadge();
+  toast("Arreglado","Deshacer",undo);
+  return true;
+}
+function rvTodo(){
+  var cur=curHojaId(S),n=0,hecho={},k,it;
+  for(k=0;k<150;k++){
+    rvCorrer();
+    it=RV.list.filter(function(o){return o.fix&&o.sev===1&&!hecho[o.k]})[0];
+    if(!it)break;
+    hecho[it.k]=1;rvAplica(it);n++;
+  }
+  if(cur)focusHoja(cur);
+  if(n){commit();render()}
+  rvCorrer();rvBadge();
+  return n;
+}
+function rvOmitir(k){
+  if(!S.rv)S.rv={om:{}};
+  S.rv.om[k]=1;commit();rvCorrer();rvBadge();
+}
+function rvAnillo(it){
+  if(!RV.g)RV.g=el(svgEl,"g",{id:"gRv"});
+  svgEl.appendChild(RV.g);RV.g.textContent="";
+  if(it&&it.x!=null)el(RV.g,"circle",{cx:it.x,cy:it.y,r:.38*S.ppm,fill:"#f59e0b","fill-opacity":.14,stroke:"#f59e0b","stroke-width":3,"vector-effect":"non-scaling-stroke","class":"rvring","pointer-events":"none"});
+}
+function rvCerrarBarra(){var b=$("rvBar");if(b)b.hidden=true;RV.i=-1;rvAnillo(null)}
+function rvIr(i){
+  var it=RV.list[i];if(!it){rvCerrarBarra();return}
+  RV.i=i;$("dlg").hidden=true;
+  if(it.hj)focusHoja(it.hj);
+  sel=null;ms=null;showTab("plan");
+  if(it.x!=null){var r=1.7*S.ppm;fitBox({x0:it.x-r,y0:it.y-r,x1:it.x+r,y1:it.y+r},10)}
+  render();renderInsp();renderHojas();rvAnillo(it);rvBarra(it);
+}
+function rvBarra(it){
+  var b=$("rvBar");
+  if(!b){b=h("div",{id:"rvBar",role:"status"});$("viewPlan").appendChild(b)}
+  b.textContent="";b.className=it.sev===1?"s1":"s2";
+  b.appendChild(h("p",{},[h("b",{text:(RV.i+1)+" de "+RV.list.length+" · "}),it.hn+it.t]));
+  b.appendChild(h("p",{class:"rvw",text:it.w}));
+  var k=it.k,i=RV.i;
+  function sigue(){rvCorrer();if(RV.list.length)rvIr(Math.min(i,RV.list.length-1));else{rvCerrarBarra();toast("Ya no quedan avisos")}}
+  b.appendChild(h("div",{class:"acts"},[
+    it.fix?mkBtn("Arreglar","mini on",function(){if(rvArreglar(k))sigue()}):null,
+    mkBtn("Omitir","mini",function(){rvOmitir(k);sigue()},"No avisar más de esto"),
+    mkBtn("Siguiente","mini",function(){rvIr((i+1)%RV.list.length)}),
+    mkBtn("Lista","mini",function(){rvCerrarBarra();openRevisar()}),
+    mkBtn("✕","mini",rvCerrarBarra,"Cerrar")
+  ]));
+  b.hidden=false;
+}
+function openRevisar(){
+  rvCerrarBarra();rvCorrer();rvBadge();
+  var d=$("dlg"),sc=0,prev=d.querySelector("[data-rv]");if(prev&&!d.hidden)sc=prev.scrollTop;
+  d.textContent="";
+  var L=RV.list,n1=rvCuenta(),n2=L.length-n1,fx=L.filter(function(o){return o.fix&&o.sev===1}).length;
+  var kids=[h("h3",{text:"Revisar el plano"})];
+  kids.push(h("p",{class:"rvres",text:L.length?(n1?n1+(n1===1?" cosa por norma":" cosas por norma"):"Nada obligatorio")+(n2?" · "+n2+(n2===1?" sugerencia":" sugerencias"):""):
+    (rmFaces().length||allSyms().length?"Todo en orden con estas reglas.":"Dibuja las paredes y pon las piezas, y aquí te digo qué falta.")}));
+  if(fx>1)kids.push(h("div",{class:"acts l"},[mkBtn("Arreglar todo ("+fx+")","on",function(){var n=rvTodo();openRevisar();toast(n+(n===1?" cosa arreglada":" cosas arregladas"),"Deshacer",undo)})]));
+  L.forEach(function(it,i){
+    kids.push(h("div",{class:"rvit "+(it.sev===1?"s1":"s2")},[
+      h("p",{class:"rvt",text:it.hn+it.t}),
+      h("p",{class:"rvw",text:it.w}),
+      h("div",{class:"acts l"},[
+        it.x!=null?mkBtn("Ir","mini",function(){rvIr(i)},"Ver dónde es"):null,
+        it.fix?mkBtn("Arreglar","mini on",function(){if(rvArreglar(it.k))openRevisar()}):null,
+        mkBtn("Omitir","mini",function(){rvOmitir(it.k);openRevisar()},"No avisar más de esto")])
+    ]));
+  });
+  if(RV.om)kids.push(h("div",{class:"acts l"},[mkBtn("Mostrar "+RV.om+(RV.om===1?" omitido":" omitidos"),"mini",function(){delete S.rv;commit();openRevisar()})]));
+  kids.push(h("p",{class:"fine",text:"Reglas del NEC (norma de EE. UU.). Es una ayuda para no olvidar cosas: no reemplaza la revisión de un profesional ni las exigencias de la empresa eléctrica o la municipalidad."}));
+  kids.push(h("div",{class:"acts"},[mkBtn("Listo","on",function(){d.hidden=true})]));
+  var box=h("div",{class:"box","data-rv":"1"},kids);
+  d.appendChild(box);d.hidden=false;box.scrollTop=sc;
+}
+
+/* ================= COTIZACIÓN =================
+   Del plano a la cotización para el cliente: mano de obra por punto (los puntos se cuentan solos), materiales de la Lista con los
+   precios guardados (la ganancia va dentro, sin que se vea), otros cobros, IVA, anticipo y vigencia. Sale en PDF para guardar o
+   compartir, y un resumen para WhatsApp. Tus datos y tus precios se quedan en este aparato; los del cliente, con el plano. */
+var CQ={KEY:"plano-elec-cot",pdf:null,urls:[]};
+var CQ_MO=[["luz","Punto de luz","punto de luz","puntos de luz"],["toma","Tomacorriente","tomacorriente","tomacorrientes"],["int","Interruptor","interruptor","interruptores"],
+  ["esp","Salida especial (240 V, aire, ducha, bomba…)","salida especial","salidas especiales"],["dat","TV, datos y timbre","salida de TV, datos o timbre","salidas de TV, datos o timbre"],
+  ["tab","Tablero: instalar y conectar","tablero","tableros"],["reg","Registro de cemento","registro de cemento","registros de cemento"]];
+var CQ_DE={luz:"luz",apl:"luz",lin:"luz",ref:"luz",emerg:"luz",t120:"toma",gfci:"toma",sw:"int",sw2:"int",sw3:"int",t240:"esp",ac:"esp",vent:"esp",ext:"esp",ducha:"esp",cal:"esp",bomba:"esp",est:"esp",
+  mot1:"esp",mot3:"esp",masa:"esp",moli:"esp",pica:"esp",mezc:"esp",tv:"dat",dat:"dat",timb:"dat",tab:"tab",cro:"reg",crr:"reg"};
+var CQ_NOTA="Incluye lo descrito arriba. No incluye picado ni resanado de paredes, trámites de la empresa eléctrica, ni luminarias o aparatos que no aparezcan en la lista. Los trabajos extra se cotizan aparte.";
+function cqYo(){
+  var d={nom:"",tel:"",nit:"",dir:"",logo:"",mo:{},gan:0,mat:"inc",det:1,iva:"inc",ivp:12,ant:50,vig:15,nota:CQ_NOTA,plano:0},o=null,k;
+  try{o=JSON.parse(localStorage.getItem(CQ.KEY))}catch(_){}
+  if(o&&typeof o==="object")for(k in d)if(o[k]!==undefined&&typeof o[k]===typeof d[k])d[k]=o[k];
+  return d;
+}
+function cqPon(k,v){var y=cqYo();y[k]=v;try{localStorage.setItem(CQ.KEY,JSON.stringify(y))}catch(_){toast("No se pudo guardar (¿el logo es muy grande?)")}CQ.pdf=null}
+function cqCli(){return S.cot||{}}
+function cqCliPon(k,v){
+  if(!S.cot)S.cot={};
+  if(k==="ex"){if(v.length)S.cot.ex=v;else delete S.cot.ex}else if(v)S.cot[k]=v;else delete S.cot[k];
+  if(!Object.keys(S.cot).length)delete S.cot;
+  CQ.pdf=null;
+}
+function cqR(v){return Math.round(v*100)/100}
+function cqNum(s){
+  s=String(s).replace(/[^\d.,-]/g,"");
+  if(s.indexOf(",")>=0&&s.indexOf(".")>=0)s=s.replace(/,/g,"");else s=s.replace(",",".");
+  var n=parseFloat(s);return n>0?n:0;
+}
+function cqFecha(d){var p=function(n){return(n<10?"0":"")+n};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}
+function cqNumero(){return cqCli().num||stamp().replace(/-/g,"")+"-1"}
+function cqObra(){return(S.cj&&S.cj.ob)||""}
+function cqLugar(){return cqCli().lug||(S.cj&&S.cj.ub)||""}
+
+/* ---------- las cuentas ---------- */
+function cqCalc(){
+  var yo=cqYo(),c=cqCli(),n={};
+  allSyms().forEach(function(s){var k=CQ_DE[s.t];if(k&&s.on!==0)n[k]=(n[k]||0)+1});
+  var mo=CQ_MO.filter(function(m){return n[m[0]]}).map(function(m){var p=+yo.mo[m[0]]||0;return{k:m[0],d:m[1],q:n[m[0]],p:p,t:cqR(p*n[m[0]])}});
+  var B=computeBOM(),mat=[],sin=0,gan=1+(+yo.gan||0)/100;
+  function fila(r,ex,s){
+    var f=prFilaDe(r,ex,s);if(!f||!(f.qty>0))return;
+    var b=prMejor(f.key),p=b?cqR(b.p*gan):null;if(!b)sin++;
+    mat.push({d:r.d,q:f.qty,un:f.un,p:p,t:p==null?0:cqR(p*f.qty)});
+  }
+  B.sections.forEach(function(sec){sec.rows.forEach(function(r){fila(r,false,sec.k)})});
+  B.extras.forEach(function(r){fila(r,true,"D")});
+  var ot=(c.ex||[]).filter(function(x){return x.d||x.m>0});
+  function suma(a,k){return cqR(a.reduce(function(t,x){return t+(+x[k]||0)},0))}
+  var sMO=suma(mo,"t"),sMat=yo.mat==="cli"?0:suma(mat,"t"),sOt=suma(ot,"m"),base=cqR(sMO+sMat+sOt),iv=+yo.ivp||0,iva=0,total=base;
+  if(yo.iva==="des")iva=cqR(base-base/(1+iv/100));
+  else if(yo.iva==="sum"){iva=cqR(base*iv/100);total=cqR(base+iva)}
+  var ant=cqR(total*(+yo.ant||0)/100);
+  return{yo:yo,n:n,mo:mo,mat:mat,sin:sin,ot:ot,sMO:sMO,sMat:sMat,sOt:sOt,base:base,iva:iva,total:total,ant:ant,saldo:cqR(total-ant)};
+}
+function cqDesc(q){
+  var t=CQ_MO.filter(function(m){return q.n[m[0]]}).map(function(m){var k=q.n[m[0]];return k+" "+(k===1?m[2]:m[3])});
+  if(!t.length)return"Instalación eléctrica.";
+  return"Instalación eléctrica: "+(t.length>1?t.slice(0,-1).join(", ")+" y "+t[t.length-1]:t[0])+".";
+}
+function cqTexto(q){
+  var yo=q.yo,c=cqCli(),L=["*Cotización N° "+cqNumero()+"*"];
+  if(c.cli)L.push("Para: "+c.cli);
+  if(cqObra())L.push("Obra: "+cqObra());
+  L.push(cqDesc(q),"");
+  if(q.sMO)L.push("Mano de obra: "+prMoneda(q.sMO));
+  if(yo.mat==="cli")L.push("Materiales: los compra usted (le paso la lista)");
+  else if(q.sMat)L.push("Materiales: "+prMoneda(q.sMat)+(q.sin?" (faltan "+q.sin+" por cotizar)":""));
+  else if(q.sin)L.push("Materiales: se cotizan aparte");
+  if(q.sOt)L.push("Otros: "+prMoneda(q.sOt));
+  if(yo.iva==="sum")L.push("IVA "+yo.ivp+" %: "+prMoneda(q.iva));
+  L.push("*Total: "+prMoneda(q.total)+"*");
+  if(yo.ant>0)L.push("Anticipo "+yo.ant+" %: "+prMoneda(q.ant));
+  if(yo.vig>0)L.push("Válida "+yo.vig+" días.");
+  if(yo.nom||yo.tel)L.push("",[yo.nom,yo.tel].filter(Boolean).join(" · "));
+  return L.join("\n");
+}
+/* el número para wa.me: los de Guatemala tienen 8 cifras y llevan 502 delante */
+function cqTel(t){var d=String(t||"").replace(/\D/g,"");return d.length===8?"502"+d:(d.length>8?d:"")}
+
+/* ---------- el PDF ---------- */
+function cqMide(s,size,b){var c=cqMide.c||(cqMide.c=document.createElement("canvas").getContext("2d"));c.font=(b?"700 ":"400 ")+size+"px Helvetica, Arial, sans-serif";return c.measureText(String(s)).width}
+function cqCorta(s,size,maxW,b){
+  var out=[];
+  String(s).split("\n").forEach(function(par){
+    var cur="";
+    par.split(/\s+/).forEach(function(w){var t=cur?cur+" "+w:w;if(cur&&cqMide(t,size,b)>maxW){out.push(cur);cur=w}else cur=t});
+    out.push(cur);
+  });
+  return out;
+}
+/* texto en letra de imprenta (no la de cuaderno): va a la capa de letras de la hoja */
+function cqT(x,y,s,o){
+  o=o||{};var size=o.s||14;
+  TXSINK.push({x:x,y:y,s:String(s),size:size,anchor:o.a||"start",sans:1,bold:o.b?1:0,fill:o.c||"#1f2937",op:1,rot:0,halo:0,w:cqMide(s,size,o.b)});
+}
+function cqBloques(q,logo){
+  var yo=q.yo,c=cqCli(),B=[],AZ="#1d3a8a",GR="#6b7280",X0=60,X1=790,hoy=new Date(),hasta=new Date(hoy.getTime()+(+yo.vig||0)*864e5);
+  function linea(g,y,col,w){el(g,"line",{x1:X0,y1:y,x2:X1,y2:y,stroke:col||"#e5e7eb","stroke-width":w||1})}
+  /* encabezado */
+  B.push({h:124,d:function(g,y){
+    var x=X0+(logo?logo.w+16:0),yy=y+24;
+    cqT(x,yy,yo.nom||"Instalaciones eléctricas",{s:23,b:1,c:AZ});
+    [yo.tel&&"Tel. "+yo.tel,yo.nit&&"NIT "+yo.nit,yo.dir].filter(Boolean).forEach(function(s){yy+=19;cqT(x,yy,cqCorta(s,13,380)[0],{s:13,c:GR})});
+    cqT(X1,y+28,"COTIZACIÓN",{s:28,b:1,a:"end",c:AZ});
+    cqT(X1,y+50,"N° "+cqNumero(),{s:13,a:"end"});
+    cqT(X1,y+68,"Fecha: "+cqFecha(hoy),{s:13,a:"end"});
+    if(yo.vig>0)cqT(X1,y+86,"Válida hasta: "+cqFecha(hasta),{s:13,a:"end"});
+    linea(g,y+108,AZ,2.4);
+  }});
+  /* cliente y obra */
+  var desc=cqCorta(cqDesc(q),13,340),cli=[c.tel&&"Tel. "+c.tel,cqLugar()].filter(Boolean);
+  B.push({h:Math.max(78,44+desc.length*17+(cqObra()?20:0),44+cli.length*18)+12,d:function(g,y){
+    cqT(X0,y+12,"CLIENTE",{s:11,b:1,c:GR});cqT(X0,y+32,c.cli||"—",{s:17,b:1});
+    var yy=y+32;cli.forEach(function(s){yy+=18;cqT(X0,yy,cqCorta(s,13,320)[0],{s:13})});
+    cqT(440,y+12,"OBRA",{s:11,b:1,c:GR});
+    var z=y+32;if(cqObra()){cqT(440,z,cqObra(),{s:17,b:1});z+=20}
+    desc.forEach(function(s){cqT(440,z,s,{s:13});z+=17});
+  }});
+  /* la tabla */
+  var cab={h:32,d:function(g,y){
+    el(g,"rect",{x:X0,y:y,width:X1-X0,height:24,rx:4,fill:"#e8eefc"});
+    cqT(X0+10,y+17,"Descripción",{s:12,b:1,c:AZ});cqT(566,y+17,"Cant.",{s:12,b:1,a:"end",c:AZ});cqT(676,y+17,"Precio",{s:12,b:1,a:"end",c:AZ});cqT(X1-8,y+17,"Total",{s:12,b:1,a:"end",c:AZ});
+  }};
+  B.push(cab);
+  function titulo(s){B.push({h:26,tabla:1,d:function(g,y){cqT(X0+4,y+18,s,{s:12,b:1,c:AZ})}})}
+  function fila(d,cant,p,t){
+    var L=cqCorta(d,13,430);
+    B.push({h:5+L.length*16,tabla:1,d:function(g,y){
+      L.forEach(function(s,i){cqT(X0+10,y+14+i*16,s,{s:13})});
+      cqT(566,y+14,cant,{s:13,a:"end"});if(p!=null)cqT(676,y+14,p,{s:13,a:"end"});cqT(X1-8,y+14,t,{s:13,a:"end"});
+      linea(g,y+5+L.length*16-1);
+    }});
+  }
+  function subtotal(s,v){B.push({h:26,tabla:1,d:function(g,y){cqT(676,y+18,s,{s:12.5,b:1,a:"end",c:GR});cqT(X1-8,y+18,prMoneda(v),{s:13,b:1,a:"end"})}})}
+  if(q.mo.length){titulo("MANO DE OBRA");q.mo.forEach(function(m){fila(m.d,String(m.q),prMoneda(m.p),prMoneda(m.t))});subtotal("Subtotal mano de obra",q.sMO)}
+  var conPr=q.mat.length-q.sin,lista=q.mat.length>0&&(yo.mat==="cli"||!conPr);   // sin ningún precio no se inventa un Q 0.00: la lista va al final
+  if(q.mat.length){
+    titulo("MATERIALES");
+    if(yo.mat==="cli")fila("Los materiales los compra el cliente (lista al final).","",null,"—");
+    else if(!conPr)fila("No van en este total: se cotizan aparte (lista al final).","",null,"—");
+    else if(yo.det){q.mat.forEach(function(m){fila(m.d,m.q+" "+(m.un==="pieza"?"pzas":m.un),m.p==null?"por confirmar":prMoneda(m.p),m.p==null?"—":prMoneda(m.t))});subtotal(q.sin?"Subtotal materiales con precio":"Subtotal materiales",q.sMat)}
+    else fila("Materiales para la instalación (cajas, tubo, cable, tomas, interruptores y accesorios).","1",null,prMoneda(q.sMat));
+  }
+  if(q.ot.length){titulo("OTROS");q.ot.forEach(function(x){fila(x.d||"Otro cobro","",null,prMoneda(x.m||0))})}
+  /* totales */
+  var tt=[];
+  if(yo.iva==="sum"){tt.push(["Subtotal",prMoneda(q.base)]);tt.push(["IVA "+yo.ivp+" %",prMoneda(q.iva)])}
+  tt.push(["TOTAL",prMoneda(q.total),1]);
+  if(yo.iva==="des")tt.push(["Incluye IVA "+yo.ivp+" %",prMoneda(q.iva)]);
+  if(yo.iva==="inc")tt.push(["IVA incluido",""]);
+  if(yo.ant>0){tt.push(["Anticipo "+yo.ant+" %",prMoneda(q.ant)]);tt.push(["Saldo al terminar",prMoneda(q.saldo)])}
+  B.push({h:16+tt.length*22+10,d:function(g,y){
+    var yy=y+8;
+    el(g,"line",{x1:430,y1:yy,x2:X1,y2:yy,stroke:AZ,"stroke-width":1.6});
+    tt.forEach(function(r){yy+=r[2]?28:21;cqT(640,yy,r[0],{s:r[2]?19:13,b:r[2],a:"end",c:r[2]?AZ:GR});cqT(X1-8,yy,r[1],{s:r[2]?19:13,b:r[2],a:"end",c:r[2]?AZ:undefined})});
+  }});
+  /* condiciones y firma */
+  var notas=cqCorta(yo.nota||"",12.5,710);
+  if(q.sin&&conPr&&yo.mat!=="cli")notas.push("El total no incluye "+q.sin+(q.sin===1?" material que falta":" materiales que faltan")+" por cotizar.");
+  if(!notas.join("").trim())notas=[];
+  /* condiciones y firma van juntas (salvo un texto larguísimo): no quede un renglón suelto en otra hoja */
+  var junto=notas.length<=30;
+  if(notas.length&&!junto){
+    B.push({h:26,d:function(g,y){cqT(X0,y+20,"CONDICIONES",{s:11,b:1,c:GR})}});
+    notas.forEach(function(s){B.push({h:17,d:function(g,y){cqT(X0,y+13,s,{s:12.5})}})});
+  }
+  B.push({h:(junto&&notas.length?26+notas.length*17:0)+74,d:function(g,y){
+    if(junto&&notas.length){cqT(X0,y+20,"CONDICIONES",{s:11,b:1,c:GR});y+=26;notas.forEach(function(s){cqT(X0,y+13,s,{s:12.5});y+=17})}
+    el(g,"line",{x1:X0,y1:y+50,x2:360,y2:y+50,stroke:"#374151","stroke-width":1});
+    el(g,"line",{x1:470,y1:y+50,x2:X1,y2:y+50,stroke:"#374151","stroke-width":1});
+    cqT(X0,y+66,"Aceptado por (nombre y firma)",{s:12,c:GR});cqT(470,y+66,"Fecha",{s:12,c:GR});
+  }});
+  /* la lista de compras, sin precios */
+  if(lista){
+    B.push({h:44,salto:1,d:function(g,y){cqT(X0,y+22,"LISTA DE MATERIALES",{s:18,b:1,c:AZ});cqT(X1,y+22,cqObra(),{s:13,a:"end",c:GR});linea(g,y+34,AZ,1.6)}});
+    q.mat.forEach(function(m){var L=cqCorta(m.d,13,580);B.push({h:8+L.length*16,d:function(g,y){
+      el(g,"rect",{x:X0,y:y+5,width:11,height:11,fill:"none",stroke:GR,"stroke-width":1});
+      cqT(176,y+15,m.q+" "+(m.un==="pieza"?"pzas":m.un),{s:13,a:"end",b:1});L.forEach(function(s,i){cqT(190,y+15+i*16,s,{s:13})});linea(g,y+8+L.length*16-1)}})});
+  }
+  return{lista:B,cab:cab};
+}
+function cqPaginar(x){
+  var pp=[[]],y=44;
+  x.lista.forEach(function(b){
+    if(b.salto||y+b.h>1046){pp.push([]);y=44;if(b.tabla){pp[pp.length-1].push({b:x.cab,y:y});y+=x.cab.h}}
+    pp[pp.length-1].push({b:b,y:y});y+=b.h;
+  });
+  return pp;
+}
+function cqLogo(src){
+  return new Promise(function(res){
+    if(!src){res(null);return}
+    var i=new Image();
+    i.onload=function(){var k=Math.min(150/i.width,84/i.height,1);res({img:i,w:i.width*k,h:i.height*k})};
+    i.onerror=function(){res(null)};i.src=src;
+  });
+}
+/* → {blob, paginas:[jpeg…]}. Con «Adjuntar el plano», después van las hojas del plano */
+function cqPDF(){
+  var q=cqCalc(),yo=q.yo,jp=[];
+  var fonts=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]):Promise.resolve();
+  return fonts.then(function(){return cqLogo(yo.logo)}).then(function(logo){
+    var pp=cqPaginar(cqBloques(q,logo)),n=pp.length,p=Promise.resolve(),i;
+    var pie=[yo.nom,yo.tel].filter(Boolean).join(" · ");
+    var src={total:n,size:function(){return[850,1100]},
+      imgs:function(i){return i===0&&logo?[{img:logo.img,x:60,y:48,w:logo.w,h:logo.h}]:null},
+      draw:function(i,g){
+        el(g,"rect",{x:0,y:0,width:850,height:1100,fill:"#ffffff"});
+        pp[i].forEach(function(it){it.b.d(g,it.y)});
+        cqT(60,1070,pie,{s:11,c:"#6b7280"});cqT(790,1070,"Página "+(i+1)+" de "+n,{s:11,a:"end",c:"#6b7280"});
+      }};
+    for(i=0;i<n;i++)(function(i){p=p.then(function(){return rasterSheet(sheetFor(i,null,0,src))}).then(function(b){jp.push(b)})})(i);
+    if(yo.plano)for(i=0;i<hojaCount();i++)(function(i){p=p.then(function(){return rasterSheet(sheetFor(i,null,hojaCount()))}).then(function(b){jp.push(b)})})(i);
+    return p.then(function(){return{blob:buildPDF(jp),paginas:jp}});
+  });
+}
+function cqArchivo(){var n=nameSlug(cqObra()||cqCli().cli||"");return"cotizacion"+(n?"_"+n:"")+"_"+stamp().replace(/-/g,"")+".pdf"}
+
+/* ---------- la ventana ---------- */
+function cqCerrarVista(){CQ.urls.forEach(function(u){URL.revokeObjectURL(u)});CQ.urls=[]}
+function openCotizar(){
+  var d=$("dlg"),sc=0,prev=d.querySelector("[data-cq]");if(prev&&!d.hidden)sc=prev.scrollTop;
+  d.textContent="";cqCerrarVista();CQ.pdf=null;
+  var yo=cqYo(),c=cqCli(),q=cqCalc(),box=h("div",{class:"box cqbox","data-cq":"1"}),salida=h("div",{class:"cqsal"});
+  function sec(t){box.appendChild(h("div",{class:"sec",text:t}))}
+  function campo(lab,val,fn,o){
+    o=o||{};
+    var i=h(o.area?"textarea":"input",{"aria-label":lab,placeholder:o.ph||""});
+    if(!o.area)i.setAttribute("type","text");if(o.num)i.setAttribute("inputmode","decimal");if(o.tel)i.setAttribute("inputmode","tel");
+    i.value=val==null?"":val;
+    i.addEventListener("input",function(){fn(o.num?cqNum(i.value):i.value);suma();salida.textContent="";cqCerrarVista()});
+    if(o.plan)i.addEventListener("change",function(){commit()});
+    return h("label",{class:"cqf"+(o.ancho?" ancho":"")},[h("span",{text:lab}),i]);
+  }
+  function fila(kids){var r=h("div",{class:"cqg"},kids);box.appendChild(r);return r}
+  box.appendChild(h("h3",{text:"Cotización"}));
+
+  /* tus datos: se abren solos la primera vez */
+  var fi=h("input",{type:"file",accept:"image/*","aria-label":"Elegir logo"});
+  fi.addEventListener("change",function(){
+    var f=fi.files&&fi.files[0];if(!f)return;
+    var u=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){
+      var k=Math.min(360/im.width,200/im.height,1),cv=document.createElement("canvas");
+      cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));
+      cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);
+      cqPon("logo",cv.toDataURL("image/png"));openCotizar();
+    };
+    im.onerror=function(){URL.revokeObjectURL(u);toast("Esa imagen no se pudo leer")};
+    im.src=u;
+  });
+  var det=h("details",{class:"cqdet"},[h("summary",{text:"Tus datos"+(yo.nom?": "+yo.nom:" (una sola vez)")}),
+    h("div",{class:"cqg"},[campo("Tu nombre o empresa",yo.nom,function(v){cqPon("nom",v)},{ancho:1}),campo("Teléfono",yo.tel,function(v){cqPon("tel",v)},{tel:1}),campo("NIT",yo.nit,function(v){cqPon("nit",v)}),campo("Dirección",yo.dir,function(v){cqPon("dir",v)},{ancho:1})]),
+    h("div",{class:"acts l"},[yo.logo?h("img",{src:yo.logo,class:"cqlogo",alt:"Tu logo"}):null,h("label",{class:"bt mini filebtn"},[yo.logo?"Cambiar logo":"Poner logo",fi]),yo.logo?mkBtn("Quitar","mini",function(){cqPon("logo","");openCotizar()}):null])]);
+  if(!yo.nom)det.setAttribute("open","open");
+  box.appendChild(det);
+
+  sec("Cliente");
+  fila([campo("Nombre",c.cli,function(v){cqCliPon("cli",v)},{plan:1,ancho:1}),campo("Teléfono (WhatsApp)",c.tel,function(v){cqCliPon("tel",v)},{plan:1,tel:1}),
+    campo("Lugar",c.lug,function(v){cqCliPon("lug",v)},{plan:1,ph:(S.cj&&S.cj.ub)||""})]);
+
+  sec("Mano de obra: tu precio por punto");
+  if(!q.mo.length)box.appendChild(h("p",{class:"fine",text:"Aún no hay piezas en el plano para contar."}));
+  q.mo.forEach(function(m){
+    var i=h("input",{type:"text",inputmode:"decimal","aria-label":"Precio por "+m.d,placeholder:"0"});i.value=m.p||"";
+    i.addEventListener("input",function(){var x=cqYo().mo;x[m.k]=cqNum(i.value);cqPon("mo",x);suma();salida.textContent=""});
+    box.appendChild(h("div",{class:"cqmo"},[h("span",{text:m.q+" × "+m.d}),h("span",{class:"cqm",text:PR.mon}),i,h("b",{"data-mo":m.k})]));
+  });
+
+  sec("Materiales");
+  box.appendChild(mkSeg("",[["inc","Van incluidos"],["cli","Los compra el cliente"]],yo.mat,function(v){cqPon("mat",v);openCotizar()}));
+  if(yo.mat==="inc"){
+    fila([campo("Tu ganancia sobre materiales (%)",yo.gan||"",function(v){cqPon("gan",v)},{num:1,ph:"0"})]);
+    box.appendChild(h("div",{class:"acts l"},[mkTog("Detalle en el PDF",!!yo.det,function(){cqPon("det",yo.det?0:1);openCotizar()},"Cada material con su precio, o un solo renglón con el total")]));
+    if(q.sin)box.appendChild(h("div",{class:"cqaviso"},[h("span",{text:q.sin+(q.sin===1?" material sin precio: no suma.":" materiales sin precio: no suman.")}),mkBtn("Poner precios","mini",function(){d.hidden=true;showTab("list");setListMode("prec")})]));
+  }
+
+  sec("Otros cobros");
+  var ex=(c.ex||[]).slice();
+  ex.forEach(function(x,k){
+    var a=h("input",{type:"text","aria-label":"Qué es",placeholder:"Ej. acometida y medidor"}),b=h("input",{type:"text",inputmode:"decimal","aria-label":"Cuánto",placeholder:"0"});
+    a.value=x.d||"";b.value=x.m||"";
+    function g(){ex[k]={d:a.value,m:cqNum(b.value)};cqCliPon("ex",ex);suma();salida.textContent=""}
+    a.addEventListener("input",g);b.addEventListener("input",g);a.addEventListener("change",function(){commit()});b.addEventListener("change",function(){commit()});
+    box.appendChild(h("div",{class:"cqex"},[a,h("span",{class:"cqm",text:PR.mon}),b,mkBtn("✕","mini",function(){ex.splice(k,1);cqCliPon("ex",ex);commit();openCotizar()},"Quitar")]));
+  });
+  box.appendChild(h("div",{class:"acts l"},[mkBtn("+ Otro cobro","mini",function(){ex.push({d:"",m:0});cqCliPon("ex",ex);openCotizar()})]));
+
+  sec("Condiciones");
+  box.appendChild(mkSeg("IVA",[["inc","Incluido"],["des","Desglosar"],["sum","Sumar"]],yo.iva,function(v){cqPon("iva",v);openCotizar()}));
+  fila([campo("IVA (%)",yo.ivp,function(v){cqPon("ivp",v)},{num:1}),campo("Anticipo (%)",yo.ant,function(v){cqPon("ant",Math.min(100,v))},{num:1}),
+    campo("Vigencia (días)",yo.vig,function(v){cqPon("vig",Math.round(v))},{num:1}),campo("N° de cotización",c.num,function(v){cqCliPon("num",v)},{plan:1,ph:cqNumero()})]);
+  fila([campo("Notas al pie",yo.nota,function(v){cqPon("nota",v)},{area:1,ancho:1})]);
+
+  var tot=h("div",{class:"cqtot","aria-live":"polite"});box.appendChild(tot);
+  var wa=h("a",{class:"bt cqwa",target:"_blank",rel:"noopener",text:"WhatsApp"});
+  function suma(){
+    var z=cqCalc(),y=z.yo;
+    z.mo.forEach(function(m){var e=box.querySelector('[data-mo="'+m.k+'"]');if(e)e.textContent=prMoneda(m.t)});
+    tot.textContent="";
+    var r=[["Mano de obra",z.sMO]];if(y.mat!=="cli")r.push(["Materiales",z.sMat]);if(z.sOt)r.push(["Otros",z.sOt]);
+    if(y.iva==="sum")r.push(["IVA "+y.ivp+" %",z.iva]);
+    r.forEach(function(x){tot.appendChild(h("p",{},[h("span",{text:x[0]}),h("span",{text:prMoneda(x[1])})]))});
+    tot.appendChild(h("p",{class:"cqgran"},[h("span",{text:"Total"}),h("span",{text:prMoneda(z.total)})]));
+    if(y.ant>0)tot.appendChild(h("p",{},[h("span",{text:"Anticipo "+y.ant+" %"}),h("span",{text:prMoneda(z.ant)})]));
+    var tel=cqTel(cqCli().tel);
+    wa.href="https://wa.me/"+tel+"?text="+encodeURIComponent(cqTexto(z));
+  }
+  box.appendChild(h("div",{class:"acts l"},[mkTog("Adjuntar el plano",!!yo.plano,function(){cqPon("plano",yo.plano?0:1);openCotizar()},"Las hojas del plano van después de la cotización")]));
+  var msg=h("p",{class:"msg"});
+  function say(t,bad){msg.textContent=t||"";msg.className="msg"+(bad?" bad":"")}
+  var ver=mkBtn("Ver el PDF","on",function(){
+    say("Armando el PDF…");ver.disabled=true;salida.textContent="";cqCerrarVista();
+    cqPDF().then(function(r){
+      CQ.pdf=r;say("");ver.disabled=false;
+      var f=null;try{f=new File([r.blob],cqArchivo(),{type:"application/pdf"})}catch(_){}
+      var can=f&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]}));
+      var acts=h("div",{class:"acts l"});
+      if(can)acts.appendChild(mkBtn("Compartir PDF","on",function(){navigator.share({files:[f],title:"Cotización"}).then(null,function(err){if(!err||err.name!=="AbortError")say("No se pudo compartir. Usa «Guardar PDF».",true)})}));
+      if(DL||!dlAsked)acts.appendChild(mkBtn("Guardar PDF",can?"":"on",function(){
+        if(!DL){say("Aquí no se pueden guardar archivos.",true);return}
+        saveFile(cqArchivo(),r.blob,say,"PDF guardado.");
+      }));
+      salida.appendChild(acts);
+      r.paginas.forEach(function(p,k){
+        var u=URL.createObjectURL(new Blob([p.jpeg],{type:"image/jpeg"}));CQ.urls.push(u);
+        salida.appendChild(h("img",{src:u,class:"cqpag",alt:"Página "+(k+1)}));
+      });
+      acts.scrollIntoView({block:"nearest"});
+    },function(err){ver.disabled=false;say("No se pudo armar el PDF.",true);if(window.console)console.warn(err)});
+  });
+  box.appendChild(h("div",{class:"acts l"},[ver,wa]));
+  box.appendChild(msg);box.appendChild(salida);
+  box.appendChild(h("div",{class:"acts"},[mkBtn("Cerrar","",function(){cqCerrarVista();d.hidden=true})]));
+  suma();
+  d.appendChild(box);d.hidden=false;box.scrollTop=sc;
+}
+
 /* ================= ARRANQUE, GUARDADO Y ENGANCHES ================= */
 var SITE=false,deferredInstall=null,DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
 function saveStatusText(){
   var t=dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo");
   return SLOT>1?"Plano "+SLOT+" (pestaña aparte) · "+t.charAt(0).toLowerCase()+t.slice(1):t;
 }
-function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText()}
+function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText();bkSync()}
 function saveLocal(at){
   if(SLOT_LOST){if($("dlg").hidden)slotPerdida();return}          // otra pestaña tomó este plano: esta ya no lo guarda (ver pestanas.js)
   try{localStorage.setItem(PKEY,JSON.stringify(S));localStorage.setItem(PKEY+"-at",String(at||Date.now()))}catch(_){}}
@@ -30560,6 +31795,7 @@ function boot(){
   $("tabList").addEventListener("click",function(){showTab("list")});
   $("segMat").addEventListener("click",function(){setListMode("mat")});
   $("segPre").addEventListener("click",function(){setListMode("prec")});
+  $("bCot").addEventListener("click",function(){openCotizar()});
   $("segCar").addEventListener("click",function(){setListMode("car")});
   $("segMed").addEventListener("click",function(){setListMode("meas")});
   $("segUni").addEventListener("click",function(){setListMode("uni")});
@@ -30609,7 +31845,8 @@ function boot(){
     }else if(nuevo&&stage&&stage.clientWidth)mosFit(14);   // se agregó o se borró una hoja que cambia cuáles se ven
     render();renderInsp();updateUndo();updateBadge();renderHojas();recUI();slotTitle();
     if(listOn)refreshList();
-    if(user){userEdited=true;saveLocal();scheduleDbSave()}
+    if(user){userEdited=true;saveLocal();scheduleDbSave();bkCambio()}
+    rvPronto();
   };
   var first=true;
   function onSize(){
@@ -30632,6 +31869,8 @@ function boot(){
   lgInit();   // el largo que se escribe al trazar vale hasta que se toque otra cosa
   tkTips();   // la tecla de acercar, alejar, ver todo, atrás y adelante, en su burbuja
   initCaps();
+  bkInit();
+  rvPronto();
   slotTitle();slotSyncBind();setTimeout(function(){slotAviso(0)},500);
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]).then(function(){render()},function(){});
@@ -30691,6 +31930,11 @@ function boot(){
     uniPages:function(){return ufPages().map(function(p){return{k:p.k,n:p.n,blocks:p.bl.map(function(e){return e.b.k})}})},
     altura:function(id){var s=symById(id);return s?{h:symAltura(s),def:symAlturaDefAt(s),own:typeof s.ah==="number"?s.ah:null}:null},alturaTxt:function(ids){return alturaTxt(ids.map(symById).filter(Boolean))},
     grid:function(){return{gm:S.par.gm,gl:S.par.gl,gp:S.par.gp,gs:grStep()}},grCol:grCol,gridCycle:gridCycle,
+    cambiar:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;commit()}},
+    copia:{leer:bkLeer,poner:function(o){bkPoner(o);bkSync()},set:bkSet},
+    revisar:function(){return rvCorrer().map(function(o){return{k:o.k,c:o.c,sev:o.sev,t:o.hn+o.t,x:o.x,y:o.y,fix:!!o.fix}})},
+    rvArreglar:rvArreglar,rvTodo:rvTodo,rvIr:function(i){rvCorrer();rvIr(i)},
+    cot:function(){return cqCalc()},cotTexto:function(){return cqTexto(cqCalc())},cotPDF:function(){return cqPDF().then(function(r){return{n:r.paginas.length,size:r.blob.size,pdf:Array.from(new Uint8Array(r.paginas[0].jpeg))}})},
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},
     buildPrint:buildPrint,openVista:openVista,vp:function(){return{i:VP.i,z:VP.z,total:VP.pp?VP.pp.total:0}},
     setDL:function(d){DL=d},
@@ -30706,7 +31950,9 @@ function boot(){
     sheetTexts:function(i){var pp=pdfPages(),sh=sheetFor(i,pp.pages,pp.nH);return{w:sh.w,h:sh.h,total:pp.total,texts:sh.texts.map(function(t){return{x:t.x,y:t.y,s:t.s,size:t.size,anchor:t.anchor,rot:t.rot,hand:t.hand,fill:t.fill}})}},
     cajasPDF:function(){var g=document.createElementNS(NS,"g");drawPlan(g,false);return g.querySelectorAll(".cajab").length},
     calc:function(){return JSON.parse(JSON.stringify(calcResult()))},aco:function(){return JSON.parse(JSON.stringify(calcResult().aco||null))},acoBom:function(){return JSON.parse(JSON.stringify(acoBom(1.1)))},acoLines:function(){return acoLines(calcResult().aco)},acoTramo:acoTramo,calcVA:calcVA,calcItems:function(){return JSON.parse(JSON.stringify(calcItems()))},
-    openCirc:openCirc,openTubo:openTubo,circuits:function(){var R=recResult();return R.ok?R.circuits.map(function(c){return{n:c.n,name:c.name,kind:c.kind,label:c.label,brk:c.brk,cab:c.cab,ct:c.ct,cn:c.cn,ch:c.ch,fix:c.fix,tag:c.tag,ob:c.ob,oc:c.oc,nm:c.nm,db:c.db,dc:c.dc,ids:c.ids.slice(),sal:c.sal,tubo:c.tubo,h:c.h,refs:c.refs}}):[]},
+    openCirc:openCirc,openTubo:openTubo,circuits:function(){var R=recResult();return R.ok?R.circuits.map(function(c){return{n:c.n,name:c.name,kind:c.kind,label:c.label,brk:c.brk,cab:c.cab,ct:c.ct,cn:c.cn,ch:c.ch,fix:c.fix,tag:c.tag,ob:c.ob,oc:c.oc,nm:c.nm,db:c.db,dc:c.dc,ids:c.ids.slice(),sal:c.sal,tubo:c.tubo,h:c.h,refs:c.refs,segs:c.segs.map(function(s){return[s.a,s.b,s.ln?s.v:"t"]})}}):[]},
+    registros:function(){var R=recResult();return R.ok?{nuevos:R.reg.nuevos,luz:Object.keys(R.reg.luz)}:null},
+    orden:function(){var m=ordModo();return m?{key:m.key,cur:m.cur,seq:m.seq.map(function(e){return[e.from,e.id]})}:null},
     tr:function(){return S.tr?JSON.parse(JSON.stringify(S.tr)):null},setTr:function(o){if(o&&Object.keys(o).length)S.tr=o;else delete S.tr;commit()},
     tubos:function(){
       var R=recResult();if(!R.ok||!R.tb)return null;var TB=R.tb;

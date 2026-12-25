@@ -255,6 +255,13 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 @media(max-width:380px){#insp{gap:6px}#insp>.bt:not(.mini):not(.sq){padding:0 9px;font-size:13px}}
 #toast{position:absolute;left:50%;top:52px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 14px;border-radius:12px;background:#1d2742;color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
 #toast{pointer-events:none}
+#bkBar{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 16px);padding:6px 6px 6px 12px;border-radius:14px;background:var(--bar);border:1.5px solid #f59e0b;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:13px;line-height:1.25;color:var(--text)}
+#bkBar[hidden]{display:none}
+#bkBar span{min-width:0}
+#bkBar .bt{flex:none}
+#app.dk #bkBar{top:60px}
+#dockT .dt.pend::after,#bMenu.pend::after{content:"";position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:5px;background:#f59e0b}
+#bMenu{position:relative}
 #toast button{border:0;background:transparent;color:#ffd27a;font-weight:700;font-size:14px;padding:0;pointer-events:auto}
 #tools{flex:none;display:flex;gap:2px;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line);scrollbar-width:none;touch-action:pan-x}
 #tools::-webkit-scrollbar{display:none}
@@ -514,7 +521,8 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #app.cp #pillsL{right:82px;gap:6px}
 #app.cp #zoomBtns{gap:4px;right:6px;bottom:6px}
 #app.cp #insp{padding:6px 7px;gap:5px 6px}
-#app.cp #insp>.bt:not(.mini):not(.sq){height:33px;padding:0 9px;font-size:13.5px}
+#app.cp #insp>.bt:not(.mini):not(.sq){height:33px;padding:0 7px;font-size:13.5px}
+#app.cp #insp>.bt.tg:not(.mini):not(.sq){padding-left:40px}
 #app.solo #top,#app.solo #hojas,#app.solo #tools{display:none}
 #soloBar{position:absolute;left:50%;bottom:calc(7px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:8px}
 #app.solo #soloBar{display:flex}
@@ -580,6 +588,43 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #dockT #dtP{width:auto;min-width:40px;padding:0 8px;border-radius:18px;font-size:12.5px;font-weight:700;color:#0f766e;white-space:nowrap}
 #dockT #dtP.cnt{padding-right:19px}
 #dockT #dtP b{background:#0f766e}
+#dockT #dtRv b{background:#d9480f}
+#rvBar{position:absolute;left:8px;right:8px;top:52px;max-width:520px;margin:0 auto;z-index:5;padding:8px 10px;border-radius:14px;background:var(--bar);border:1.5px solid #f59e0b;box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:13.5px;line-height:1.3;color:var(--text)}
+#app.dk #rvBar{top:60px}
+#rvBar[hidden]{display:none}
+#rvBar.s1{border-color:#d9480f}
+#rvBar p{margin:0 0 4px}
+#rvBar .rvw{font-size:12px;opacity:.75}
+#rvBar .acts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;justify-content:flex-start}
+#rvBar:not([hidden])~#bkBar{display:none}
+.rvring{animation:rvp 1.4s ease-in-out infinite}
+@keyframes rvp{50%{fill-opacity:.35;stroke-opacity:.4}}
+#bCot{font:700 14px system-ui,sans-serif;margin:2px 0 8px}
+.cqbox .cqg{display:flex;flex-wrap:wrap;gap:6px 8px}
+.cqf{display:flex;flex-direction:column;gap:2px;flex:1 1 40%;min-width:0;font-size:12px;color:#667089}
+.cqf.ancho{flex-basis:100%}
+.cqf input,.cqf textarea,.cqmo input,.cqex input{font:inherit;font-size:16px;border:1px solid #cfd6e6;border-radius:9px;padding:7px 9px;background:#fff;color:#1f2937;min-width:0;width:100%;box-sizing:border-box}
+#dlg .cqf textarea{height:96px;font:14px/1.35 inherit}
+#dlg .cqbox .acts.l{margin-top:10px}
+.cqdet summary{font-weight:700;padding:6px 0;cursor:pointer}
+.cqlogo{max-height:44px;max-width:130px;border:1px solid #e5e7eb;border-radius:6px}
+.cqmo{display:grid;grid-template-columns:1fr auto 80px 84px;align-items:center;gap:6px;margin:5px 0;font-size:13.5px}
+.cqmo b{text-align:right;font-size:13px}
+.cqm{font-size:13px;color:#667089}
+.cqex{display:grid;grid-template-columns:1fr auto 84px auto;align-items:center;gap:6px;margin:5px 0}
+.cqaviso{display:flex;align-items:center;gap:8px;justify-content:space-between;background:rgba(245,158,11,.12);border-radius:10px;padding:6px 9px;font-size:13px;margin:6px 0}
+.cqtot{margin:10px 0;padding:8px 12px;border-radius:12px;background:#eef2ff}
+.cqtot p{display:flex;justify-content:space-between;margin:2px 0;font-size:14px}
+.cqtot .cqgran{font-size:20px;font-weight:800;color:#1d3a8a}
+.cqwa{text-decoration:none;display:inline-flex;align-items:center}
+.cqpag{display:block;width:100%;margin:8px 0;border:1px solid #d1d5db;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.rvres{font-weight:700}
+.rvit{display:block;border-left:4px solid #f59e0b;border-radius:10px;background:rgba(245,158,11,.08);padding:7px 9px;margin:8px 0}
+.rvit.s1{border-left-color:#d9480f;background:rgba(217,72,15,.08)}
+.rvit p{margin:0}
+.rvit .rvt{font-weight:600}
+.rvit .rvw{font-size:12.5px;opacity:.75;margin:2px 0 0}
+.rvit .acts{margin-top:6px;justify-content:flex-start}
 #app.dk:not(.ls) #top,#app.dk #tools,#app.dk #pillsL,#app.dk #layBtn{display:none}
 #app.dk:not(.ls) #hojas{display:none}
 #app.dk:not(.ls).dkt #hojas{display:flex;position:absolute;left:8px;right:8px;top:54px;z-index:6;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(20,30,50,.28)}
@@ -646,6 +691,11 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #insp .tjr .tjr2{flex:1 1 150px;font-size:12px;color:var(--mut);line-height:1.3}
 #insp .tjr .tjr3{flex:1 1 100%;font-size:12px;color:var(--text);line-height:1.3;font-weight:600}
 #insp .rvr,#dlg .rvr,#insp .tbr,#dlg .tbr{flex:1 1 100%;display:flex;align-items:center;gap:8px;margin:2px 0 0}
+#insp .tbr,#dlg .tbr{flex-wrap:wrap}
+#insp .luzrg,#dlg .luzrg{flex:1 1 100%;margin:2px 0 0}
+#insp .luzrg .fine,#dlg .luzrg .fine{margin:3px 0 0;font-size:12px;line-height:1.3}
+#dlg .luzrg{margin:0 0 10px}
+#insp:not(.tj)>.bt.tg{flex:none}
 #insp .rvl,#dlg .rvl{flex:none;font-size:13px;font-weight:700;color:var(--mut)}
 #insp .rvs,#dlg .rvs{flex:1;margin:0;max-width:none;gap:4px}
 #insp .rvs button,#dlg .rvs button{height:34px;min-width:0;padding:0 6px;font-size:13.5px;border-radius:10px}
@@ -980,6 +1030,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
       <div class="page" id="listPage">
         <h1>Lista de materiales</h1>
         <div class="sub0">instalación eléctrica · se arma sola con los símbolos del plano</div>
+        <button type="button" class="bt on" id="bCot">Cotización para el cliente</button>
         <div id="bom"></div>
       </div>
       <div class="page" id="prPage" hidden></div>

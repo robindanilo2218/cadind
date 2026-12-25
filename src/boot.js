@@ -4,7 +4,7 @@ function saveStatusText(){
   var t=dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo");
   return SLOT>1?"Plano "+SLOT+" (pestaña aparte) · "+t.charAt(0).toLowerCase()+t.slice(1):t;
 }
-function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText()}
+function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText();bkSync()}
 function saveLocal(at){
   if(SLOT_LOST){if($("dlg").hidden)slotPerdida();return}          // otra pestaña tomó este plano: esta ya no lo guarda (ver pestanas.js)
   try{localStorage.setItem(PKEY,JSON.stringify(S));localStorage.setItem(PKEY+"-at",String(at||Date.now()))}catch(_){}}
@@ -116,6 +116,7 @@ function boot(){
   $("tabList").addEventListener("click",function(){showTab("list")});
   $("segMat").addEventListener("click",function(){setListMode("mat")});
   $("segPre").addEventListener("click",function(){setListMode("prec")});
+  $("bCot").addEventListener("click",function(){openCotizar()});
   $("segCar").addEventListener("click",function(){setListMode("car")});
   $("segMed").addEventListener("click",function(){setListMode("meas")});
   $("segUni").addEventListener("click",function(){setListMode("uni")});
@@ -165,7 +166,8 @@ function boot(){
     }else if(nuevo&&stage&&stage.clientWidth)mosFit(14);   // se agregó o se borró una hoja que cambia cuáles se ven
     render();renderInsp();updateUndo();updateBadge();renderHojas();recUI();slotTitle();
     if(listOn)refreshList();
-    if(user){userEdited=true;saveLocal();scheduleDbSave()}
+    if(user){userEdited=true;saveLocal();scheduleDbSave();bkCambio()}
+    rvPronto();
   };
   var first=true;
   function onSize(){
@@ -188,6 +190,8 @@ function boot(){
   lgInit();   // el largo que se escribe al trazar vale hasta que se toque otra cosa
   tkTips();   // la tecla de acercar, alejar, ver todo, atrás y adelante, en su burbuja
   initCaps();
+  bkInit();
+  rvPronto();
   slotTitle();slotSyncBind();setTimeout(function(){slotAviso(0)},500);
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]).then(function(){render()},function(){});
@@ -247,6 +251,11 @@ function boot(){
     uniPages:function(){return ufPages().map(function(p){return{k:p.k,n:p.n,blocks:p.bl.map(function(e){return e.b.k})}})},
     altura:function(id){var s=symById(id);return s?{h:symAltura(s),def:symAlturaDefAt(s),own:typeof s.ah==="number"?s.ah:null}:null},alturaTxt:function(ids){return alturaTxt(ids.map(symById).filter(Boolean))},
     grid:function(){return{gm:S.par.gm,gl:S.par.gl,gp:S.par.gp,gs:grStep()}},grCol:grCol,gridCycle:gridCycle,
+    cambiar:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;commit()}},
+    copia:{leer:bkLeer,poner:function(o){bkPoner(o);bkSync()},set:bkSet},
+    revisar:function(){return rvCorrer().map(function(o){return{k:o.k,c:o.c,sev:o.sev,t:o.hn+o.t,x:o.x,y:o.y,fix:!!o.fix}})},
+    rvArreglar:rvArreglar,rvTodo:rvTodo,rvIr:function(i){rvCorrer();rvIr(i)},
+    cot:function(){return cqCalc()},cotTexto:function(){return cqTexto(cqCalc())},cotPDF:function(){return cqPDF().then(function(r){return{n:r.paginas.length,size:r.blob.size,pdf:Array.from(new Uint8Array(r.paginas[0].jpeg))}})},
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},
     buildPrint:buildPrint,openVista:openVista,vp:function(){return{i:VP.i,z:VP.z,total:VP.pp?VP.pp.total:0}},
     setDL:function(d){DL=d},
@@ -262,7 +271,9 @@ function boot(){
     sheetTexts:function(i){var pp=pdfPages(),sh=sheetFor(i,pp.pages,pp.nH);return{w:sh.w,h:sh.h,total:pp.total,texts:sh.texts.map(function(t){return{x:t.x,y:t.y,s:t.s,size:t.size,anchor:t.anchor,rot:t.rot,hand:t.hand,fill:t.fill}})}},
     cajasPDF:function(){var g=document.createElementNS(NS,"g");drawPlan(g,false);return g.querySelectorAll(".cajab").length},
     calc:function(){return JSON.parse(JSON.stringify(calcResult()))},aco:function(){return JSON.parse(JSON.stringify(calcResult().aco||null))},acoBom:function(){return JSON.parse(JSON.stringify(acoBom(1.1)))},acoLines:function(){return acoLines(calcResult().aco)},acoTramo:acoTramo,calcVA:calcVA,calcItems:function(){return JSON.parse(JSON.stringify(calcItems()))},
-    openCirc:openCirc,openTubo:openTubo,circuits:function(){var R=recResult();return R.ok?R.circuits.map(function(c){return{n:c.n,name:c.name,kind:c.kind,label:c.label,brk:c.brk,cab:c.cab,ct:c.ct,cn:c.cn,ch:c.ch,fix:c.fix,tag:c.tag,ob:c.ob,oc:c.oc,nm:c.nm,db:c.db,dc:c.dc,ids:c.ids.slice(),sal:c.sal,tubo:c.tubo,h:c.h,refs:c.refs}}):[]},
+    openCirc:openCirc,openTubo:openTubo,circuits:function(){var R=recResult();return R.ok?R.circuits.map(function(c){return{n:c.n,name:c.name,kind:c.kind,label:c.label,brk:c.brk,cab:c.cab,ct:c.ct,cn:c.cn,ch:c.ch,fix:c.fix,tag:c.tag,ob:c.ob,oc:c.oc,nm:c.nm,db:c.db,dc:c.dc,ids:c.ids.slice(),sal:c.sal,tubo:c.tubo,h:c.h,refs:c.refs,segs:c.segs.map(function(s){return[s.a,s.b,s.ln?s.v:"t"]})}}):[]},
+    registros:function(){var R=recResult();return R.ok?{nuevos:R.reg.nuevos,luz:Object.keys(R.reg.luz)}:null},
+    orden:function(){var m=ordModo();return m?{key:m.key,cur:m.cur,seq:m.seq.map(function(e){return[e.from,e.id]})}:null},
     tr:function(){return S.tr?JSON.parse(JSON.stringify(S.tr)):null},setTr:function(o){if(o&&Object.keys(o).length)S.tr=o;else delete S.tr;commit()},
     tubos:function(){
       var R=recResult();if(!R.ok||!R.tb)return null;var TB=R.tb;

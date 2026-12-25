@@ -878,6 +878,7 @@ function applyAlign(p){
   if(alignMode&&alignMode.pared){alzApplyPick(p);return}
   if(alignMode&&(alignMode.link||alignMode.linkLuz)){applyLink(p);return}
   if(alignMode&&alignMode.tubo){tbApplyPick(p);return}
+  if(alignMode&&alignMode.orden){ordTap(p);return}
   var cur=selObj(),axis=alignMode&&alignMode.axis;if(!cur||!axis){cancelAlign();return}
   var hit=pickObj(p,true);
   if(!hit){cancelAlign();renderInsp();return}
@@ -939,6 +940,7 @@ function adjToggle(){
 function renderInspBase(){
   var box=$("insp");box.textContent="";inspRefs={};box.classList.remove("tool");
   if(alignMode&&alignMode.pared){box.hidden=false;alzPickInsp(box);return}
+  if(alignMode&&alignMode.orden){box.hidden=false;ordInsp(box);return}
   if(cotaMode){if(renderCotaInsp(box))return;cotaMode=null}
   if(ms||TOOL==="multi"){renderMultiInsp(box);return}
   var o=selObj();
@@ -1093,7 +1095,9 @@ function openMenu(){
   m.textContent="";resetArmed=false;blankArmed=false;
   function item(txt,fn,keep,tk){var b=h("button",{type:"button",text:txt});if(tk&&tkSuf(tk))b.title=txt+tkSuf(tk);b.addEventListener("click",function(){if(!keep)closeMenu();fn(b)});m.appendChild(b);return b}
   item("Guardar y abrir…",function(){openArchivo()},0,"guardar");
+  item("Revisar el plano…"+(rvCuenta()?" ("+rvCuenta()+")":""),function(){openRevisar()});
   item("Compartir…",function(){openCompartir()});
+  item("Cotización…",function(){openCotizar()});
   item("Vista previa e imprimir…",function(){openVista()});
   if(DL||!dlAsked)item("Guardar PDF (plano y lista)",function(){exportPDF()});
   else m.appendChild(h("div",{class:"st",text:"Para el PDF, pídeselo a Claude en el chat y te lo manda."}));
@@ -1196,6 +1200,7 @@ function openHelp(){
     li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende». Para ver solo el trayecto de una pieza, tócala y en la pestaña «Recorrido» (con las barras completas, en «Circuito») elige «Esta pieza» (del tablero hasta ella, con los metros), «Su circuito» o «Todos» los recorridos; un tablero trae «Sus circuitos»."),
     li("Tubo, diámetro y registros: ","en Lista › «Tubo y cable» escribes el largo de cada tubo (2 m es lo normal) y la Lista cuenta piezas de ese largo. El diámetro sale solo, circuito por circuito, según el calibre y los hilos que lleva. Si un tramo de tubo pasa de «Registro cada» (15 m; 0 = ninguno) lleva un registro: lo hace la caja octagonal de una luz de techo que pase a 1,5 m o menos, y si no hay, la Lista suma una caja de registro. En «Ver en el plano» se marca como «registro». Cada tramo de tubo y cada bajada lleva como mínimo 2 abrazaderas por tubo y una cada metro; el recorrido dice los ductos y abrazaderas de cada circuito (y la tarjeta de la pieza, hasta ahí) y la Lista suma las abrazaderas con tornillo y taco. Se cambian en «Recorrido» › «Ductos y abrazaderas» o en la Lista (0 = no contarlas)."),
     li("Circuitos a mano: ","con un tablero en el plano, toca un toma, una luz o un equipo y «Circuito»: ves en cuál está y la pasas a otro o a uno nuevo (con «Varias» puedes pasar varias a la vez; las luces van con su interruptor). En «Recorrido», «Editar» en un circuito cambia su pastilla (15, 20, 30 A, 2 polos…), el calibre del cable (#14 a #6), el tipo de cable (hilo suelto, que es lo normal, o un cable con forro: TSJ, encauchetado, multiconductor, armado u otro que escribas, con 2, 3 o 4 hilos) y su nombre. Lo que cambies deja ese circuito «fijo»; «Automático» lo suelta. La lista de materiales y los metros se rehacen solos: el cable con forro sale en su propia fila, aparte del hilo suelto THHN."),
+    li("Orden y cajas de registro: ","una caja de registro que pongas a menos de 2 m del tubo entra sola al recorrido y de ella siguen las salidas cercanas. Para elegir tú el orden, toca una luz o toma y «Ordenar tocando»: toca en orden (la primera sale del tablero) y, para abrir una rama, toca una ya numerada. «Quitar último» o «Atrás» deshacen. En cada luminaria eliges «Caja de registro»: Auto (solo en tramos largos), Sí (el tubo de otro circuito que pase a 2 m o menos entra y sale por su caja) o No."),
     li("Cajas: ","la lista de materiales ya cuenta las cajas de cada pieza (octagonal por luz, rectangular 2x4 por toma e interruptor, cuadrada 4x4 por 240 V y equipos). Para verlas en el plano, abre «Capas» y toca «Mostrar» en «Caja de cada pieza»: se dibujan bajo cada símbolo y salen en el PDF y en la leyenda. En «Más» › «Cajas de registro» hay registro octagonal, rectangular, caja de paso y registro de concreto en el suelo; se ponen donde van, viven en la capa «Cajas» (se pueden ocultar o bloquear) y entran a la lista."),
     li("Cargas: ","en la pestaña Lista, toca «Cargas». Con un tablero en el plano, cada circuito muestra su carga en VA y amperios contra su pastilla, la caída de tensión hasta la caja más lejana (lo recomendado es no pasar del 3 %), la fase en que queda y el diámetro del tubo; abajo, la potencia que se supone por pieza, que puedes cambiar (por ejemplo, un aire de 2 toneladas). Con «Editar» cambias la pastilla, el cable o repartes las piezas. Sale también en el PDF, sección E."),
     li("Precios de referencia: ","en la pestaña Lista, toca «Precios». Escribe dónde cotizas (una tienda) y el precio de cada material; si cambias de tienda puedes comparar, y el total te dice cuánto sale todo en cada una. En «Materiales y precios» está «Catálogos de tiendas»: cada tienda (Maderas San Miguel viene incluida; CELASA, Novex, EPA, Cemaco…) es un archivo con sus productos y precios, que subes en JSON, CSV o Excel, pegas como texto o lees de la carpeta «catalogos» del sitio; en el despiece, «Buscar precio» en un herraje lo busca ahí y le pone el precio y la tienda. Cuando una tienda cambia sus precios, «Actualizar mis precios» (en Catálogos de tiendas) los pone al día en esos herrajes y en las maderas de San Miguel, mostrando antes lo que cambia y sin tocar lo que escribiste a mano. Los precios se guardan en tu aparato, sirven para todos tus planos y se pasan en «Copia del plano». En el PDF solo salen si activas «Poner los precios en el PDF»."),
@@ -1240,11 +1245,11 @@ function openBackup(){
   function fallbackCopy(){
     showOut();pickText();
     var ok=false;try{ok=document.execCommand("copy")}catch(_){}
-    say(ok?"Texto copiado. Pégalo en una nota o mándatelo por mensaje.":"Mantén presionado el texto de abajo y elige Copiar.",!ok);
+    say(ok?"Texto copiado. Pégalo en una nota o mándatelo por mensaje.":"Mantén presionado el texto de abajo y elige Copiar.",!ok);if(ok)bkHecha();
   }
   var bSave=mkBtn("Guardar archivo","on",function(){
     if(!DL){say("Aquí no se pueden guardar archivos. Usa «Copiar texto».",true);return}
-    DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){say("Copia guardada.")},function(err){
+    DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){say("Copia guardada.");bkHecha()},function(err){
       var c=err&&err.code;if(c==="declined")return;
       say(c==="host_unavailable"||c==="unavailable"?"Tu app no deja guardar archivos. Usa «Copiar texto» y pégalo en una nota.":"No se pudo guardar el archivo. Usa «Copiar texto».",true);
     });
@@ -1252,13 +1257,13 @@ function openBackup(){
   var bCopy=mkBtn("Copiar texto","",function(){
     var txt=planEnvelope();
     if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){say("Texto copiado. Pégalo en una nota o mándatelo por mensaje.")},fallbackCopy);
+      navigator.clipboard.writeText(txt).then(function(){say("Texto copiado. Pégalo en una nota o mándatelo por mensaje.");bkHecha()},fallbackCopy);
     }else fallbackCopy();
   });
   function tryLoad(text){
     var st=parsePlanText(text);
     if(!st){say(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
-    d.hidden=true;replacePlan(st,"Plano abierto");
+    d.hidden=true;replacePlan(st,"Plano abierto");bkHecha();
   }
   var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
   fi.addEventListener("change",function(){
@@ -1302,7 +1307,7 @@ function pickPlanFile(){
       rd.onload=function(){
         var st=parsePlanText(String(rd.result));
         if(!st){toast(FACIL.err||"Ese archivo no es una copia de este editor. Tiene que ser el .json que sale de «Copia del plano».");return}
-        replacePlan(st,"Plano abierto");
+        replacePlan(st,"Plano abierto");bkHecha();
       };
       rd.onerror=function(){toast("No se pudo leer el archivo.")};
       rd.readAsText(f);

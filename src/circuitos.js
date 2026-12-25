@@ -79,6 +79,7 @@ function openCirc(ctx){
   var kids=[h("h3",{text:title})];
   /* una sola pieza: ver en el plano solo su trayecto, su circuito o todos (la tarjeta de siempre no tiene lugar para esos botones) */
   if(T.length===1){
+    var lrq=luzRegRow(circSym(T[0]),reopen);if(lrq)kids.push(lrq);
     var rvq=recVerRow(circSym(T[0]),function(){d.hidden=true});
     if(rvq){
       kids.push(h("div",{class:"sec",text:"Ver en el plano"}));kids.push(rvq);
@@ -98,6 +99,7 @@ function openCirc(ctx){
       circSet(cur,{nm:v});reopen();
     });
     kids.push(h("label",{class:"rf cjl"},["Nombre",nm]));
+    kids.push(mkBtn("Ordenar tocando","",function(){$("dlg").hidden=true;ordStart(cur.ids[0])},"Tocar en el plano las cajas en el orden en que va el cable"));
     function fila(rot,opts,val,dflt,ovr,etq,key){
       kids.push(h("div",{class:"sec",text:rot}));
       var acts=h("div",{class:"acts l cpa"});

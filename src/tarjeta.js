@@ -48,7 +48,7 @@ function tjIcon(k){
 }
 /* el recorrido de esta pieza: su circuito, el tablero, los metros de tubo desde el tablero hasta ella y por dónde pasa */
 function tjRuta(o){
-  var R=circKind(o.t)&&o.on!==0?recResult():null;
+  var R=(circKind(o.t)||LAYBOX[o.t])&&o.on!==0?recResult():null;
   if(!R||!R.ok||!R.cOf[o.id])return null;
   var c=R.circuits[R.cOf[o.id]-1];if(!c)return null;
   var m=0,id=o.id,g=0,sg,runs=[];
@@ -98,9 +98,12 @@ function tjRutaBox(o){
   box.appendChild(h("div",{class:"tjr2",text:"~"+lenTextM(q.m)+" de tubo hasta aquí · "+(REC_BRK[c.brk]||c.brk)+" · "+ctTxt(c)+(c.dia?" · tubo "+c.dia:"")+" · "+c.sal+(c.sal===1?" salida":" salidas")}));
   var ab=recPar().ab>0;
   box.appendChild(h("div",{class:"tjr3",text:"Hasta aquí: "+q.duc+(q.duc===1?" ducto":" ductos")+" de "+tuboLTxt()+" m"+(ab?" · "+q.abr+(q.abr===1?" abrazadera":" abrazaderas"):"")}));
+  var lr=luzRegRow(o,renderInsp);if(lr)box.appendChild(lr);
   var rv=recVerRow(o);if(rv)box.appendChild(rv);
   box.appendChild(tbModoRow(renderInsp));
-  box.appendChild(h("div",{class:"tbr"},[mkBtn("Tubo de esta caja…","",function(){openTubo(o.id)},"De dónde viene el tubo que llega a esta caja, por dónde va y qué circuitos lleva juntos")]));
+  box.appendChild(h("div",{class:"tbr"},[mkBtn("Ordenar tocando","",function(){ordStart(o.id)},"Tocar las cajas en el orden en que va el cable"),
+    mkBtn("Tubo de esta caja…","",function(){openTubo(o.id)},"De dónde viene el tubo que llega a esta caja, por dónde va y qué circuitos lleva juntos"),
+    LAYBOX[o.t]?mkBtn("Quitar del recorrido","",function(){cajaFuera(o.id,true)},"Que el tubo no pase por esta caja"):null]));
   return box;
 }
 /* la página «Recorrido» de un tablero: cuántos circuitos salen de él y los botones «Ver» */
@@ -205,7 +208,7 @@ function tjBuild(){
     var f=n.tagName==="LABEL"?n.firstChild:null;
     if(f&&f.nodeType===3&&/\s\(ft in\)\s*$/.test(f.nodeValue))f.nodeValue=f.nodeValue.replace(/\s\(ft in\)\s*$/,"");
   })});
-  if(sel.kind==="sym"){var ro=selObj(),rb=ro?(ro.t==="tab"?tjRutaTab(ro):tjRutaBox(ro)):null;if(rb)(pages.r||(pages.r=[])).unshift(rb)}
+  if(sel.kind==="sym"){var ro=selObj(),rb=ro?(ro.t==="tab"?tjRutaTab(ro):(tjRutaBox(ro)||ordCajaBox(ro))):null;if(rb)(pages.r||(pages.r=[])).unshift(rb)}
   /* «Mover» y las medidas, juntos en la primera página: salen al elegir la pieza, sin pestaña aparte */
   var fu=TJ_FU[sel.kind],fl="";
   if(fu){

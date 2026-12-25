@@ -143,7 +143,7 @@ function ensureShape(st){
   st.wins=arrOf(st.wins).filter(function(v){return v&&okId(v.id)&&wid[v.w]&&okN(v.off)&&okN(v.len)});
   st.wins.forEach(winClean);
   st.syms=arrOf(st.syms).filter(function(s){return s&&okId(s.id)&&SYMNAME[s.t]&&okN(s.x)&&okN(s.y)});
-  st.syms.forEach(function(s){motClean(s);tfClean(s);if(!tsOk(s.ts))delete s.ts;else s.ts=Math.round(s.ts*100)/100;if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah});
+  st.syms.forEach(function(s){motClean(s);tfClean(s);if(!tsOk(s.ts))delete s.ts;else s.ts=Math.round(s.ts*100)/100;if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah;if(s.rg!=="s"&&s.rg!=="n")delete s.rg});
   st.txts=arrOf(st.txts).filter(function(t){return t&&okId(t.id)&&typeof t.s==="string"&&okN(t.x)&&okN(t.y)});
   st.txts.forEach(function(t){
     if(!okN(t.sz)||t.sz<4||t.sz>200)t.sz=17;
@@ -313,6 +313,21 @@ function ensureShape(st){
       if(l.length){ls[k]=l;any=true}
     });
     if(any)st.links=ls;else delete st.links;
+  }
+  /* la cotización de este plano: cliente, número y otros cobros */
+  if(st.cot!==undefined){
+    var c=st.cot,o={},cs=function(v,n){return typeof v==="string"?v.slice(0,n):""};
+    if(c&&typeof c==="object"){
+      [["cli",80],["tel",30],["lug",120],["num",30]].forEach(function(q){var v=cs(c[q[0]],q[1]);if(v)o[q[0]]=v});
+      if(Array.isArray(c.ex)){var ex=c.ex.slice(0,30).filter(function(x){return x&&typeof x==="object"}).map(function(x){return{d:cs(x.d,120),m:+x.m>0?+x.m:0}});if(ex.length)o.ex=ex}
+    }
+    if(Object.keys(o).length)st.cot=o;else delete st.cot;
+  }
+  /* avisos de «Revisar» que se omitieron */
+  if(st.rv!==undefined){
+    var om={},hay=false;
+    if(st.rv&&st.rv.om&&typeof st.rv.om==="object")Object.keys(st.rv.om).slice(0,500).forEach(function(k){if(k.length<80&&st.rv.om[k]){om[k]=1;hay=true}});
+    if(hay)st.rv={om:om};else delete st.rv;
   }
   if(st.cj!==undefined){var cjl=cjClean(st.cj);if(cjl)st.cj=cjl;else delete st.cj}
   st.v=1;
