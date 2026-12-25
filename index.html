@@ -335,6 +335,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #dlg label.arlb input.arobra{margin-top:4px;font-weight:400}
 #dlg .arnm{margin:6px 0 8px;word-break:break-all}
 #dlg .arnm b.arfn{font-weight:600;color:var(--text);font-size:12.5px}
+#dlg .maqi{display:flex;align-items:flex-start;gap:9px;padding:9px 0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#dlg .maqi input{flex:none;width:20px;height:20px;margin:0}
+#dlg .maql{border-top:1px solid var(--line);margin-top:8px}
+#dlg input[type=search].wide{display:block;width:100%;box-sizing:border-box;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;font-size:16px;color:var(--text);background:#fff}
 #dlg .arseg{margin:10px 0 4px}
 #dlg .arseg button{height:38px;font-size:15px}
 #dlg details.ardet{margin-top:12px}
@@ -14144,32 +14148,65 @@ function maqEstado(M,planos){
   st.cur=0;
   return ensureShape(st);
 }
+/* ¿este texto es el JSON de una máquina? (para que «Guardar y abrir» lo mande para acá). Solo mira el comienzo: puede pesar varios MB */
+function maqEsTexto(t){return/"formato"\s*:\s*"visor-maquinas"/.test(String(t||"").slice(0,4000))}
+/* En el teléfono no se filtra por tipo: un .json que llegó por WhatsApp o correo viene sin tipo y saldría en gris. Lo que no sirva se rechaza al leerlo */
+function maqAccept(s){return window.matchMedia&&matchMedia("(pointer:coarse)").matches?"":s}
+/* la burbuja de avisos queda detrás de una ventana abierta: ahí el aviso va escrito arriba, bajo el título */
+function maqAviso(t,mal){
+  var d=$("dlg"),h3=!d.hidden&&d.querySelector("h3"),m=$("maqMsg");
+  if(!h3){toast(t);return}
+  if(!m){m=h("p",{id:"maqMsg",role:"status"});h3.parentNode.insertBefore(m,h3.nextSibling)}
+  m.textContent=t;m.className="msg"+(mal?" bad":"");
+  h3.scrollIntoView({block:"start"});
+}
+/* «Cargar archivo»: el JSON de una máquina, o un plano ya guardado con esta app (el de un portón, por ejemplo): los dos son .json y no hay por qué distinguirlos */
+function maqCargarTexto(t){
+  if(!maqEsTexto(t)&&/"walls"\s*:/.test(t)){
+    var st=parsePlanText(t);
+    if(st){$("dlg").hidden=true;replacePlan(st,"Plano abierto","todo");return}
+  }
+  maqLeerTexto(t,maqElegir);
+}
+/* lee el texto de una máquina y sigue con fn(M). Avisa y espera un momento para que el aviso se vea: una máquina grande tarda en el teléfono */
+function maqLeerTexto(t,fn){
+  maqAviso("Leyendo la máquina…");
+  setTimeout(function(){
+    var r=maqParse(t);if(r.err){maqAviso(r.err,true);return}
+    try{fn(r.M)}catch(err){if(window.console)console.warn(err);maqAviso("El archivo de esa máquina tiene datos que no se pudieron leer.",true)}
+  },60);
+}
 var maqFileInput=null;
-function maqPickFile(fn){
+function maqPickFile(fn,conTexto){
   if(!maqFileInput){
-    maqFileInput=h("input",{type:"file",accept:".json,application/json","aria-label":"JSON de la máquina"});
+    maqFileInput=h("input",{type:"file",accept:maqAccept(".json,application/json"),"aria-label":"JSON de la máquina"});
     maqFileInput.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
     document.body.appendChild(maqFileInput);
   }
   maqFileInput.value="";
   maqFileInput.onchange=function(){
     var f=maqFileInput.files&&maqFileInput.files[0];if(!f)return;
-    if(f.size>80e6){toast("Ese archivo es demasiado grande.");return}
+    if(f.size>80e6){maqAviso("Ese archivo es demasiado grande.",true);return}
     var rd=new FileReader();
-    rd.onload=function(){var r=maqParse(String(rd.result));if(r.err){toast(r.err);return}fn(r.M,f.name)};
-    rd.onerror=function(){toast("No se pudo leer el archivo.")};
+    rd.onload=function(){if(conTexto)fn(String(rd.result));else maqLeerTexto(String(rd.result),fn)};
+    rd.onerror=function(){maqAviso("No se pudo leer el archivo.",true)};
     rd.readAsText(f);
   };
   maqFileInput.click();
 }
 /* la ventana para elegir qué hojas abrir */
 function maqElegir(M){
-  var d=$("dlg");d.textContent="";
+  var d=$("dlg");
   var ya=maqCandidatas(M,false),todas=maqCandidatas(M,true),lista=ya.length?ya:todas,marc={};
   var nom=(M.maquina&&M.maquina.nombre)||(M.maquina&&M.maquina.id)||"Máquina";
+  d.textContent="";          // hasta aquí: si los datos vienen mal, la ventana de antes sigue ahí para decirlo
   var ul=h("div",{class:"maql"}),msg=h("p",{class:"msg"}),filtro=h("input",{type:"search",class:"wide",placeholder:"Buscar módulo u hoja","aria-label":"Buscar hoja"});
   var cAuto=h("input",{type:"checkbox"});cAuto.checked=!ya.length;
   lista.slice(0,ya.length?ESQ_HOJAS_MAX:12).forEach(function(p){marc[p.id]=1});
+  /* sin programa en los datos, el plano son las hojas que ya trae dibujadas: ese botón va primero */
+  var prog=Object.keys(M.logica||{}).length>0||!ya.length,
+      bots=[mkBtn("Plano completo",prog?"on":"",function(){maqLeerCompleto(M)},"Todas las hojas en orden: partes, entradas y salidas, gabinetes, programa, fallas y materiales")];
+  if(ya.length)bots[prog?"push":"unshift"](mkBtn(ya.length===1?"La hoja dibujada":"Las "+ya.length+" hojas dibujadas",prog?"":"on",function(){abrirHojas(ya)},"Solo los esquemas que ya trae la máquina"));
   function cuenta(){return Object.keys(marc).length}
   function pinta(){
     lista=cAuto.checked?todas:ya;
@@ -14180,7 +14217,7 @@ function maqElegir(M){
       if(++n>400)return;
       var c=h("input",{type:"checkbox"});c.checked=!!marc[p.id];
       c.addEventListener("change",function(){if(c.checked)marc[p.id]=1;else delete marc[p.id];say()});
-      ul.appendChild(h("label",{class:"maqi"},[c," "+(p.titulo||p.id)+" ("+((p.dibujo&&p.dibujo.elementos)||[]).length+")"]));
+      ul.appendChild(h("label",{class:"maqi"},[c,h("span",{text:p.titulo||p.id})]));
     });
     if(n>400)ul.appendChild(h("p",{class:"fine",text:"Hay "+n+" hojas que coinciden; se muestran 400. Escribe en «Buscar» para encontrar la que quieres."}));
     if(!n)ul.appendChild(h("p",{class:"fine",text:lista.length?"Ninguna hoja coincide.":"Esta máquina no trae esquemas. Marca «Armar hojas solas desde los datos»."}));
@@ -14191,6 +14228,10 @@ function maqElegir(M){
   function abrir(){
     var sel2=todas.filter(function(p){return marc[p.id]}).slice(0,ESQ_HOJAS_MAX);
     if(!sel2.length){say();return}
+    abrirHojas(sel2);
+  }
+  function abrirHojas(sel2){
+    sel2=sel2.slice(0,ESQ_HOJAS_MAX);
     var st=maqEstado(M,sel2);
     if(!st){toast("No se pudo armar el plano de esa máquina.");return}
     d.hidden=true;
@@ -14199,9 +14240,12 @@ function maqElegir(M){
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Abrir "+nom}),
     h("p",{class:"fine",text:(ya.length?"Trae "+ya.length+(ya.length===1?" esquema dibujado. ":" esquemas dibujados. "):"No trae esquemas dibujados. ")+"Se abre en lugar del plano de ahora; el de ahora queda en «Versiones guardadas» y se puede deshacer."}),
-    h("label",{class:"maqi"},[cAuto," Armar hojas solas desde los datos (una por módulo de E/S)"]),
+    h("div",{class:"acts l"},bots),
+    h("p",{class:"fine",text:"«Plano completo» arma todas las hojas en orden: partes, entradas y salidas, gabinetes, programa, fallas y materiales (hasta "+MP_HOJAS_MAX+")."}),
+    h("div",{class:"sec",text:"O solo algunas hojas"}),
+    h("label",{class:"maqi"},[cAuto,h("span",{text:"Armar hojas solas desde los datos (una por módulo de E/S)"})]),
     filtro,ul,msg,
-    h("div",{class:"acts"},[mkBtn("Abrir","on",abrir),mkBtn("Todas","",function(){lista.forEach(function(p){marc[p.id]=1});pinta()}),mkBtn("Ninguna","",function(){marc={};pinta()}),mkBtn("Cancelar","",function(){d.hidden=true})])
+    h("div",{class:"acts"},[mkBtn("Abrir","",abrir),mkBtn("Todas","",function(){lista.forEach(function(p){marc[p.id]=1});pinta()}),mkBtn("Ninguna","",function(){marc={};pinta()}),mkBtn("Cancelar","",function(){d.hidden=true})])
   ]));
   d.hidden=false;pinta();
 }
@@ -14259,23 +14303,333 @@ function openMaquinas(){
   var put=h("div",{class:"acts l"});
   Object.keys(ESQ_SIM).forEach(function(k){put.appendChild(mkBtn(ESQ_SIM[k].n,"",function(){esqAdd(k)}))});
   [["rect","Recuadro"],["modulo","Módulo de E/S"],["texto","Texto"],["cable","Cable"]].forEach(function(q){put.insertBefore(mkBtn(q[1],"on",function(){esqAdd(q[0])}),put.firstChild)});
+  /* la versión pública se arma sin máquinas de ejemplo: ahí la sección no sale */
+  var ejemplos=typeof MAQ_EJEMPLOS==="undefined"?null:h("div",{},[
+    h("div",{class:"sec",text:"Máquinas de ejemplo"}),
+    h("div",{class:"acts l"},MAQ_EJEMPLOS.map(function(q){return mkBtn(q.n,"",function(){maqEjemplo(q.id)},"Abrir el plano completo de "+q.n)})
+      .concat([mkBtn("Bines (fábrica)","",function(){d.hidden=true;replacePlan(planoEjemplo(),"Plano de ejemplo restaurado")},"El plano con el que empieza la app")])),
+    h("p",{class:"fine",text:"Se abre en lugar del plano de ahora; el de ahora queda en «Versiones guardadas» y se puede deshacer."})
+  ]);
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Máquinas y gabinetes"}),
     h("p",{class:"fine",text:m?"Máquina: "+(m.nombre||m.id)+" · "+n+(n===1?" hoja con esquema":" hojas con esquema"):"Dibuja esquemas eléctricos de máquinas y gabinetes, o abre el JSON de una máquina del visor para ver y corregir sus hojas."}),
-    h("div",{class:"sec",text:"Elegir una máquina"}),
+    h("div",{class:"sec",text:"Cargar una máquina"}),
+    h("div",{class:"acts l"},[mkBtn("Cargar archivo .json…","on",function(){maqPickFile(maqCargarTexto,true)},"Elige el .json de una máquina en este aparato")]),
+    h("p",{class:"fine",text:"El archivo se lee en este aparato; no se envía a ningún lado."}),
+    h("div",{class:"sec",text:"Lista de máquinas"}),
     maqlSeccion(),
-    h("div",{class:"sec",text:"Archivo de la máquina"}),
+    h("div",{class:"sec",text:"Guardar la máquina"}),
     h("div",{class:"acts l"},[
-      mkBtn("Abrir máquina (JSON del visor)…","on",function(){maqPickFile(function(M){maqElegir(M)})},"Abrir el JSON de una máquina del visor"),
       mkBtn("Guardar para el visor…","",function(){maqGuardar(true)},"Elige el JSON original de la máquina: se le ponen estas hojas y se descarga"),
       mkBtn("Guardar solo las hojas","",function(){maqGuardar(false)},"Un JSON nuevo con solo estas hojas de esquema")
     ]),
     h("p",{class:"fine",text:"«Guardar para el visor» te pide el JSON original de la máquina, le pone estas hojas (reemplaza las que tengan el mismo nombre) y descarga el JSON listo para el visor."}),
+    ejemplos,
     h("div",{class:"sec",text:"Poner en esta hoja"}),
     put,
     h("div",{class:"acts"},[mkBtn("Hoja de esquema nueva","",esqHojaNueva),mkBtn("Cerrar","",function(){d.hidden=true})])
   ]));
   d.hidden=false;
+}
+
+/* ================= EL PLANO COMPLETO DE UNA MÁQUINA: todas las hojas, armadas desde su JSON =================
+   maqPlanoCompleto(M) devuelve los planos «esquema» en el orden de un plano industrial:
+     partes y gabinetes · ficha de la máquina · entradas y salidas · tarjetas por gabinete · unifilar (por completar)
+     · programa en escalera · HMI y botones (por completar) · fallas · seguimiento · lista de materiales.
+   Solo usa lo que dicen los datos: lo que el JSON no trae (medidas, calibres, HMI) queda escrito como PENDIENTE. */
+var MP_HOJAS_MAX=80,MP_PISO=690;        // MP_PISO: hasta dónde se dibuja sin tocar el cajetín
+
+/* ---------- una hoja que se va llenando ---------- */
+function mpHoja(M,id,titulo,sub){
+  var H={id:id,titulo:titulo,w:1100,h:800,els:[],sub:sub||"Hecha sola desde los datos: revisar contra la máquina"};
+  H.l=function(pts,o){H.els.push(Object.assign({t:"linea",p:pts},o||{}))};
+  H.t=function(x,y,s,tam,o){H.els.push(Object.assign({t:"texto",x:x,y:y,s:String(s),tam:tam||14},o||{}))};
+  H.r=function(x,y,w,h,o){H.els.push(Object.assign({t:"rect",x:x,y:y,w:w,h:h},o||{}))};
+  H.cab=function(s,s2){H.t(70,64,s,30,{letra:"mano"});if(s2)H.t(70,88,s2,13)};
+  H.fin=function(){
+    var nom=(M.maquina&&(M.maquina.nombre||M.maquina.id))||"Máquina";
+    H.r(H.w-460,H.h-72,380,56);
+    H.t(H.w-448,H.h-48,mpCorta(nom+" · "+titulo,19,356,1),19,{letra:"mano"});
+    H.t(H.w-448,H.h-26,H.sub,11);
+    return{id:H.id,titulo:H.titulo,tipo:"esquema",modulos:[],dibujo:{ancho:H.w,alto:H.h,estilo:"mano",papel:"renglones",elementos:H.els}};
+  };
+  return H;
+}
+/* texto en renglones que quepan en un ancho; y texto cortado con «…» */
+function mpRenglones(s,tam,ancho){
+  var out=[];
+  String(s==null?"":s).split("\n").forEach(function(par){
+    var r="";
+    par.split(/\s+/).forEach(function(w){
+      while(textW(w,tam)>ancho&&w.length>4){var n=w.length;while(n>4&&textW(w.slice(0,n),tam)>ancho)n--;if(r){out.push(r);r=""}out.push(w.slice(0,n));w=w.slice(n)}
+      var q=r?r+" "+w:w;
+      if(r&&textW(q,tam)>ancho){out.push(r);r=w}else r=q;
+    });
+    out.push(r);
+  });
+  return out;
+}
+function mpCorta(s,tam,ancho,mano){
+  s=String(s==null?"":s);if(textW(s,tam,!!mano)<=ancho)return s;
+  while(s.length>1&&textW(s+"…",tam,!!mano)>ancho)s=s.slice(0,-1);
+  return s.trim()+"…";
+}
+/* una tabla que sigue en otra hoja cuando no cabe; cols: [[título, ancho]…]. Devuelve las hojas ya terminadas */
+function mpTabla(M,id,titulo,sub,cols,filas,o){
+  o=o||{};
+  var tam=o.tam||13,hojas=[],W=0,H,y,y0;cols.forEach(function(c){W+=c[1]});
+  function cierra(){var x=70;H.l([[x,y0],[x,y]]);cols.forEach(function(c){x+=c[1];H.l([[x,y0],[x,y]])});hojas.push(H)}
+  function abre(){
+    H=mpHoja(M,id,titulo,o.pie);H.cab(titulo,sub);y=y0=108;
+    H.l([[70,y],[70+W,y]],{grosor:2.2});
+    var x=70;cols.forEach(function(c){H.t(x+6,y+20,c[0],15,{letra:"mano"});x+=c[1]});
+    y+=28;H.l([[70,y],[70+W,y]],{grosor:2.2});
+  }
+  abre();
+  filas.forEach(function(f){
+    var cel=f.map(function(c,i){var r=mpRenglones(c,tam,cols[i][1]-12);if(r.length>5){r=r.slice(0,5);r[4]=mpCorta(r[4]+" …",tam,cols[i][1]-12)}return r});
+    var n=1;cel.forEach(function(r){n=Math.max(n,r.length)});
+    var alto=Math.max(o.alto||26,10+n*(tam+4));
+    if(y+alto>MP_PISO){if(o.max&&hojas.length+1>=o.max){o.corto=1;return}cierra();abre()}
+    if(o.corto)return;
+    var x=70;cel.forEach(function(r,i){r.forEach(function(s,j){if(s)H.t(x+6,y+tam+4+j*(tam+4),s,tam)});x+=cols[i][1]});
+    y+=alto;H.l([[70,y],[70+W,y]]);
+    if(!o.corto)o.puestas=(o.puestas||0)+1;
+  });
+  cierra();
+  if(o.nota)H.t(70,MP_PISO+30,o.nota(o.puestas||0),13);
+  var n=hojas.length;
+  return hojas.map(function(q,i){if(n>1){q.id=id+"-"+(i+1);q.titulo=titulo+" "+(i+1)+"/"+n}return q.fin()});
+}
+
+/* ---------- datos que salen del JSON ---------- */
+function mpNombre(M,k){var s=(M.senales||{})[k];return(s&&s.nombre)||""}
+function mpTipo(M,k){var s=(M.senales||{})[k];return(s&&s.tipo)||""}
+/* las señales de una condición, sin repetir */
+function mpSenales(e,out){
+  out=out||[];
+  if(!Array.isArray(e))return out;
+  if(e[0]==="sen"){if(out.indexOf(e[1])<0)out.push(e[1])}
+  else if(e[0]==="cmp")e.slice(2).forEach(function(q){if(Array.isArray(q))mpSenales(q,out);else if(!/^-?[\d.]+$/.test(q)&&out.indexOf(q)<0)out.push(String(q))});
+  else e.slice(1).forEach(function(q){if(Array.isArray(q)&&(e[0]==="y"||e[0]==="o"))q.forEach(function(z){mpSenales(z,out)});else mpSenales(q,out)});
+  return out;
+}
+/* gabinetes: módulos juntos por ubicación, en el orden del nodo de red */
+function mpGabinetes(M){
+  var g={},ord=[];
+  (M.modulos||[]).forEach(function(m){
+    if(!m)return;var u=m.ubicacion||"Ubicación sin anotar";
+    if(!g[u]){g[u]={n:u,mods:[],nodo:1e9};ord.push(g[u])}
+    g[u].mods.push(m);if(m.nodo!=null)g[u].nodo=Math.min(g[u].nodo,m.nodo);
+  });
+  return ord.map(function(q,i){q.i=i;return q}).sort(function(a,b){return a.nodo-b.nodo||a.i-b.i});
+}
+function mpCuenta(M,tipo){var n=0,s=M.senales||{};Object.keys(s).forEach(function(k){if(s[k]&&s[k].tipo===tipo&&!s[k].reserva)n++});return n}
+
+/* ---------- programa en escalera ---------- */
+var MP_NO={"=":"<>","==":"<>","<>":"=","!=":"=","≠":"=","<":">=",">":"<=","<=":">",">=":"<"};
+/* pasa los NO hasta los contactos: NO(A Y B) = NO A O NO B */
+function mpEscalera(e,neg){
+  if(!Array.isArray(e))return{k:"caja",s:String(e),neg:neg};
+  var op=e[0];
+  if(op==="sen")return{k:"c",sen:e[1],neg:!!neg};
+  if(op==="no")return mpEscalera(e[1],!neg);
+  if(op==="V"||op==="F")return(op==="V")!==!!neg?{k:"y",h:[]}:{k:"caja",s:"nunca"};
+  if((op==="y"||op==="o")&&Array.isArray(e[1])){
+    var t=(op==="y")!==!!neg?"y":"o",hh=[];
+    e[1].forEach(function(q){var n=mpEscalera(q,neg);if(n.k===t)hh=hh.concat(n.h);else hh.push(n)});
+    return hh.length===1?hh[0]:{k:t,h:hh};
+  }
+  if(op==="cmp"){var o2=neg?MP_NO[e[1]]:e[1];if(o2)return{k:"caja",s:mpVal(e[2])+" "+o2+" "+mpVal(e[3])}}
+  if((op==="sube"||op==="baja")&&Array.isArray(e[1])&&e[1][0]==="sen")return{k:"caja",s:(neg?"NO ":"")+(op==="sube"?"↑ ":"↓ ")+e[1][1],sen:e[1][1]};
+  return{k:"caja",s:(neg?"NO ":"")+mpVal(e)};
+}
+function mpVal(v){
+  if(!Array.isArray(v))return String(v);
+  if(v[0]==="sen"||v[0]==="ref"||v[0]==="nota")return String(v[1]);
+  if(v[0]==="op")return mpVal(v[2])+" "+v[1]+" "+mpVal(v[3]);
+  if(v[0]==="y"||v[0]==="o")return"("+(v[1]||[]).map(mpVal).join(v[0]==="y"?" Y ":" O ")+")";
+  if(v[0]==="no")return"NO "+mpVal(v[1]);
+  if(v[0]==="sube"||v[0]==="baja")return(v[0]==="sube"?"↑ ":"↓ ")+mpVal(v[1]);
+  return(v[0]==="fn"?v[1]:v[0])+"("+v.slice(v[0]==="fn"?2:1).map(mpVal).join(", ")+")";
+}
+var MP_CW=112,MP_CH=76;
+function mpMide(n){
+  if(n.k==="y"){n.w=0;n.a=MP_CH;n.h.forEach(function(q){mpMide(q);n.w+=q.w;n.a=Math.max(n.a,q.a)})}
+  else if(n.k==="o"){n.w=0;n.a=0;n.h.forEach(function(q){mpMide(q);n.w=Math.max(n.w,q.w);n.a+=q.a});n.w+=16}
+  else{n.w=MP_CW;n.a=MP_CH}
+  return n;
+}
+function mpPon(H,M,n,x,y){
+  if(n.k==="y"){n.h.forEach(function(q){mpPon(H,M,q,x,y);x+=q.w});return}
+  if(n.k==="o"){
+    var yy=y,ult=y;
+    n.h.forEach(function(q){
+      H.l([[x,yy],[x+8,yy]]);mpPon(H,M,q,x+8,yy);H.l([[x+8+q.w,yy],[x+n.w,yy]]);
+      ult=yy;yy+=q.a;
+    });
+    if(ult>y){H.l([[x,y],[x,ult]]);H.l([[x+n.w,y],[x+n.w,ult]])}
+    return;
+  }
+  var cx=x+MP_CW/2;
+  if(n.k==="caja"){
+    H.l([[x,y],[x+6,y]]);H.r(x+6,y-14,MP_CW-12,28);H.l([[x+MP_CW-6,y],[x+MP_CW,y]]);
+    H.t(cx,y+4,mpCorta(n.s,11,MP_CW-18),11,{ancla:"middle",senal:n.sen||""});return;
+  }
+  H.l([[x,y],[cx-20,y]]);H.els.push({t:"simbolo",s:n.neg?"contacto_nc":"contacto_na",x:cx,y:y,rot:270,senal:n.sen});H.l([[cx+20,y],[x+MP_CW,y]]);
+  H.t(cx,y-19,mpCorta(n.sen,12,MP_CW-6),12,{ancla:"middle",senal:n.sen});
+  mpRenglones(mpNombre(M,n.sen),9.5,MP_CW-10).slice(0,2).forEach(function(s,i,a){H.t(cx,y+25+i*11,i===1?mpCorta(s,9.5,MP_CW-10):s,9.5,{ancla:"middle"})});
+}
+var MP_LETRA={bobina:"",set:"S",reset:"R"};
+/* un renglón por cada línea del programa que escribe una salida física */
+function mpPrograma(M,max){
+  var L=M.logica||{},sen=M.senales||{},mods={},sals,hojas=[],H=null,y=0,puestas=0,fuera=0,rengl=[];
+  (M.modulos||[]).forEach(function(m){if(m)mods[m.id]=m});
+  sals=Object.keys(sen).filter(function(k){var s=sen[k];return s&&s.tipo==="DO"&&Array.isArray(L[k])&&!(mods[s.modulo]&&MAQ_SIN_CABLES.test(mods[s.modulo].modelo||""))});
+  sals.forEach(function(k){
+    var rs=L[k].filter(function(r){return r&&r.expr&&MP_LETRA[r.tipo]!==undefined}).map(function(r){
+      return{k:k,r:r,n:mpMide(mpEscalera(r.si?["y",[r.si,r.expr]]:r.expr,false))};
+    });
+    if(!rs.length)return;
+    if(rs.some(function(q){return q.n.w>3000||q.n.a>2800})){fuera++;return}
+    rengl.push(rs);
+  });
+  function nueva(){H=mpHoja(M,"programa","Programa (escalera)","Sale de la lógica del JSON: confirmar en el programa del PLC");H.cab("Programa en escalera");H.y1=0;y=150;hojas.push(H);H.rs=[]}
+  /* primero se reparten los renglones en hojas; el ancho de cada hoja es el del renglón más largo */
+  for(var i=0;i<rengl.length;i++){
+    var a=0;rengl[i].forEach(function(q){a+=q.n.a+34});
+    if(!H||(H.rs.length&&y+a>MP_PISO)){if(hojas.length>=max)break;nueva()}
+    rengl[i].forEach(function(q){q.y=y;H.rs.push(q);y+=q.n.a+34;H.w=Math.max(H.w,Math.ceil(q.n.w)+330)});
+    H.h=Math.max(H.h,y+90);puestas++;
+  }
+  hojas.forEach(function(H){
+    var der=H.w-60,abajo=H.h-110;
+    H.l([[60,110],[60,abajo]],{grosor:2.4});H.l([[der,110],[der,abajo]],{grosor:2.4});
+    H.rs.forEach(function(q){
+      H.t(70,q.y-34,mpCorta(q.k+"  "+mpNombre(M,q.k),15,500,1),15,{letra:"mano",senal:q.k});
+      H.t(der-8,q.y-34,mpCorta(q.r.donde||"",11,300),11,{ancla:"end"});
+      H.l([[60,q.y],[70,q.y]]);mpPon(H,M,q.n,70,q.y);H.l([[70+q.n.w,q.y],[der-90,q.y]]);
+      H.els.push({t:"simbolo",s:"bobina",x:der-70,y:q.y,rot:270,senal:q.k});H.l([[der-50,q.y],[der,q.y]]);
+      if(MP_LETRA[q.r.tipo])H.t(der-70,q.y+5,MP_LETRA[q.r.tipo],14,{ancla:"middle",color:"rojo"});
+      H.t(der-70,q.y+27,mpCorta(q.k,11,130),11,{ancla:"middle",senal:q.k});
+    });
+  });
+  var tot=rengl.length+fuera;
+  if(hojas.length)hojas[hojas.length-1].t(70,hojas[hojas.length-1].h-48,puestas<tot?"Aquí van "+puestas+" de "+tot+" salidas con programa. Las demás están en el visor.":"Van las "+tot+" salidas con programa.",13);
+  return hojas.map(function(q,i){if(hojas.length>1){q.id="programa-"+(i+1);q.titulo="Programa "+(i+1)+"/"+hojas.length}return q.fin()});
+}
+
+/* ---------- las demás hojas ---------- */
+function mpPartes(M){
+  var H=mpHoja(M,"partes","Partes y gabinetes","Sin escala: cada recuadro es un gabinete o una tarjeta del PLC"),g=mpGabinetes(M),n=g.length;
+  H.cab("Partes y gabinetes",n+(n===1?" ubicación":" ubicaciones")+" con módulos de entradas y salidas, según los datos de la máquina");
+  var col=n<=6?3:4,an=(960-(col-1)*20)/col,filas=Math.ceil(n/col),al=Math.min(150,(520-(filas-1)*18)/Math.max(filas,1));
+  g.slice(0,24).forEach(function(q,i){
+    var x=70+(i%col)*(an+20),y=112+Math.floor(i/col)*(al+18),r=mpRenglones(q.n,16,an-20).slice(0,2),c={},nm=0,sen=M.senales||{},ids={};
+    q.mods.forEach(function(m){ids[m.id]=1});
+    Object.keys(sen).forEach(function(k){var s=sen[k];if(s&&ids[s.modulo]&&!s.reserva&&/^[DA][IO]$/.test(s.tipo||"")){c[s.tipo]=(c[s.tipo]||0)+1;nm++}});
+    H.r(x,y,an,al);r.forEach(function(s,j){H.t(x+10,y+22+j*18,s,16,{letra:"mano"})});
+    var yy=y+22+r.length*18,l=[(q.nodo<1e9?"Nodo "+q.nodo+" · ":"")+q.mods.length+(q.mods.length===1?" módulo":" módulos"),Object.keys(c).sort().map(function(t){return c[t]+" "+t}).join(" · ")]
+      .concat(mpRenglones(q.mods.map(function(m){return m.etiqueta||m.id}).join(", "),11,an-20));
+    l.forEach(function(s,j){if(s&&yy+j*15<y+al-4)H.t(x+10,yy+j*15,s,j<2?12:11)});
+  });
+  H.t(70,MP_PISO+14,"PENDIENTE: la planta con medidas. Mide la máquina y sus gabinetes en sitio y dibújalos en una hoja nueva.",14,{color:"rojo"});
+  return[H.fin()];
+}
+function mpFicha(M){
+  var m=M.maquina||{},H=mpHoja(M,"maquina","Máquina","Datos del archivo de la máquina"),y=100;
+  H.cab(m.nombre||m.id||"Máquina");
+  function par(s,tam,x,an){mpRenglones(s,tam,an).forEach(function(r){if(y<MP_PISO){H.t(x,y,r,tam);y+=tam+6}})}
+  if(m.descripcion)par(m.descripcion,15,70,960);
+  y+=12;
+  [["PLC",m.plc],["Programa",m.fuente_programa],["Planos",m.fuente_planos],["Entradas digitales",mpCuenta(M,"DI")],["Salidas digitales",mpCuenta(M,"DO")],
+   ["Analógicas",mpCuenta(M,"AI")+mpCuenta(M,"AO")],["Módulos",(M.modulos||[]).length],["Señales con programa",Object.keys(M.logica||{}).length],["Fallas anotadas",(M.fallas||[]).length]].forEach(function(q){
+    if(q[1]==null||q[1]==="")return;H.t(70,y,q[0],15,{letra:"mano"});par(String(q[1]),14,270,760);y+=4;
+  });
+  if(Array.isArray(m.notas)&&m.notas.length){y+=14;H.t(70,y,"Notas",20,{letra:"mano"});y+=22;m.notas.forEach(function(s){if(y<MP_PISO-14){H.t(70,y,"•",14);par(s,13,86,950);y+=3}})}
+  return[H.fin()];
+}
+function mpTarjetas(M){
+  var f=[];
+  mpGabinetes(M).forEach(function(g){g.mods.forEach(function(m){f.push([g.n,m.nodo!=null?m.nodo+(m.slot!=null?" / "+m.slot:""):"",m.etiqueta||"",m.id,m.modelo||"por confirmar",m.tipo||""])})});
+  return mpTabla(M,"gabinetes","Gabinetes y tarjetas","Qué tarjeta va en cada gabinete. PENDIENTE: medidas de la placa, contactores, guardamotores, fuente y transformador de control.",
+    [["Gabinete o ubicación",270],["Nodo / ranura",110],["Etiqueta",110],["Módulo",240],["Modelo",170],["Tipo",60]],f,{tam:12,alto:21,max:3,nota:function(n){return n<f.length?"Van "+n+" de "+f.length+" módulos.":""}});
+}
+var MP_FUERZA=/MOTOR|BOMBA|PUMP|\bFAN\b|VENTILADOR|BLOWER|CONTACTOR|VARIADOR|DRIVE|TRANSPORTADOR|CONVEYOR|BRAKE|FRENO|SERVO/;
+function mpUnifilar(M){
+  var sen=M.senales||{},f=[],pl=(M.planos||[]).filter(function(p){return p&&/POTENCIA|UNIFILAR|FUENTE|POWER DIST|DRIVE/.test(maqSinTilde(p.titulo))}).map(function(p){return String(p.titulo).split(" · ")[0].replace(/^Hoja\s*/,"")});
+  Object.keys(sen).forEach(function(k){var s=sen[k];if(s&&s.tipo==="DO"&&!s.reserva&&MP_FUERZA.test(maqSinTilde((s.nombre||"")+" "+(s.descripcion||""))))f.push([k,s.nombre||"",s.dispositivo||"",s.modulo||"","",""])});
+  return mpTabla(M,"unifilar","Unifilar (pendiente)",pl.length?"PENDIENTE de dibujar. La fuerza está en el plano original, hojas "+pl.slice(0,12).join(", ")+".":"PENDIENTE: los datos no traen el circuito de fuerza. Anota la placa de cada motor y su protección.",
+    [["Salida",190],["Qué mueve",310],["Dispositivo",130],["Módulo",130],["Protección (A)",110],["Motor (hp)",90]],f.length?f:[["","","","","",""]],{tam:12,alto:24,max:2,pie:"Salidas de motores y frenos según sus nombres"});
+}
+function mpHmi(M){
+  var sen=M.senales||{},f=[];
+  Object.keys(sen).forEach(function(k){
+    var s=sen[k];if(!s||s.reserva||(s.tipo!=="DI"&&s.tipo!=="DO"))return;
+    var t=maqSinTilde((s.nombre||"")+" "+(s.descripcion||""));
+    if(s.tipo==="DI"?/PULSADOR|BOTON|PUSH ?BUTTON|SELECTOR|SWITCH|PARO DE EMERG|E-?STOP|\bPB\b/.test(t)&&!/LIMIT|PROX|FINAL DE|PRESS/.test(t):/LAMP|LUZ|LIGHT|PILOTO|BOCINA|BELL|SIREN/.test(t))
+      f.push([k,s.tipo==="DI"?"Botón o selector":"Luz o alarma",s.nombre||"",s.dispositivo||"",s.modulo||""]);
+  });
+  return mpTabla(M,"hmi","HMI y botones (pendiente)","PENDIENTE: la pantalla del HMI se dibuja cuando termine su proyecto. Estos son los botones y luces que dicen los datos.",
+    [["Señal",220],["Qué es",140],["Nombre",350],["Dispositivo",130],["Módulo",120]],f.length?f:[["","","Los datos no nombran botones ni luces","",""]],{tam:12,alto:22,max:2});
+}
+function mpFallas(M){
+  var fs=(M.fallas||[]).filter(Boolean);
+  if(!fs.length)return[];
+  return mpTabla(M,"fallas","Fallas y qué hacer","Primero mira las señales de la segunda columna y después sigue los pasos.",
+    [["Falla",290],["Señales a revisar",230],["Qué hacer",440]],fs.map(function(f){
+      var ss=mpSenales(f.causa).filter(function(k){return k!==f.senal}).slice(0,5);
+      var p=(f.pasos||[]).filter(function(s){return!/^Mire la entrada|^La alarma espera/.test(s)}).join(" ")||f.descripcion||(f.unidad?"Revisar en: "+f.unidad+".":"")+(f.donde?" Programa: "+f.donde+".":"");
+      return[f.nombre||f.id,ss.join(", "),p.trim()];
+    }),{tam:12,max:3,nota:function(n){return n<fs.length?"Van "+n+" de "+fs.length+" fallas. La lista completa está en el visor, pestaña Fallas.":"Van las "+fs.length+" fallas."}});
+}
+function mpSeguimiento(M){
+  var v=[];for(var i=0;i<15;i++)v.push(["","","",""]);
+  return mpTabla(M,"seguimiento","Seguimiento de fallas","Anota cada falla para ver cuáles se repiten.",[["Fecha",110],["Falla",260],["Qué se encontró y qué se hizo",430],["Quién",160]],v,{alto:36,pie:"Para llenar a mano"});
+}
+function mpMateriales(M){
+  var c={},ord=[],f=[],sen=M.senales||{},d={},mods={};
+  (M.modulos||[]).forEach(function(m){if(!m)return;mods[m.id]=m;var k=m.modelo||"Tarjeta "+(m.tipo||"")+" (modelo por confirmar)";if(!c[k]){c[k]={n:0,u:{}};ord.push(k)}c[k].n++;c[k].u[m.ubicacion||"sin anotar"]=1});
+  ord.sort(function(a,b){return c[b].n-c[a].n||a.localeCompare(b)}).forEach(function(k){f.push([String(c[k].n),"Módulo "+k.replace(/^Tarjeta/,"tarjeta"),Object.keys(c[k].u).join(", ")])});
+  Object.keys(sen).forEach(function(k){var s=sen[k];if(s&&s.dispositivo&&/^D[IO]$/.test(s.tipo||"")&&!s.reserva){var t=s.tipo==="DI"?"Dispositivo de entrada (sensor, botón, contacto)":"Dispositivo de salida (válvula, relé, lámpara)";(d[t]=d[t]||{})[String(s.dispositivo).split(/\s+/)[0]]=1}});
+  Object.keys(d).forEach(function(t){f.push([String(Object.keys(d[t]).length),t,"etiquetas distintas en los datos"])});
+  return mpTabla(M,"materiales","Lista de materiales","Contada desde los datos. PENDIENTE: motores, protecciones, fuentes, cable y bornes.",
+    [["Cant.",70],["Descripción",400],["Dónde va",490]],f,{tam:12,max:2});
+}
+function maqPlanoCompleto(M){
+  var a=mpPartes(M).concat(mpFicha(M)),es=maqAutoHojas(M),d=mpTarjetas(M).concat(mpUnifilar(M)),z=mpHmi(M).concat(mpFallas(M),mpSeguimiento(M),mpMateriales(M));
+  /* los esquemas que la máquina ya trae dibujados van en lugar de la hoja automática del mismo módulo */
+  var ya=maqCandidatas(M,false).filter(function(p){return!/^(partes|maquina|gabinetes|unifilar|programa|hmi|fallas|seguimiento|materiales)(-\d+)?$/.test(p.id)}),tiene={};
+  ya.forEach(function(p){(p.modulos||[]).forEach(function(m){tiene[m]=1})});
+  es=ya.concat(es.filter(function(p){return!tiene[p.modulos[0]]}));
+  /* en el orden en que la máquina lista sus módulos */
+  var pos={};(M.modulos||[]).forEach(function(m,i){if(m)pos[m.id]=i});
+  es=es.map(function(p,i){return{p:p,i:i,o:pos[(p.modulos||[])[0]]}}).sort(function(a,b){return(a.o==null?1e9:a.o)-(b.o==null?1e9:b.o)||a.i-b.i}).map(function(q){return q.p});
+  var queda=MP_HOJAS_MAX-a.length-d.length-z.length;
+  es=es.slice(0,Math.max(1,queda-4));
+  return a.concat(es,d,mpPrograma(M,Math.max(1,queda-es.length)),z);
+}
+function maqAbrirCompleto(M){
+  var pl=maqPlanoCompleto(M),st=maqEstado(M,pl);
+  if(!st){toast("No se pudo armar el plano de esa máquina.");return 0}
+  $("dlg").hidden=true;
+  replacePlan(st,((M.maquina&&(M.maquina.nombre||M.maquina.id))||"Máquina")+": plano completo, "+pl.length+" hojas","todo");
+  return pl.length;
+}
+
+/* lo mismo desde un botón: el aviso se ve antes de ponerse a armar, y si los datos vienen mal no se pierde el plano de ahora */
+function maqLeerCompleto(M){
+  maqAviso("Armando el plano completo…");
+  setTimeout(function(){
+    try{maqAbrirCompleto(M)}catch(err){if(window.console)console.warn(err);maqAviso("No se pudo armar el plano completo con esos datos. Marca abajo las hojas que quieres y toca «Abrir».",true)}
+  },60);
+}
+
+/* ---------- máquinas de ejemplo que vienen con la app (MAQ_EJEMPLOS: src/ejemplos.js) ---------- */
+function maqEjemplo(id){
+  var q=MAQ_EJEMPLOS.filter(function(x){return x.id===id})[0];if(!q)return 0;
+  var r=maqParse(q.json);if(r.err){toast(r.err);return 0}
+  return maqAbrirCompleto(r.M);
 }
 
 /* ================= LA LISTA DE MÁQUINAS: elegir cuál abrir sin buscar el archivo =================
@@ -14350,11 +14704,11 @@ function maqlCarpeta(done){
 
 /* ---------- abrir una de la lista ---------- */
 function maqlAbrir(q){
-  function va(t){var r=maqParse(t);if(r.err){toast(r.err);return}maqElegir(r.M)}
-  if(q.file){maqlLeer(q.file,function(t){if(t)va(t);else toast("No se pudo leer «"+q.file.name+"». Si lo cambiaste, vuelve a elegir la carpeta.")});return}
-  toast("Abriendo "+q.nombre+"…");
+  function va(t){maqLeerTexto(t,maqElegir)}
+  if(q.file){maqlLeer(q.file,function(t){if(t)va(t);else maqAviso("No se pudo leer «"+q.file.name+"». Si lo cambiaste, vuelve a elegir la carpeta.",true)});return}
+  maqAviso("Abriendo "+q.nombre+"…");
   fetch("maquinas/"+q.ruta.split("/").map(encodeURIComponent).join("/"),{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text()})
-    .then(va,function(){toast("No se pudo abrir "+q.nombre+". Revisa la conexión o rehaz la lista de máquinas.")});
+    .then(va,function(){maqAviso("No se pudo abrir "+q.nombre+". Revisa la conexión o rehaz la lista de máquinas.",true)});
 }
 
 /* la sección que va en la ventana «Máquinas y gabinetes» */
@@ -14369,7 +14723,7 @@ function maqlSeccion(){
     }
     grupo("En la carpeta «maquinas» de la app:",MAQL_SITIO);
     grupo("En la carpeta que elegiste"+(MAQL_NOM?" («"+MAQL_NOM+"»)":"")+(MAQL_FUERA?", sin contar "+MAQL_FUERA+" .json que no "+(MAQL_FUERA===1?"es":"son")+" de máquinas":"")+":",MAQL_CARP);
-    caja.appendChild(h("div",{class:"acts l",style:"margin-top:8px"},[mkBtn(MAQL_CARP.length?"Elegir otra vez la carpeta…":"Elegir carpeta…",MAQL_SITIO.length||MAQL_CARP.length?"":"on",function(){maqlCarpeta(pinta)})]));
+    caja.appendChild(h("div",{class:"acts l",style:"margin-top:8px"},[mkBtn(MAQL_CARP.length?"Elegir otra vez la carpeta…":"Elegir carpeta…","",function(){maqlCarpeta(pinta)})]));
     caja.appendChild(h("p",{class:"fine",text:"Elige la carpeta donde guardas los .json y aquí sale cada máquina. Si agregas una, elige la carpeta otra vez. Si tu teléfono no deja elegir carpetas, marca los .json. Los archivos se leen en este aparato; no se envían."}));
   }
   pinta();maqlSitio(pinta);
@@ -26368,16 +26722,21 @@ function arPaintA(box){
   var d=$("dlg"),list=h("div",{class:"vlist"}),
       inp=h("textarea",{class:"sm",placeholder:"Pega aquí el texto de la copia","aria-label":"Pegar texto de la copia"});
   function tryLoad(text){
+    if(maqEsTexto(text)){maqLeerTexto(text,maqElegir);return}          // el JSON de una máquina también se abre desde aquí
     var st=parsePlanText(text);
     if(!st){arMsg(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
     d.hidden=true;replacePlan(st,"Plano abierto");
   }
-  var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
+  var fi=h("input",{type:"file",accept:maqAccept(".json,application/json,text/plain,.txt")});
   fi.addEventListener("change",function(){
     var f=fi.files&&fi.files[0];if(!f)return;
-    if(f.size>8e6){arMsg("Ese archivo es muy grande para ser un plano.",true);return}
+    if(f.size>80e6){arMsg("Ese archivo es demasiado grande.",true);return}
     var rd=new FileReader();
-    rd.onload=function(){tryLoad(String(rd.result))};
+    rd.onload=function(){
+      var t=String(rd.result);
+      if(f.size>8e6&&!maqEsTexto(t)){arMsg("Ese archivo es muy grande para ser un plano.",true);return}      // una máquina sí puede pesar más
+      tryLoad(t);
+    };
     rd.onerror=function(){arMsg("No se pudo leer el archivo. Prueba pegando el texto.",true)};
     rd.readAsText(f);
   });
@@ -26405,6 +26764,7 @@ function arPaintA(box){
   vDlgOpen=true;vRedraw=draw;
   box.appendChild(h("div",{class:"sec",text:"Un archivo (.json)"}));
   box.appendChild(h("div",{class:"acts l"},[h("label",{class:"bt on filebtn"},["Elegir archivo",fi])]));
+  box.appendChild(h("p",{class:"fine",text:"Un plano guardado o el .json de una máquina."}));
   var otros=h("div",{});box.appendChild(otros);slotLista(otros,{todos:true,ver:true});        // los planos de este aparato (una pestaña por plano), con el de ahora marcado
   box.appendChild(h("div",{class:"sec",text:"Versiones guardadas"}));
   box.appendChild(list);draw();
@@ -30392,7 +30752,7 @@ function boot(){
     facilTexto:facilTexto,
     maqAbrir:function(t,ids,auto){var r=maqParse(typeof t==="string"?t:JSON.stringify(t));if(r.err)return{ok:0,err:r.err};var c=maqCandidatas(r.M,!!auto),sel2=ids?c.filter(function(p){return ids.indexOf(p.id)>=0}):c.slice(0,ESQ_HOJAS_MAX);if(!sel2.length)return{ok:0,err:"sin hojas"};var st=maqEstado(r.M,sel2);replacePlan(st,"máquina","todo");return{ok:1,hojas:sel2.length,candidatas:c.length}},
     maqPlanos:function(){return JSON.parse(JSON.stringify(maqPlanos()))},maqMezclar:function(M){return maqMezclar(typeof M==="string"?JSON.parse(M):M,maqPlanos())},maqSoloHojas:function(){return maqSoloHojas(maqPlanos())},
-    esqAdd:function(k){var e=esqAdd(k);return e?e.id:null},esqPick:function(x,y){return esqPick({x:x,y:y},true)},esqMid:function(id){var o=objOf("esq",id);return o?esqMid(o):null},openMaquinas:openMaquinas,maqlRuta:maqlRuta,maqElegir:function(t){var r=maqParse(t);if(!r.err)maqElegir(r.M);return r.err||""},
+    esqAdd:function(k){var e=esqAdd(k);return e?e.id:null},esqPick:function(x,y){return esqPick({x:x,y:y},true)},esqMid:function(id){var o=objOf("esq",id);return o?esqMid(o):null},openMaquinas:openMaquinas,openArchivo:openArchivo,maqEjemplo:maqEjemplo,maqCompleto:function(t){var r=maqParse(t);return r.err?{ok:0,err:r.err}:{ok:1,hojas:maqAbrirCompleto(r.M)}},maqlRuta:maqlRuta,maqElegir:function(t){var r=maqParse(t);if(!r.err)maqElegir(r.M);return r.err||""},
     iaTexto:iaArchivoTexto,
     iaProbar:function(t){var x=iaLeer(t);if(!x)return{ok:0,no:1};var r=iaCambios(x);return r.st?{ok:1,plano:JSON.stringify(r.st),lineas:r.lineas,avisos:r.avisos,notas:r.notas,items:r.items}:{ok:0,err:r.err,avisos:r.avisos,notas:r.notas}},
     selMulti:function(k,keep){if(!keep)setTool("multi");selectMulti(k.map(function(s){var a=s.split(":");return{kind:a[0],id:a[1]}}))},

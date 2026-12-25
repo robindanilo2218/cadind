@@ -4,7 +4,7 @@ Plano Pro, versión de pruebas: https://robindanilo2218.github.io/cadind/
 
 - **Editar:** abre un archivo de `src/`, toca el lápiz, cambia y guarda con «Commit changes». En un par de minutos el enlace trae el cambio. `index.html` y `sw.js` se arman solos: no se editan a mano.
 - **Lo nuevo de cad:** entra solo cada 6 horas. Para traerlo ya: pestaña **Actions › Publicar › Run workflow**. Tus cambios se conservan.
-- **Lo que Pro agrega sobre cad:** «Máquinas y gabinetes» (`src/maquinas.js`, `src/maqlista.js`).
+- **Lo que Pro agrega sobre cad:** «Máquinas y gabinetes» (`src/maquinas.js`, `src/maqplano.js`, `src/maqlista.js`). Carga el `.json` de una máquina o un plano guardado, también desde «Guardar y abrir».
 - **Todo lo que esté aquí lo puede ver cualquiera.** No pongas planos de clientes, máquinas de la planta ni contraseñas.
 
 **Editor de plano eléctrico**: del croquis de campo al plano limpio, con lista de materiales y medidas para CAD.

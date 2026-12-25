@@ -117,7 +117,7 @@ with sync_playwright() as p:
     # ---- 7) la ventana y el menú
     api("window.__plano.openMaquinas()")
     d = api("document.getElementById('dlg').textContent")
-    ok('la ventana «Máquinas y gabinetes» abre y ofrece abrir y guardar', 'Máquinas y gabinetes' in d and 'Abrir máquina' in d and 'Guardar para el visor' in d and 'Contacto abierto' in d)
+    ok('la ventana «Máquinas y gabinetes» abre y ofrece abrir y guardar', 'Máquinas y gabinetes' in d and 'Cargar archivo' in d and 'Guardar para el visor' in d and 'Contacto abierto' in d)
     err = api("t=>window.__plano.maqElegir(t)", json.dumps(MAQ))
     d = api("document.getElementById('dlg').textContent")
     ok('elegir hojas muestra la lista', err == '' and 'EB0 entradas (dibujo)' in d, d[:100])

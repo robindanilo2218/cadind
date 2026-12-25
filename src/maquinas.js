@@ -448,32 +448,65 @@ function maqEstado(M,planos){
   st.cur=0;
   return ensureShape(st);
 }
+/* ¿este texto es el JSON de una máquina? (para que «Guardar y abrir» lo mande para acá). Solo mira el comienzo: puede pesar varios MB */
+function maqEsTexto(t){return/"formato"\s*:\s*"visor-maquinas"/.test(String(t||"").slice(0,4000))}
+/* En el teléfono no se filtra por tipo: un .json que llegó por WhatsApp o correo viene sin tipo y saldría en gris. Lo que no sirva se rechaza al leerlo */
+function maqAccept(s){return window.matchMedia&&matchMedia("(pointer:coarse)").matches?"":s}
+/* la burbuja de avisos queda detrás de una ventana abierta: ahí el aviso va escrito arriba, bajo el título */
+function maqAviso(t,mal){
+  var d=$("dlg"),h3=!d.hidden&&d.querySelector("h3"),m=$("maqMsg");
+  if(!h3){toast(t);return}
+  if(!m){m=h("p",{id:"maqMsg",role:"status"});h3.parentNode.insertBefore(m,h3.nextSibling)}
+  m.textContent=t;m.className="msg"+(mal?" bad":"");
+  h3.scrollIntoView({block:"start"});
+}
+/* «Cargar archivo»: el JSON de una máquina, o un plano ya guardado con esta app (el de un portón, por ejemplo): los dos son .json y no hay por qué distinguirlos */
+function maqCargarTexto(t){
+  if(!maqEsTexto(t)&&/"walls"\s*:/.test(t)){
+    var st=parsePlanText(t);
+    if(st){$("dlg").hidden=true;replacePlan(st,"Plano abierto","todo");return}
+  }
+  maqLeerTexto(t,maqElegir);
+}
+/* lee el texto de una máquina y sigue con fn(M). Avisa y espera un momento para que el aviso se vea: una máquina grande tarda en el teléfono */
+function maqLeerTexto(t,fn){
+  maqAviso("Leyendo la máquina…");
+  setTimeout(function(){
+    var r=maqParse(t);if(r.err){maqAviso(r.err,true);return}
+    try{fn(r.M)}catch(err){if(window.console)console.warn(err);maqAviso("El archivo de esa máquina tiene datos que no se pudieron leer.",true)}
+  },60);
+}
 var maqFileInput=null;
-function maqPickFile(fn){
+function maqPickFile(fn,conTexto){
   if(!maqFileInput){
-    maqFileInput=h("input",{type:"file",accept:".json,application/json","aria-label":"JSON de la máquina"});
+    maqFileInput=h("input",{type:"file",accept:maqAccept(".json,application/json"),"aria-label":"JSON de la máquina"});
     maqFileInput.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
     document.body.appendChild(maqFileInput);
   }
   maqFileInput.value="";
   maqFileInput.onchange=function(){
     var f=maqFileInput.files&&maqFileInput.files[0];if(!f)return;
-    if(f.size>80e6){toast("Ese archivo es demasiado grande.");return}
+    if(f.size>80e6){maqAviso("Ese archivo es demasiado grande.",true);return}
     var rd=new FileReader();
-    rd.onload=function(){var r=maqParse(String(rd.result));if(r.err){toast(r.err);return}fn(r.M,f.name)};
-    rd.onerror=function(){toast("No se pudo leer el archivo.")};
+    rd.onload=function(){if(conTexto)fn(String(rd.result));else maqLeerTexto(String(rd.result),fn)};
+    rd.onerror=function(){maqAviso("No se pudo leer el archivo.",true)};
     rd.readAsText(f);
   };
   maqFileInput.click();
 }
 /* la ventana para elegir qué hojas abrir */
 function maqElegir(M){
-  var d=$("dlg");d.textContent="";
+  var d=$("dlg");
   var ya=maqCandidatas(M,false),todas=maqCandidatas(M,true),lista=ya.length?ya:todas,marc={};
   var nom=(M.maquina&&M.maquina.nombre)||(M.maquina&&M.maquina.id)||"Máquina";
+  d.textContent="";          // hasta aquí: si los datos vienen mal, la ventana de antes sigue ahí para decirlo
   var ul=h("div",{class:"maql"}),msg=h("p",{class:"msg"}),filtro=h("input",{type:"search",class:"wide",placeholder:"Buscar módulo u hoja","aria-label":"Buscar hoja"});
   var cAuto=h("input",{type:"checkbox"});cAuto.checked=!ya.length;
   lista.slice(0,ya.length?ESQ_HOJAS_MAX:12).forEach(function(p){marc[p.id]=1});
+  /* sin programa en los datos, el plano son las hojas que ya trae dibujadas: ese botón va primero */
+  var prog=Object.keys(M.logica||{}).length>0||!ya.length,
+      bots=[mkBtn("Plano completo",prog?"on":"",function(){maqLeerCompleto(M)},"Todas las hojas en orden: partes, entradas y salidas, gabinetes, programa, fallas y materiales")];
+  if(ya.length)bots[prog?"push":"unshift"](mkBtn(ya.length===1?"La hoja dibujada":"Las "+ya.length+" hojas dibujadas",prog?"":"on",function(){abrirHojas(ya)},"Solo los esquemas que ya trae la máquina"));
   function cuenta(){return Object.keys(marc).length}
   function pinta(){
     lista=cAuto.checked?todas:ya;
@@ -484,7 +517,7 @@ function maqElegir(M){
       if(++n>400)return;
       var c=h("input",{type:"checkbox"});c.checked=!!marc[p.id];
       c.addEventListener("change",function(){if(c.checked)marc[p.id]=1;else delete marc[p.id];say()});
-      ul.appendChild(h("label",{class:"maqi"},[c," "+(p.titulo||p.id)+" ("+((p.dibujo&&p.dibujo.elementos)||[]).length+")"]));
+      ul.appendChild(h("label",{class:"maqi"},[c,h("span",{text:p.titulo||p.id})]));
     });
     if(n>400)ul.appendChild(h("p",{class:"fine",text:"Hay "+n+" hojas que coinciden; se muestran 400. Escribe en «Buscar» para encontrar la que quieres."}));
     if(!n)ul.appendChild(h("p",{class:"fine",text:lista.length?"Ninguna hoja coincide.":"Esta máquina no trae esquemas. Marca «Armar hojas solas desde los datos»."}));
@@ -495,6 +528,10 @@ function maqElegir(M){
   function abrir(){
     var sel2=todas.filter(function(p){return marc[p.id]}).slice(0,ESQ_HOJAS_MAX);
     if(!sel2.length){say();return}
+    abrirHojas(sel2);
+  }
+  function abrirHojas(sel2){
+    sel2=sel2.slice(0,ESQ_HOJAS_MAX);
     var st=maqEstado(M,sel2);
     if(!st){toast("No se pudo armar el plano de esa máquina.");return}
     d.hidden=true;
@@ -503,9 +540,12 @@ function maqElegir(M){
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Abrir "+nom}),
     h("p",{class:"fine",text:(ya.length?"Trae "+ya.length+(ya.length===1?" esquema dibujado. ":" esquemas dibujados. "):"No trae esquemas dibujados. ")+"Se abre en lugar del plano de ahora; el de ahora queda en «Versiones guardadas» y se puede deshacer."}),
-    h("label",{class:"maqi"},[cAuto," Armar hojas solas desde los datos (una por módulo de E/S)"]),
+    h("div",{class:"acts l"},bots),
+    h("p",{class:"fine",text:"«Plano completo» arma todas las hojas en orden: partes, entradas y salidas, gabinetes, programa, fallas y materiales (hasta "+MP_HOJAS_MAX+")."}),
+    h("div",{class:"sec",text:"O solo algunas hojas"}),
+    h("label",{class:"maqi"},[cAuto,h("span",{text:"Armar hojas solas desde los datos (una por módulo de E/S)"})]),
     filtro,ul,msg,
-    h("div",{class:"acts"},[mkBtn("Abrir","on",abrir),mkBtn("Todas","",function(){lista.forEach(function(p){marc[p.id]=1});pinta()}),mkBtn("Ninguna","",function(){marc={};pinta()}),mkBtn("Cancelar","",function(){d.hidden=true})])
+    h("div",{class:"acts"},[mkBtn("Abrir","",abrir),mkBtn("Todas","",function(){lista.forEach(function(p){marc[p.id]=1});pinta()}),mkBtn("Ninguna","",function(){marc={};pinta()}),mkBtn("Cancelar","",function(){d.hidden=true})])
   ]));
   d.hidden=false;pinta();
 }
@@ -563,18 +603,28 @@ function openMaquinas(){
   var put=h("div",{class:"acts l"});
   Object.keys(ESQ_SIM).forEach(function(k){put.appendChild(mkBtn(ESQ_SIM[k].n,"",function(){esqAdd(k)}))});
   [["rect","Recuadro"],["modulo","Módulo de E/S"],["texto","Texto"],["cable","Cable"]].forEach(function(q){put.insertBefore(mkBtn(q[1],"on",function(){esqAdd(q[0])}),put.firstChild)});
+  /* la versión pública se arma sin máquinas de ejemplo: ahí la sección no sale */
+  var ejemplos=typeof MAQ_EJEMPLOS==="undefined"?null:h("div",{},[
+    h("div",{class:"sec",text:"Máquinas de ejemplo"}),
+    h("div",{class:"acts l"},MAQ_EJEMPLOS.map(function(q){return mkBtn(q.n,"",function(){maqEjemplo(q.id)},"Abrir el plano completo de "+q.n)})
+      .concat([mkBtn("Bines (fábrica)","",function(){d.hidden=true;replacePlan(planoEjemplo(),"Plano de ejemplo restaurado")},"El plano con el que empieza la app")])),
+    h("p",{class:"fine",text:"Se abre en lugar del plano de ahora; el de ahora queda en «Versiones guardadas» y se puede deshacer."})
+  ]);
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Máquinas y gabinetes"}),
     h("p",{class:"fine",text:m?"Máquina: "+(m.nombre||m.id)+" · "+n+(n===1?" hoja con esquema":" hojas con esquema"):"Dibuja esquemas eléctricos de máquinas y gabinetes, o abre el JSON de una máquina del visor para ver y corregir sus hojas."}),
-    h("div",{class:"sec",text:"Elegir una máquina"}),
+    h("div",{class:"sec",text:"Cargar una máquina"}),
+    h("div",{class:"acts l"},[mkBtn("Cargar archivo .json…","on",function(){maqPickFile(maqCargarTexto,true)},"Elige el .json de una máquina en este aparato")]),
+    h("p",{class:"fine",text:"El archivo se lee en este aparato; no se envía a ningún lado."}),
+    h("div",{class:"sec",text:"Lista de máquinas"}),
     maqlSeccion(),
-    h("div",{class:"sec",text:"Archivo de la máquina"}),
+    h("div",{class:"sec",text:"Guardar la máquina"}),
     h("div",{class:"acts l"},[
-      mkBtn("Abrir máquina (JSON del visor)…","on",function(){maqPickFile(function(M){maqElegir(M)})},"Abrir el JSON de una máquina del visor"),
       mkBtn("Guardar para el visor…","",function(){maqGuardar(true)},"Elige el JSON original de la máquina: se le ponen estas hojas y se descarga"),
       mkBtn("Guardar solo las hojas","",function(){maqGuardar(false)},"Un JSON nuevo con solo estas hojas de esquema")
     ]),
     h("p",{class:"fine",text:"«Guardar para el visor» te pide el JSON original de la máquina, le pone estas hojas (reemplaza las que tengan el mismo nombre) y descarga el JSON listo para el visor."}),
+    ejemplos,
     h("div",{class:"sec",text:"Poner en esta hoja"}),
     put,
     h("div",{class:"acts"},[mkBtn("Hoja de esquema nueva","",esqHojaNueva),mkBtn("Cerrar","",function(){d.hidden=true})])

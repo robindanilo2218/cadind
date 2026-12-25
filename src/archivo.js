@@ -92,16 +92,21 @@ function arPaintA(box){
   var d=$("dlg"),list=h("div",{class:"vlist"}),
       inp=h("textarea",{class:"sm",placeholder:"Pega aquí el texto de la copia","aria-label":"Pegar texto de la copia"});
   function tryLoad(text){
+    if(maqEsTexto(text)){maqLeerTexto(text,maqElegir);return}          // el JSON de una máquina también se abre desde aquí
     var st=parsePlanText(text);
     if(!st){arMsg(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
     d.hidden=true;replacePlan(st,"Plano abierto");
   }
-  var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
+  var fi=h("input",{type:"file",accept:maqAccept(".json,application/json,text/plain,.txt")});
   fi.addEventListener("change",function(){
     var f=fi.files&&fi.files[0];if(!f)return;
-    if(f.size>8e6){arMsg("Ese archivo es muy grande para ser un plano.",true);return}
+    if(f.size>80e6){arMsg("Ese archivo es demasiado grande.",true);return}
     var rd=new FileReader();
-    rd.onload=function(){tryLoad(String(rd.result))};
+    rd.onload=function(){
+      var t=String(rd.result);
+      if(f.size>8e6&&!maqEsTexto(t)){arMsg("Ese archivo es muy grande para ser un plano.",true);return}      // una máquina sí puede pesar más
+      tryLoad(t);
+    };
     rd.onerror=function(){arMsg("No se pudo leer el archivo. Prueba pegando el texto.",true)};
     rd.readAsText(f);
   });
@@ -129,6 +134,7 @@ function arPaintA(box){
   vDlgOpen=true;vRedraw=draw;
   box.appendChild(h("div",{class:"sec",text:"Un archivo (.json)"}));
   box.appendChild(h("div",{class:"acts l"},[h("label",{class:"bt on filebtn"},["Elegir archivo",fi])]));
+  box.appendChild(h("p",{class:"fine",text:"Un plano guardado o el .json de una máquina."}));
   var otros=h("div",{});box.appendChild(otros);slotLista(otros,{todos:true,ver:true});        // los planos de este aparato (una pestaña por plano), con el de ahora marcado
   box.appendChild(h("div",{class:"sec",text:"Versiones guardadas"}));
   box.appendChild(list);draw();

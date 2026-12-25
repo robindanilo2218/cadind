@@ -70,11 +70,11 @@ function maqlCarpeta(done){
 
 /* ---------- abrir una de la lista ---------- */
 function maqlAbrir(q){
-  function va(t){var r=maqParse(t);if(r.err){toast(r.err);return}maqElegir(r.M)}
-  if(q.file){maqlLeer(q.file,function(t){if(t)va(t);else toast("No se pudo leer «"+q.file.name+"». Si lo cambiaste, vuelve a elegir la carpeta.")});return}
-  toast("Abriendo "+q.nombre+"…");
+  function va(t){maqLeerTexto(t,maqElegir)}
+  if(q.file){maqlLeer(q.file,function(t){if(t)va(t);else maqAviso("No se pudo leer «"+q.file.name+"». Si lo cambiaste, vuelve a elegir la carpeta.",true)});return}
+  maqAviso("Abriendo "+q.nombre+"…");
   fetch("maquinas/"+q.ruta.split("/").map(encodeURIComponent).join("/"),{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text()})
-    .then(va,function(){toast("No se pudo abrir "+q.nombre+". Revisa la conexión o rehaz la lista de máquinas.")});
+    .then(va,function(){maqAviso("No se pudo abrir "+q.nombre+". Revisa la conexión o rehaz la lista de máquinas.",true)});
 }
 
 /* la sección que va en la ventana «Máquinas y gabinetes» */
@@ -89,7 +89,7 @@ function maqlSeccion(){
     }
     grupo("En la carpeta «maquinas» de la app:",MAQL_SITIO);
     grupo("En la carpeta que elegiste"+(MAQL_NOM?" («"+MAQL_NOM+"»)":"")+(MAQL_FUERA?", sin contar "+MAQL_FUERA+" .json que no "+(MAQL_FUERA===1?"es":"son")+" de máquinas":"")+":",MAQL_CARP);
-    caja.appendChild(h("div",{class:"acts l",style:"margin-top:8px"},[mkBtn(MAQL_CARP.length?"Elegir otra vez la carpeta…":"Elegir carpeta…",MAQL_SITIO.length||MAQL_CARP.length?"":"on",function(){maqlCarpeta(pinta)})]));
+    caja.appendChild(h("div",{class:"acts l",style:"margin-top:8px"},[mkBtn(MAQL_CARP.length?"Elegir otra vez la carpeta…":"Elegir carpeta…","",function(){maqlCarpeta(pinta)})]));
     caja.appendChild(h("p",{class:"fine",text:"Elige la carpeta donde guardas los .json y aquí sale cada máquina. Si agregas una, elige la carpeta otra vez. Si tu teléfono no deja elegir carpetas, marca los .json. Los archivos se leen en este aparato; no se envían."}));
   }
   pinta();maqlSitio(pinta);

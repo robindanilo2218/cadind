@@ -5,7 +5,7 @@
   python3 build.py --artifact  ->  out/artifact.html: la misma página sin manifest ni service worker,
                                    para pegarla como artefacto dentro de Claude
 """
-import base64, hashlib, pathlib, sys
+import base64, hashlib, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent
 src = root / 'src'
@@ -19,7 +19,7 @@ ORDEN = ['core.js', 'model.js', 'unidades.js', 'draw.js', 'aberturas.js', 'cuart
 
 # Lo que Plano Pro agrega sobre cad: (archivo nuevo, después de cuál va). Va aparte para que la lista
 # de arriba quede igual a la de cad y sus cambios entren sin chocar.
-PRO = [('maquinas.js', 'tuberia.js'), ('maqlista.js', 'maquinas.js')]
+PRO = [('maquinas.js', 'tuberia.js'), ('maqplano.js', 'maquinas.js'), ('maqlista.js', 'maqplano.js')]
 for nuevo, antes in PRO:
     ORDEN.insert(ORDEN.index(antes) + 1, nuevo)
 
@@ -30,6 +30,10 @@ head = (src / 'head.html').read_text(encoding='utf-8')
 head = head.replace('@@PATRICK@@', base64.b64encode(pat).decode()).replace('@@CAVEAT@@', base64.b64encode(cav).decode())
 head = head.replace('@@PWA_HEAD@@', pwa_head)
 js = ''.join((src / n).read_text(encoding='utf-8') + '\n' for n in ORDEN)
+# todo queda en un solo script: si dos archivos usan el mismo nombre de función, la última tapa a la otra sin avisar
+nombres = re.findall(r'^function ([A-Za-z_]\w*)', js, re.M)
+repes = sorted({n for n in nombres if nombres.count(n) > 1})
+assert not repes, 'funciones con el mismo nombre en dos archivos: ' + ', '.join(repes)
 tail = (src / 'tail.html').read_text(encoding='utf-8').replace('@@PWA_BODY@@', pwa_body)
 out = head + js + tail
 assert '@@' not in out, 'quedó un marcador sin reemplazar'
