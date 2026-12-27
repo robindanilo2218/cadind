@@ -1,10 +1,11 @@
-# cadind
+# CADx
 
-Plano Pro, versión de pruebas: https://planopro.crgm.systems
+Todo lo de `cad` y lo de Plano Pro en una sola app: https://planopro.crgm.systems
 
 - **Editar:** abre un archivo de `src/`, toca el lápiz, cambia y guarda con «Commit changes». `index.html` y `sw.js` no se editan a mano: los arma `python3 build.py`. Claude lo hace en su entorno una vez al día, o cuando se lo pidas, y entonces el cambio sale en el enlace.
 - **Lo nuevo de cad:** Claude lo trae en esa misma revisión con `bash tools/traer_cad.sh`. Tus cambios se conservan. Aquí no se usan tareas de GitHub Actions.
-- **Lo que Pro agrega sobre cad:** «Máquinas y gabinetes» (`src/maquinas.js`, `src/maqplano.js`, `src/maqlista.js`). Carga el `.json` de una máquina o un plano guardado, también desde «Guardar y abrir».
+- **Lo que CADx agrega sobre cad:** «Máquinas y gabinetes» (`src/maquinas.js`, `src/maqplano.js`, `src/maqlista.js`). Carga el `.json` de una máquina o un plano guardado, también desde «Guardar y abrir».
+- **Símbolos de tablero y gabinete:** `tools/simbolos_maquinas_gabinetes.json` trae 33 (riel, canaleta, contactor, PLC, variador…). Se bajan y se abren en «Diseñar símbolos y muebles».
 - **Todo lo que esté aquí lo puede ver cualquiera.** No pongas planos de clientes, máquinas de la planta ni contraseñas.
 
 **Editor de plano eléctrico**: del croquis de campo al plano limpio, con lista de materiales y medidas para CAD.
@@ -1243,6 +1244,6 @@ Los valores esperados están desactualizados. No son errores del editor.
 
 ## Letras y licencias
 
-**Plano Pro** es de uso cerrado: todos los derechos reservados (archivo `LICENSE`). Viene de la versión libre `cad` (GPL-3.0), del mismo autor.
+**CADx** es de uso cerrado: todos los derechos reservados (archivo `LICENSE`). Viene de la versión libre `cad` (GPL-3.0), del mismo autor.
 
 Las letras son **Patrick Hand** y **Caveat**, bajo licencia SIL OFL 1.1. Sus licencias completas están en `fonts/`.

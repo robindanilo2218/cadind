@@ -74,9 +74,9 @@ function slotBlank(){
   S={par:(m&&m.par&&typeof m.par==="object"&&!Array.isArray(m.par))?m.par:{}};     // blankState() lee la unidad y los decimales de «el plano de ahora»
   try{return blankState()}finally{S=prev}
 }
-/* el nombre de la pestaña del navegador: «Casa Pérez · Editor de plano eléctrico (2)» */
+/* el nombre de la pestaña del navegador: «Casa Pérez · CADx (2)» */
 function slotTitle(){
-  var ob=(S&&S.cj&&S.cj.ob)||"",t=(ob?ob+" · ":"")+"Editor de plano eléctrico"+(SLOT>1?" ("+SLOT+")":"");
+  var ob=(S&&S.cj&&S.cj.ob)||"",t=(ob?ob+" · ":"")+"CADx"+(SLOT>1?" ("+SLOT+")":"");
   if(document.title!==t)document.title=t;
   dkPlan();                       // el botón «Plano 1» de la barra mínima
 }

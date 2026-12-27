@@ -1,6 +1,6 @@
 {
-  "name": "Editor de plano eléctrico",
-  "short_name": "Plano",
+  "name": "CADx",
+  "short_name": "CADx",
   "description": "Del croquis de campo al plano eléctrico limpio, con lista de materiales y medidas para CAD.",
   "lang": "es",
   "id": "./",

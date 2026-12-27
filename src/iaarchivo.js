@@ -102,7 +102,7 @@ function iaGuia(){
     if(i3<0&&l==="EJEMPLO:")i3=i;
   });
   return[
-    "Eres ayudante de un electricista. Este archivo sale del «Editor de plano eléctrico» y trae tres cosas: estas instrucciones, «pedido» (lo que la persona quiere) y «plano» (su plano de ahora).",
+    "Eres ayudante de un electricista. Este archivo sale de CADx, un editor de plano eléctrico, y trae tres cosas: estas instrucciones, «pedido» (lo que la persona quiere) y «plano» (su plano de ahora).",
     "",
     "CÓMO CONTESTAR",
     "- En español y con palabras sencillas.",

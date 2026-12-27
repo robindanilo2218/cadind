@@ -1,7 +1,7 @@
 #!/bin/bash
-# Trae lo nuevo de cad a esta versión Pro, sin perder los cambios hechos aquí, y arma la app.
+# Trae lo nuevo de cad a esta versión CADx, sin perder los cambios hechos aquí, y arma la app.
 # Uso, desde cualquier carpeta:   bash tools/traer_cad.sh   (después: pruebas y git push)
-# Si cad y Pro cambiaron la misma línea, no toca nada y dice en qué archivos chocan.
+# Si cad y CADx cambiaron la misma línea, no toca nada y dice en qué archivos chocan.
 set -e
 cd "$(dirname "$0")/.."
 git fetch -q https://github.com/robindanilo2218/cad main
@@ -18,7 +18,7 @@ else
   CHOCAN=$(git diff --name-only --diff-filter=U)
   if [ -n "$CHOCAN" ]; then
     git merge --abort || git reset -q --hard HEAD
-    echo "cad y Pro cambiaron lo mismo en: $(echo $CHOCAN)"
+    echo "cad y CADx cambiaron lo mismo en: $(echo $CHOCAN)"
     exit 1
   fi
   MSG="Traer de cad los cambios hasta $NUEVO"

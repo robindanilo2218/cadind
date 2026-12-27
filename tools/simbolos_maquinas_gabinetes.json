@@ -1,0 +1,1241 @@
+{
+ "formato": "simbolos-plano",
+ "version": 1,
+ "coleccion": "Máquinas y gabinetes",
+ "simbolos": [
+  {
+   "id": "iec_contacto_na",
+   "nombre": "Contacto NA",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.4,
+   "fondo": 0.4,
+   "base": "none",
+   "formas": [
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.5,
+     "x2": 0,
+     "y2": -0.2
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": 0.2,
+     "x2": 0,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": 0.2,
+     "x2": -0.25,
+     "y2": -0.22
+    }
+   ]
+  },
+  {
+   "id": "iec_contacto_nc",
+   "nombre": "Contacto NC",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.4,
+   "fondo": 0.4,
+   "base": "none",
+   "formas": [
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.5,
+     "x2": 0,
+     "y2": -0.2
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": 0.2,
+     "x2": 0,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": 0.2,
+     "x2": 0.18,
+     "y2": -0.25
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.2,
+     "x2": 0.2,
+     "y2": -0.2
+    }
+   ]
+  },
+  {
+   "id": "iec_pulsador_na",
+   "nombre": "Pulsador NA",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.5,
+   "fondo": 0.4,
+   "base": "none",
+   "formas": [
+    {
+     "t": "linea",
+     "x1": 0.1,
+     "y1": -0.5,
+     "x2": 0.1,
+     "y2": -0.2
+    },
+    {
+     "t": "linea",
+     "x1": 0.1,
+     "y1": 0.2,
+     "x2": 0.1,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": 0.1,
+     "y1": 0.2,
+     "x2": -0.1,
+     "y2": -0.22
+    },
+    {
+     "t": "linea",
+     "x1": -0.02,
+     "y1": 0,
+     "x2": -0.45,
+     "y2": 0,
+     "d": 1
+    },
+    {
+     "t": "linea",
+     "x1": -0.45,
+     "y1": -0.15,
+     "x2": -0.45,
+     "y2": 0.15
+    }
+   ]
+  },
+  {
+   "id": "iec_pulsador_nc",
+   "nombre": "Pulsador NC (paro)",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.5,
+   "fondo": 0.4,
+   "base": "none",
+   "formas": [
+    {
+     "t": "linea",
+     "x1": 0.1,
+     "y1": -0.5,
+     "x2": 0.1,
+     "y2": -0.2
+    },
+    {
+     "t": "linea",
+     "x1": 0.1,
+     "y1": 0.2,
+     "x2": 0.1,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": 0.1,
+     "y1": 0.2,
+     "x2": 0.27,
+     "y2": -0.25
+    },
+    {
+     "t": "linea",
+     "x1": 0.1,
+     "y1": -0.2,
+     "x2": 0.3,
+     "y2": -0.2
+    },
+    {
+     "t": "linea",
+     "x1": 0.2,
+     "y1": 0,
+     "x2": -0.45,
+     "y2": 0,
+     "d": 1
+    },
+    {
+     "t": "linea",
+     "x1": -0.45,
+     "y1": -0.15,
+     "x2": -0.45,
+     "y2": 0.15
+    }
+   ]
+  },
+  {
+   "id": "iec_bobina",
+   "nombre": "Bobina de relé / contactor",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.5,
+   "fondo": 0.4,
+   "base": "none",
+   "formas": [
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.5,
+     "x2": 0,
+     "y2": -0.2
+    },
+    {
+     "t": "rect",
+     "x1": -0.3,
+     "y1": -0.2,
+     "x2": 0.3,
+     "y2": 0.2
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": 0.2,
+     "x2": 0,
+     "y2": 0.5
+    }
+   ]
+  },
+  {
+   "id": "iec_lampara",
+   "nombre": "Lámpara / piloto",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.4,
+   "fondo": 0.4,
+   "base": "none",
+   "formas": [
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.5,
+     "x2": 0,
+     "y2": -0.25
+    },
+    {
+     "t": "elipse",
+     "cx": 0,
+     "cy": 0,
+     "rx": 0.25,
+     "ry": 0.25
+    },
+    {
+     "t": "linea",
+     "x1": -0.18,
+     "y1": -0.18,
+     "x2": 0.18,
+     "y2": 0.18
+    },
+    {
+     "t": "linea",
+     "x1": 0.18,
+     "y1": -0.18,
+     "x2": -0.18,
+     "y2": 0.18
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": 0.25,
+     "x2": 0,
+     "y2": 0.5
+    }
+   ]
+  },
+  {
+   "id": "iec_motor",
+   "nombre": "Motor",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.5,
+   "fondo": 0.5,
+   "base": "none",
+   "formas": [
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.5,
+     "x2": 0,
+     "y2": -0.3
+    },
+    {
+     "t": "elipse",
+     "cx": 0,
+     "cy": 0,
+     "rx": 0.3,
+     "ry": 0.3
+    },
+    {
+     "t": "texto",
+     "x": 0,
+     "y": 0.02,
+     "s": "M",
+     "tam": 0.3
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": 0.3,
+     "x2": 0,
+     "y2": 0.5
+    }
+   ]
+  },
+  {
+   "id": "iec_fusible",
+   "nombre": "Fusible",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.3,
+   "fondo": 0.4,
+   "base": "none",
+   "formas": [
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.5,
+     "x2": 0,
+     "y2": -0.3
+    },
+    {
+     "t": "rect",
+     "x1": -0.15,
+     "y1": -0.3,
+     "x2": 0.15,
+     "y2": 0.3
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.3,
+     "x2": 0,
+     "y2": 0.3
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": 0.3,
+     "x2": 0,
+     "y2": 0.5
+    }
+   ]
+  },
+  {
+   "id": "iec_guardamotor",
+   "nombre": "Guardamotor / disyuntor",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.5,
+   "fondo": 0.4,
+   "base": "none",
+   "formas": [
+    {
+     "t": "linea",
+     "x1": -0.05,
+     "y1": -0.5,
+     "x2": -0.05,
+     "y2": -0.2
+    },
+    {
+     "t": "linea",
+     "x1": -0.05,
+     "y1": 0.2,
+     "x2": -0.05,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": -0.05,
+     "y1": 0.2,
+     "x2": -0.3,
+     "y2": -0.22
+    },
+    {
+     "t": "rect",
+     "x1": 0.1,
+     "y1": -0.1,
+     "x2": 0.35,
+     "y2": 0.1
+    }
+   ]
+  },
+  {
+   "id": "iec_sensor",
+   "nombre": "Sensor (inductivo, fotocelda…)",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.4,
+   "fondo": 0.4,
+   "base": "none",
+   "formas": [
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.5,
+     "x2": 0,
+     "y2": -0.25
+    },
+    {
+     "t": "poli",
+     "p": [
+      [
+       0,
+       -0.25
+      ],
+      [
+       0.25,
+       0
+      ],
+      [
+       0,
+       0.25
+      ],
+      [
+       -0.25,
+       0
+      ]
+     ],
+     "c": 1
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": 0.25,
+     "x2": 0,
+     "y2": 0.5
+    }
+   ]
+  },
+  {
+   "id": "iec_tierra",
+   "nombre": "Tierra",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.4,
+   "fondo": 0.4,
+   "base": "none",
+   "formas": [
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.5,
+     "x2": 0,
+     "y2": 0
+    },
+    {
+     "t": "linea",
+     "x1": -0.3,
+     "y1": 0,
+     "x2": 0.3,
+     "y2": 0
+    },
+    {
+     "t": "linea",
+     "x1": -0.2,
+     "y1": 0.15,
+     "x2": 0.2,
+     "y2": 0.15
+    },
+    {
+     "t": "linea",
+     "x1": -0.1,
+     "y1": 0.3,
+     "x2": 0.1,
+     "y2": 0.3
+    }
+   ]
+  },
+  {
+   "id": "iec_variador",
+   "nombre": "Variador de frecuencia",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.6,
+   "fondo": 0.6,
+   "base": "none",
+   "formas": [
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.5,
+     "x2": 0,
+     "y2": -0.3
+    },
+    {
+     "t": "rect",
+     "x1": -0.35,
+     "y1": -0.3,
+     "x2": 0.35,
+     "y2": 0.3
+    },
+    {
+     "t": "linea",
+     "x1": -0.35,
+     "y1": 0.3,
+     "x2": 0.35,
+     "y2": -0.3
+    },
+    {
+     "t": "texto",
+     "x": -0.15,
+     "y": -0.05,
+     "s": "~",
+     "tam": 0.25
+    },
+    {
+     "t": "texto",
+     "x": 0.15,
+     "y": 0.18,
+     "s": "~",
+     "tam": 0.25
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": 0.3,
+     "x2": 0,
+     "y2": 0.5
+    }
+   ]
+  },
+  {
+   "id": "iec_borne",
+   "nombre": "Borne",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.2,
+   "fondo": 0.2,
+   "base": "none",
+   "formas": [
+    {
+     "t": "elipse",
+     "cx": 0,
+     "cy": 0,
+     "rx": 0.25,
+     "ry": 0.25
+    }
+   ]
+  },
+  {
+   "id": "iec_referencia",
+   "nombre": "Viene de otra hoja",
+   "categoria": "Esquema eléctrico (IEC)",
+   "ancho": 0.3,
+   "fondo": 0.5,
+   "base": "none",
+   "formas": [
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.5,
+     "x2": 0,
+     "y2": 0.3
+    },
+    {
+     "t": "poli",
+     "p": [
+      [
+       -0.2,
+       0.1
+      ],
+      [
+       0,
+       0.4
+      ],
+      [
+       0.2,
+       0.1
+      ]
+     ],
+     "c": 1,
+     "f": 1
+    }
+   ]
+  },
+  {
+   "id": "gab_placa_600x800",
+   "nombre": "Placa de montaje 600×800",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 0.6,
+   "fondo": 0.8,
+   "base": "rect",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "texto",
+     "x": 0,
+     "y": 0.45,
+     "s": "Placa 600 × 800",
+     "tam": 0.05
+    }
+   ]
+  },
+  {
+   "id": "gab_riel_din_1m",
+   "nombre": "Riel DIN 35 mm (1 m)",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 1.0,
+   "fondo": 0.035,
+   "base": "none",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": -0.5,
+     "y1": 0,
+     "x2": 0.5,
+     "y2": 0,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "id": "gab_canaleta_1m",
+   "nombre": "Canaleta 40 × 60 (1 m)",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 1.0,
+   "fondo": 0.04,
+   "base": "none",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": -0.4,
+     "y1": -0.5,
+     "x2": -0.4,
+     "y2": 0.5,
+     "d": 1
+    },
+    {
+     "t": "linea",
+     "x1": -0.3,
+     "y1": -0.5,
+     "x2": -0.3,
+     "y2": 0.5,
+     "d": 1
+    },
+    {
+     "t": "linea",
+     "x1": -0.2,
+     "y1": -0.5,
+     "x2": -0.2,
+     "y2": 0.5,
+     "d": 1
+    },
+    {
+     "t": "linea",
+     "x1": -0.1,
+     "y1": -0.5,
+     "x2": -0.1,
+     "y2": 0.5,
+     "d": 1
+    },
+    {
+     "t": "linea",
+     "x1": 0.0,
+     "y1": -0.5,
+     "x2": 0.0,
+     "y2": 0.5,
+     "d": 1
+    },
+    {
+     "t": "linea",
+     "x1": 0.1,
+     "y1": -0.5,
+     "x2": 0.1,
+     "y2": 0.5,
+     "d": 1
+    },
+    {
+     "t": "linea",
+     "x1": 0.2,
+     "y1": -0.5,
+     "x2": 0.2,
+     "y2": 0.5,
+     "d": 1
+    },
+    {
+     "t": "linea",
+     "x1": 0.3,
+     "y1": -0.5,
+     "x2": 0.3,
+     "y2": 0.5,
+     "d": 1
+    },
+    {
+     "t": "linea",
+     "x1": 0.4,
+     "y1": -0.5,
+     "x2": 0.4,
+     "y2": 0.5,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "id": "gab_regleta_10_bornes",
+   "nombre": "Regleta de 10 bornes (5.2 mm)",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 0.052,
+   "fondo": 0.045,
+   "base": "none",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": -0.4,
+     "y1": -0.5,
+     "x2": -0.4,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": -0.3,
+     "y1": -0.5,
+     "x2": -0.3,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": -0.2,
+     "y1": -0.5,
+     "x2": -0.2,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": -0.1,
+     "y1": -0.5,
+     "x2": -0.1,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": 0.0,
+     "y1": -0.5,
+     "x2": 0.0,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": 0.1,
+     "y1": -0.5,
+     "x2": 0.1,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": 0.2,
+     "y1": -0.5,
+     "x2": 0.2,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": 0.3,
+     "y1": -0.5,
+     "x2": 0.3,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": 0.4,
+     "y1": -0.5,
+     "x2": 0.4,
+     "y2": 0.5
+    }
+   ]
+  },
+  {
+   "id": "gab_breaker_2p",
+   "nombre": "Interruptor termomagnético 2P",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 0.036,
+   "fondo": 0.09,
+   "base": "rect",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "rect",
+     "x1": -0.3,
+     "y1": -0.15,
+     "x2": 0.3,
+     "y2": 0.15,
+     "f": 1
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.5,
+     "x2": 0,
+     "y2": -0.15
+    },
+    {
+     "t": "texto",
+     "x": 0,
+     "y": 0.35,
+     "s": "2P",
+     "tam": 0.25
+    }
+   ]
+  },
+  {
+   "id": "gab_breaker_3p",
+   "nombre": "Interruptor termomagnético 3P",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 0.054,
+   "fondo": 0.09,
+   "base": "rect",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "rect",
+     "x1": -0.35,
+     "y1": -0.15,
+     "x2": 0.35,
+     "y2": 0.15,
+     "f": 1
+    },
+    {
+     "t": "texto",
+     "x": 0,
+     "y": 0.35,
+     "s": "3P",
+     "tam": 0.25
+    }
+   ]
+  },
+  {
+   "id": "gab_guardamotor",
+   "nombre": "Guardamotor",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 0.045,
+   "fondo": 0.1,
+   "base": "rect",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "elipse",
+     "cx": 0,
+     "cy": -0.15,
+     "rx": 0.25,
+     "ry": 0.25
+    },
+    {
+     "t": "texto",
+     "x": 0,
+     "y": 0.3,
+     "s": "Q",
+     "tam": 0.3
+    }
+   ]
+  },
+  {
+   "id": "gab_contactor",
+   "nombre": "Contactor",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 0.045,
+   "fondo": 0.08,
+   "base": "rect",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "rect",
+     "x1": -0.3,
+     "y1": -0.2,
+     "x2": 0.3,
+     "y2": 0.2
+    },
+    {
+     "t": "texto",
+     "x": 0,
+     "y": 0.38,
+     "s": "K",
+     "tam": 0.3
+    }
+   ]
+  },
+  {
+   "id": "gab_reles_4",
+   "nombre": "4 relés de interfaz (6 mm)",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 0.025,
+   "fondo": 0.09,
+   "base": "rect",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": -0.25,
+     "y1": -0.5,
+     "x2": -0.25,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.5,
+     "x2": 0,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": 0.25,
+     "y1": -0.5,
+     "x2": 0.25,
+     "y2": 0.5
+    }
+   ]
+  },
+  {
+   "id": "gab_fuente_24v",
+   "nombre": "Fuente 24 V DC",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 0.06,
+   "fondo": 0.125,
+   "base": "rect",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "texto",
+     "x": 0,
+     "y": -0.1,
+     "s": "24V",
+     "tam": 0.3
+    },
+    {
+     "t": "texto",
+     "x": 0,
+     "y": 0.2,
+     "s": "DC",
+     "tam": 0.25
+    }
+   ]
+  },
+  {
+   "id": "gab_plc_cpu",
+   "nombre": "PLC (CPU)",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 0.12,
+   "fondo": 0.1,
+   "base": "rect",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "rect",
+     "x1": -0.4,
+     "y1": -0.35,
+     "x2": 0.1,
+     "y2": 0.1
+    },
+    {
+     "t": "texto",
+     "x": 0.3,
+     "y": -0.2,
+     "s": "CPU",
+     "tam": 0.25
+    }
+   ]
+  },
+  {
+   "id": "gab_modulos_es_4",
+   "nombre": "4 módulos de E/S (ET 200S / X20)",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 0.06,
+   "fondo": 0.1,
+   "base": "rect",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": -0.25,
+     "y1": -0.5,
+     "x2": -0.25,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": 0,
+     "y1": -0.5,
+     "x2": 0,
+     "y2": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": 0.25,
+     "y1": -0.5,
+     "x2": 0.25,
+     "y2": 0.5
+    },
+    {
+     "t": "texto",
+     "x": 0,
+     "y": 0.38,
+     "s": "E/S",
+     "tam": 0.2
+    }
+   ]
+  },
+  {
+   "id": "gab_variador",
+   "nombre": "Variador de frecuencia",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 0.07,
+   "fondo": 0.2,
+   "base": "rect",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "rect",
+     "x1": -0.35,
+     "y1": -0.4,
+     "x2": 0.35,
+     "y2": -0.2
+    },
+    {
+     "t": "texto",
+     "x": 0,
+     "y": 0.1,
+     "s": "VFD",
+     "tam": 0.25
+    }
+   ]
+  },
+  {
+   "id": "gab_transformador",
+   "nombre": "Transformador de control",
+   "categoria": "Gabinete (tamaño real)",
+   "ancho": 0.1,
+   "fondo": 0.1,
+   "base": "rect",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "elipse",
+     "cx": -0.15,
+     "cy": 0,
+     "rx": 0.2,
+     "ry": 0.2
+    },
+    {
+     "t": "elipse",
+     "cx": 0.15,
+     "cy": 0,
+     "rx": 0.2,
+     "ry": 0.2
+    }
+   ]
+  },
+  {
+   "id": "fr_pulsador_22",
+   "nombre": "Pulsador Ø22",
+   "categoria": "Frente del gabinete",
+   "ancho": 0.03,
+   "fondo": 0.03,
+   "base": "none",
+   "formas": [
+    {
+     "t": "elipse",
+     "cx": 0,
+     "cy": 0,
+     "rx": 0.5,
+     "ry": 0.5
+    },
+    {
+     "t": "elipse",
+     "cx": 0,
+     "cy": 0,
+     "rx": 0.3,
+     "ry": 0.3
+    }
+   ]
+  },
+  {
+   "id": "fr_piloto_22",
+   "nombre": "Piloto Ø22",
+   "categoria": "Frente del gabinete",
+   "ancho": 0.03,
+   "fondo": 0.03,
+   "base": "none",
+   "formas": [
+    {
+     "t": "elipse",
+     "cx": 0,
+     "cy": 0,
+     "rx": 0.5,
+     "ry": 0.5
+    },
+    {
+     "t": "linea",
+     "x1": -0.3,
+     "y1": -0.3,
+     "x2": 0.3,
+     "y2": 0.3
+    },
+    {
+     "t": "linea",
+     "x1": 0.3,
+     "y1": -0.3,
+     "x2": -0.3,
+     "y2": 0.3
+    }
+   ]
+  },
+  {
+   "id": "fr_selector_22",
+   "nombre": "Selector Ø22",
+   "categoria": "Frente del gabinete",
+   "ancho": 0.03,
+   "fondo": 0.03,
+   "base": "none",
+   "formas": [
+    {
+     "t": "elipse",
+     "cx": 0,
+     "cy": 0,
+     "rx": 0.5,
+     "ry": 0.5
+    },
+    {
+     "t": "rect",
+     "x1": -0.08,
+     "y1": -0.4,
+     "x2": 0.08,
+     "y2": 0.4,
+     "f": 1
+    }
+   ]
+  },
+  {
+   "id": "fr_paro_emergencia",
+   "nombre": "Paro de emergencia (hongo Ø40)",
+   "categoria": "Frente del gabinete",
+   "ancho": 0.04,
+   "fondo": 0.04,
+   "base": "none",
+   "formas": [
+    {
+     "t": "elipse",
+     "cx": 0,
+     "cy": 0,
+     "rx": 0.5,
+     "ry": 0.5,
+     "f": 1
+    },
+    {
+     "t": "elipse",
+     "cx": 0,
+     "cy": 0,
+     "rx": 0.3,
+     "ry": 0.3
+    }
+   ]
+  },
+  {
+   "id": "fr_hmi_7",
+   "nombre": "Pantalla HMI 7\"",
+   "categoria": "Frente del gabinete",
+   "ancho": 0.2,
+   "fondo": 0.15,
+   "base": "rect",
+   "formas": [
+    {
+     "t": "rect",
+     "x1": -0.5,
+     "y1": -0.5,
+     "x2": 0.5,
+     "y2": 0.5
+    },
+    {
+     "t": "rect",
+     "x1": -0.42,
+     "y1": -0.4,
+     "x2": 0.42,
+     "y2": 0.3
+    }
+   ]
+  }
+ ]
+}
