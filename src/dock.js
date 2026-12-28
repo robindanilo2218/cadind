@@ -15,6 +15,7 @@
    Los botones de siempre (barra de arriba y herramientas de abajo) se pueden volver a poner en Ajustes › Pantalla › «Completa». */
 var DK={lv:0,cat:"",last:"ele",noClick:0,top:0,tip:0},DKEL=null,DKMAP={};
 var DKI={
+  diag:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
   maq:'<path d="M4 4h16v16H4z"/><path d="M8 4v6M16 4v6M8 14v6M16 14v6"/><circle cx="8" cy="12" r="1.6"/><circle cx="16" cy="12" r="1.6"/>',
   rec:'<path d="M4 19c3-9 7 3 10-6s4-6 6-8"/><circle cx="4" cy="19" r="1.4"/><circle cx="20" cy="5" r="1.4"/>',
   car:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
@@ -129,7 +130,8 @@ function dkData(cat){
        dkA("Cargas",DKI.car,function(){showTab("list");setListMode("car")}),
        dkA("Unifilar",DKI.uni,function(){showTab("list");setListMode("uni")}),
        dkA("Normas",DKI.nor,function(){openNormas()}),
-       dkA("Máquinas",DKI.maq,function(){openMaquinas()})]
+       dkA("Máquinas",DKI.maq,function(){openMaquinas()}),
+       dkA("Diagnóstico",DKI.diag,function(){openDiag()})]
     ];
     case"civ":return[
       ["wall","room","win","door"].map(dkT).concat([dkO("gra")]),

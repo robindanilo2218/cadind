@@ -1118,6 +1118,7 @@ function openMenu(){
   item("Cuartos y pintura…",function(){roomsDlg()});
   item("Terreno (linderos)…",function(){openTerreno()});
   item("Máquinas y gabinetes…",function(){openMaquinas()});
+  item("Diagnóstico de máquinas…",function(){openDiag()});
   item("Normas y cálculos (NEC, NFPA)…",function(){openNormas()});
   item("Cómo se usa",function(){openHelp()});
   if(tkPc())item("Teclas del ordenador…",function(){openTeclas()},0,"teclas");

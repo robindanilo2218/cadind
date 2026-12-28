@@ -19,7 +19,7 @@ ORDEN = ['core.js', 'model.js', 'unidades.js', 'draw.js', 'aberturas.js', 'cuart
 
 # Lo que CADx agrega sobre cad: (archivo nuevo, después de cuál va). Va aparte para que la lista
 # de arriba quede igual a la de cad y sus cambios entren sin chocar.
-PRO = [('maquinas.js', 'tuberia.js'), ('maqplano.js', 'maquinas.js'), ('maqlista.js', 'maqplano.js')]
+PRO = [('maquinas.js', 'tuberia.js'), ('maqplano.js', 'maquinas.js'), ('maqlista.js', 'maqplano.js'), ('maqdiag.js', 'maqlista.js')]
 for nuevo, antes in PRO:
     ORDEN.insert(ORDEN.index(antes) + 1, nuevo)
 

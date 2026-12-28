@@ -178,7 +178,7 @@ function drawPlan(g,screen){
     if(sp.dim.length){var gd=dimOf(gl,key);sp.dim.forEach(function(o){fn(gd,o)})}
   }
   hshDraw(g,screen,refs,layer,each);       // piezas de otras hojas que se ven también en esta: debajo de todo lo de esta hoja
-  if(esqAny()){var gle=layer("esq");if(gle)drawEsq(gle)}       // el esquema de máquinas y gabinetes (maquinas.js)
+  if(esqAny()){var gle=layer("esq");if(gle){if(screen)mdHalos(gle);drawEsq(gle)}}       // el esquema de máquinas y gabinetes (maquinas.js)
   var gl=layer("wall");
   if(gl){
     var sw=split(S.walls);

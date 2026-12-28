@@ -5,6 +5,7 @@ Todo lo de `cad` y lo de Plano Pro en una sola app: https://planopro.crgm.system
 - **Editar:** abre un archivo de `src/`, toca el lápiz, cambia y guarda con «Commit changes». `index.html` y `sw.js` no se editan a mano: los arma `python3 build.py`. Claude lo hace en su entorno una vez al día, o cuando se lo pidas, y entonces el cambio sale en el enlace.
 - **Lo nuevo de cad:** Claude lo trae en esa misma revisión con `bash tools/traer_cad.sh`. Tus cambios se conservan. Aquí no se usan tareas de GitHub Actions.
 - **Lo que CADx agrega sobre cad:** «Máquinas y gabinetes» (`src/maquinas.js`, `src/maqplano.js`, `src/maqlista.js`). Carga el `.json` de una máquina o un plano guardado, también desde «Guardar y abrir».
+- **Diagnóstico de máquinas** (`src/maqdiag.js`): menú ⋯ › «Diagnóstico de máquinas…». Con el `.json` de una máquina buscas una señal, pones lo que ves (1, 0 o «No sé»), miras qué la enciende en escalera o en lista, y revisas las fallas. La máquina y los estados quedan en el aparato. Pruebas: `tests/t_maqdiag.py`.
 - **Símbolos de tablero y gabinete:** `tools/simbolos_maquinas_gabinetes.json` trae 33 (riel, canaleta, contactor, PLC, variador…). Se bajan y se abren en «Diseñar símbolos y muebles».
 - **Todo lo que esté aquí lo puede ver cualquiera.** No pongas planos de clientes, máquinas de la planta ni contraseñas.
 

@@ -294,6 +294,7 @@ function esqInsp(box,o){
     box.appendChild(mkBtn(o.trazo==="discontinuo"?"Discontinuo":"Continuo","",function(){var c=selObj();if(c){if(c.trazo)delete c.trazo;else c.trazo="discontinuo";commit()}},"Cambiar entre trazo continuo y discontinuo"));
     box.appendChild(mkBtn("+ Quiebre","",function(){var c=selObj();if(!c)return;var a=c.p[c.p.length-2],b=c.p[c.p.length-1];c.p.push([b[0]+(b[0]===a[0]?40:0),b[1]+(b[0]===a[0]?0:40)]);commit()},"Sumar un tramo al final del cable"));
   }
+  mdBoton(box,o);
   if(t==="modulo")box.appendChild(mkBtn("+ Borne","",function(){var c=selObj();if(!c)return;var xs=c.canales.map(function(q){return q.x}),nx=xs.length?Math.max.apply(null,xs)+60:c.x+50;if(nx>c.x+c.w-20){toast("Ya no caben más bornes en este módulo: agrándalo o haz otro.");return}c.canales.push({x:nx,borne:String(c.canales.length+1)});commit()},"Sumar un borne al módulo"));
   box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer una copia"));
   box.appendChild(mkBtn("Borrar","red",deleteSel));
@@ -534,11 +535,19 @@ function maqElegir(M){
     sel2=sel2.slice(0,ESQ_HOJAS_MAX);
     var st=maqEstado(M,sel2);
     if(!st){toast("No se pudo armar el plano de esa máquina.");return}
-    d.hidden=true;
+    d.hidden=true;mdPon(M);
     replacePlan(st,nom+": "+sel2.length+(sel2.length===1?" hoja de esquema":" hojas de esquema"),"todo");
   }
+  /* sin programa ni fallas (un plano solo dibujado) no hay qué diagnosticar */
+  var diag=!Object.keys(M.logica||{}).length&&!(M.fallas||[]).length?null:h("div",{},[
+    h("div",{class:"sec",text:"Diagnosticar"}),
+    h("div",{class:"acts l"},[mkBtn("Diagnóstico","on",function(){mdAbrirM(M)},"Señales, programa y fallas de "+nom)]),
+    h("p",{class:"fine",text:"Busca una señal, mira qué la enciende y revisa las fallas. No cambia el plano abierto."})
+  ]);
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Abrir "+nom}),
+    diag,
+    diag&&h("div",{class:"sec",text:"Abrir sus hojas"}),
     h("p",{class:"fine",text:(ya.length?"Trae "+ya.length+(ya.length===1?" esquema dibujado. ":" esquemas dibujados. "):"No trae esquemas dibujados. ")+"Se abre en lugar del plano de ahora; el de ahora queda en «Versiones guardadas» y se puede deshacer."}),
     h("div",{class:"acts l"},bots),
     h("p",{class:"fine",text:"«Plano completo» arma todas las hojas en orden: partes, entradas y salidas, gabinetes, programa, fallas y materiales (hasta "+MP_HOJAS_MAX+")."}),
@@ -616,6 +625,8 @@ function openMaquinas(){
     h("div",{class:"sec",text:"Cargar una máquina"}),
     h("div",{class:"acts l"},[mkBtn("Cargar archivo .json…","on",function(){maqPickFile(maqCargarTexto,true)},"Elige el .json de una máquina en este aparato")]),
     h("p",{class:"fine",text:"El archivo se lee en este aparato; no se envía a ningún lado."}),
+    h("div",{class:"sec",text:"Diagnóstico"}),
+    h("div",{class:"acts l"},[mkBtn("Abrir el diagnóstico","",function(){openDiag()},"Señales, programa y fallas de la máquina")]),
     h("div",{class:"sec",text:"Lista de máquinas"}),
     maqlSeccion(),
     h("div",{class:"sec",text:"Guardar la máquina"}),

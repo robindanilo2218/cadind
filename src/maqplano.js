@@ -278,7 +278,7 @@ function maqPlanoCompleto(M){
 function maqAbrirCompleto(M){
   var pl=maqPlanoCompleto(M),st=maqEstado(M,pl);
   if(!st){toast("No se pudo armar el plano de esa máquina.");return 0}
-  $("dlg").hidden=true;
+  $("dlg").hidden=true;mdPon(M);
   replacePlan(st,((M.maquina&&(M.maquina.nombre||M.maquina.id))||"Máquina")+": plano completo, "+pl.length+" hojas","todo");
   return pl.length;
 }
