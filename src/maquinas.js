@@ -161,6 +161,11 @@ function esqTrazos(e){
 
 /* ---------- dibujo (pantalla y PDF: los textos pasan por tx, así salen también al exportar) ---------- */
 function esqAny(){return!!(S&&S.esq&&S.esq.length)}
+/* una hoja que solo lleva el esquema de una máquina no es un piso de la casa: no cuenta en «⌂ Casa», Torre ni Entre niveles (si todas son así, se dejan) */
+function esqFuera(L){
+  var c=L.filter(function(v){return!(v.esq&&v.esq.length&&!(v.walls||[]).length&&!(v.rooms||[]).length)});
+  return c.length?c:L;
+}
 function drawEsq(g){
   (S.esq||[]).forEach(function(e){
     srand(hashStr(e.id));

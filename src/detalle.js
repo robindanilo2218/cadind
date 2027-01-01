@@ -12,7 +12,7 @@ function detHoja(st){st=st||S;return st&&st.hojas&&st.hojas[st.cur]&&st.hojas[st
 function detAct(){var hj=detHoja();return hj?hj.det:null}
 function hojaEsDet(i,st){st=st||S;return!!(st.hojas&&st.hojas[i]&&st.hojas[i].det)}
 /* las hojas que son niveles (lo que se dibuja y se cuenta) */
-function nivViews(st){return hojaViews(st).filter(function(v){return!hojaEsDet(v.i,st)})}
+function nivViews(st){return esqFuera(hojaViews(st).filter(function(v){return!hojaEsDet(v.i,st)}))}
 /* el índice de la hoja del nivel de un detalle; -1 si ya no está */
 function detNivel(d,st){st=st||S;if(!d||!st.hojas)return-1;for(var i=0;i<st.hojas.length;i++)if(st.hojas[i].id===d.h&&!st.hojas[i].det)return i;return-1}
 /* corre fn con la hoja i puesta como la de trabajo (sin tocar el plano) y deja todo como estaba */
