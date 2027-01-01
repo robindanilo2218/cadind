@@ -136,6 +136,7 @@ function detDatos(inf){
   tit("Paredes");
   var M=obraMuros(inf),BP=obraPar();
   if(M.block>.005)ln_("Block: "+rmA(M.block)+" "+rmAU()+" ≈ "+obraBlocksDe(M.block,BP)+" blocks");
+  if(M.lam>.005)ln_("Lámina: "+rmA(M.lam)+" "+rmAU());
   if(M.yeso>.005)ln_("Tabla yeso: "+rmA(M.yeso)+" "+rmAU()+" (dos caras) ≈ "+Math.ceil(M.yeso*2*obraMar()/OBRA_YESO-1e-9)+" planchas");
   if(M.no>.005)ln_("Sin contar: "+rmA(M.no)+" "+rmAU());
   M.ajenas.forEach(function(a){ln_("Compartida, la cuenta "+a.al+": "+rmA(a.m2)+" "+rmAU(),{op:.65})});

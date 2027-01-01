@@ -194,7 +194,7 @@ function edSaca(id){
     S.wins.forEach(function(v){if(v.w!==w.id)return;var s=winSpan(v),c=hz?(s.x1+s.x2)/2:(s.y1+s.y2)/2;if(c>lo0&&c<hi0)quitarV[v.id]=1});
     if(!(q&&q!==f)&&Math.min(a,b)>lo0-4&&Math.max(a,b)<hi0+4){
       quitar[w.id]=1;
-      if(w.mat)C.mat[k]=w.mat;
+      if(w.mat){C.mat[k]=w.mat;if(w.hb)C.mat[k+"hb"]=w.hb}
       if(w.mv)C.mv[k]=w.mv;
     }
   });
@@ -275,7 +275,7 @@ function edPone(C,rc1){
   var movio=Math.abs(rc1.x0-rc.x0)>.5||Math.abs(rc1.y0-rc.y0)>.5||Math.abs(W1-W0)>.5||Math.abs(H1-H0)>.5;
   /* los muros del lado nuevo recuperan su material y los muebles que se les quitaron de la vista */
   var E1=edEje(rc1);
-  S.walls.forEach(function(w){var g=wallGeom(w),k=g&&edLado(g,E1);if(!k)return;if(C.mat[k]&&!w.mat)w.mat=C.mat[k];if(C.mv[k]&&!w.mv)w.mv=C.mv[k]});
+  S.walls.forEach(function(w){var g=wallGeom(w),k=g&&edLado(g,E1);if(!k)return;if(C.mat[k]&&!w.mat){w.mat=C.mat[k];if(C.mat[k+"hb"])w.hb=C.mat[k+"hb"]}if(C.mv[k]&&!w.mv)w.mv=C.mv[k]});
   C.objs.forEach(function(o){
     var cs=obCorners(o,0),xs=cs.map(function(c){return c[0]}),ys=cs.map(function(c){return c[1]});
     var adentro=Math.min.apply(null,xs)>rc.x0-3&&Math.max.apply(null,xs)<rc.x1+3&&Math.min.apply(null,ys)>rc.y0-3&&Math.max.apply(null,ys)<rc.y1+3;

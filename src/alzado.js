@@ -114,7 +114,7 @@ function alzObHDef(o){
 }
 function alzObH(o){return o.ht>0?o.ht:alzObHDef(o)}
 function alzSetObH(o,m){
-  m=Math.round(clamp(m,.02,6)*1000)/1000;
+  m=Math.round(clamp(m,.02,12)*1000)/1000;
   if(Math.abs(m-alzObHDef(o))<.0005)delete o.ht;else o.ht=m;
 }
 function alzSetObAz(o,m){
@@ -696,6 +696,11 @@ function alzDraw2(sv,W,Hh,sc){
   alzRect(g,X(-.25),y0,(sc.L+.5)*k,Math.max(6,.12*k),"url(#alzh)","none",0,{"fill-opacity":.55,"pointer-events":"none"});
   /* la pared */
   alzPoly(g,[[X(0),y0]].concat(top).concat([[X(sc.L),y0]]),ALZ_C.wall,ALZ_C.wallS,1.6,{"pointer-events":"none"});
+  (function(){
+    var w=wallOf(sc.wid||ALZ.wid),m=murTipo(w),z0=m==="bajo"?murHb(w):0,i,x;if(m!=="bajo"&&m!=="lam")return;
+    for(x=.25;x<sc.L;x+=.25){i=0;while(i<sc.top.length-2&&sc.top[i+1].x<x)i++;var p=sc.top[i],q=sc.top[i+1]||p,ht=p.h+(q.h-p.h)*(q.x>p.x?(x-p.x)/(q.x-p.x):0);if(ht>z0)alzLn(g,X(x),Z(z0),X(x),Z(ht),"#9aa3b8",.8)}
+    if(z0)alzLn(g,X(0),Z(z0),X(sc.L),Z(z0),"#363d52",1.8);
+  })();
   alzLn(g,X(-.25),y0,X(sc.L+.25),y0,"#363d52",2.4);
   /* las bajadas de tubo: del techo (o del piso) hasta cada caja, del color de su circuito; van debajo de todo porque el tubo está dentro de la pared */
   if(tg.tub)sc.sy.forEach(function(s){

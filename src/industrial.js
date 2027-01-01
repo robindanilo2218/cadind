@@ -501,6 +501,7 @@ function indExtras(g,lista){
   if(!indMarco())return;
   var R=indRefs(),C=indCables(),ve={};lista.forEach(function(e){ve[e.id]=1});
   lista.forEach(function(e){if(R[e.id])R[e.id].forEach(function(s,i){tx(g,e.x+indMedio(e),e.y+14+i*10,s,{size:10,fill:INK,jit:0})});if(e.t==="simbolo")gabLetreros(e).forEach(function(q){tx(g,q[0],q[1],q[2],{size:12,fill:INK,jit:0,anchor:q[3]||"middle"})})});
+  gabBorneDibuja(g,lista);
   C.forEach(function(L){
     if(!ve[L.id])return;
     [L.p[0],L.p[L.p.length-1]].forEach(function(q){

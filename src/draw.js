@@ -21,12 +21,17 @@ function drawWalls(g,list){
   var mg=el(mask,"g",{class:"wlm",stroke:"#000","stroke-width":WT,fill:"none","stroke-linecap":"square"});
   var ig=el(g,"g",{class:"wlo",mask:"url(#"+id+")",stroke:INK,"stroke-width":WT+2*WLW,fill:"none","stroke-linecap":"square",opacity:.92});
   (list||S.walls).forEach(function(w){
-    var gm=wallGeom(w);if(!gm)return;
+    var gm=wallGeom(w),mt=murTipo(w);if(!gm||mt==="abi"||mt==="lam")return;
     var a={x1:gm.A.x,y1:gm.A.y,x2:gm.B.x,y2:gm.B.y};
     el(mg,"line",a);el(ig,"line",a);
   });
   var cg=el(mask,"g",{stroke:"#000","stroke-width":WT+2*WLW+4,"stroke-linecap":"butt"});
   S.wins.forEach(function(v){var s=winSpan(v);if(!s)return;el(cg,"line",{x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2})});
+  /* muro bajo, lámina y lados abiertos: con su propio trazo, cortado en puertas y ventanas */
+  var M=(list||S.walls).filter(function(w){return/^(bajo|lam|abi)$/.test(murTipo(w))});if(!M.length)return;
+  var m2=el(defs,"mask",{id:id+"c",maskUnits:"userSpaceOnUse",x:-60,y:-60,width:PW+120,height:PH+120});
+  el(m2,"rect",{x:-60,y:-60,width:PW+120,height:PH+120,fill:"#fff"});m2.appendChild(cg.cloneNode(true));
+  murDibuja(g,M,id+"c");
 }
 function winGlyph(g,x1,y1,x2,y2,nx,ny,fixed){
   var ax=nx*WH,ay=ny*WH;

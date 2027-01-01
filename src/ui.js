@@ -796,7 +796,7 @@ function dupSel(){
    sus puntas quedan sueltas (no se pegan a las otras paredes) para acomodarla donde se quiera */
 function wallDup(o){
   var A=S.nodes[o.a],B=S.nodes[o.b];if(!A||!B)return;
-  var c={id:newId("w"),a:newNode(A.x+25,A.y+25),b:newNode(B.x+25,B.y+25)};
+  var c=murCopia(o,{id:newId("w"),a:newNode(A.x+25,A.y+25),b:newNode(B.x+25,B.y+25)});
   lyrCopy(o,c);S.walls.push(c);
   S.wins.slice().forEach(function(v){
     if(v.w!==o.id)return;
@@ -1081,6 +1081,7 @@ function renderInspBase(){
     }
     var cb=mkTog("Calibrar",!!calib,function(){calib=!calib;renderInsp()},"Calibrar: escribir cuánto mide en realidad esta pared","");
     box.appendChild(cb);
+    if(!calib)murInsp(box,o);
     if(!calib)box.appendChild(mkBtn("Ver pared","",function(){var c=selObj();if(c)alzOpen(c.id)},"Ver esta pared de frente, por dentro y por fuera, con las alturas de todo"));
     if(!calib)box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer una copia de esta pared con sus puertas y ventanas"));
     box.appendChild(adjToggle());

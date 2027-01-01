@@ -298,9 +298,10 @@ function gabDibujo(B,T,L,o,am){
   var G=gabArma(am);
   if(G.nada){T(550,360,"Pon circuitos o símbolos en las otras hojas",24,"middle",0,1);T(550,392,"y el gabinete se arma aquí solo",24,"middle",0,1);return}
   if(G.grande){T(550,360,"Un aparato es más ancho que el gabinete más grande (9 m)",20);return}
-  var k=Math.min(545/G.H,880/(2*G.W)),W=G.W*k,H=G.H*k,x0=50+(1000-2*W-60)/2,y0=98,x1=x0+W+60,y,can=GAB_CAN*k;
-  T(x0+W/2,y0-16,"Interior",16);T(x1+W/2,y0-16,"Puerta",16);
-  B(x0,y0,W,H,INK,2.4);B(x1,y0,W,H,INK,2.4);
+  var pu=G.puerta.length>0,k=Math.min(545/G.H,880/((pu?2:1)*G.W)),W=G.W*k,H=G.H*k,x0=50+(1000-(pu?2*W+60:W))/2,y0=98,x1=x0+W+60,y,can=GAB_CAN*k;
+  /* la puerta solo se dibuja si lleva botones, pilotos o pantalla */
+  T(x0+W/2,y0-16,"Interior",16);B(x0,y0,W,H,INK,2.4);
+  if(pu){T(x1+W/2,y0-16,"Puerta",16);B(x1,y0,W,H,INK,2.4)}
   /* cotas */
   L(x0,y0+H+14,x0+W,y0+H+14);L(x0,y0+H+9,x0,y0+H+19);L(x0+W,y0+H+9,x0+W,y0+H+19);T(x0+W/2,y0+H+28,G.W+" mm",13);
   L(x0-14,y0,x0-14,y0+H);L(x0-19,y0,x0-9,y0);L(x0-19,y0+H,x0-9,y0+H);T(x0-19,y0+H/2,G.H+" mm",13,"middle",-90);
@@ -368,7 +369,7 @@ function gabTabla(T,L,pg,am){
     L(40,y+N.length*14-7,1040,y+N.length*14-7,.4);
   });
   if(!p.length)T(550,360,"Aquí sale la lista de materiales del plano",22,"middle",0,1);
-  else if(pg<P.length&&!gabHojasV("lista",am)[pg])T(1040,694,"Sigue: toca Industrial › Materiales",12,"end");
+  else if(pg<P.length&&!gabHojasV("lista",am)[pg])T(1040,694,"Sigue: toca Industrial › Docs",12,"end");
 }
 /* ---------- borneras: qué llega de campo a cada borne ---------- */
 var GAB_PU={motor3:["U","V","W","PE"],motor1m:["L1","L2","PE"],motor6:["U1","V1","W1","W2","U2","V2","PE"],motor:["U","V","W","PE"],sensor3:["+","Señal","−"],fotocelda:["+","Señal","−"]};
@@ -376,9 +377,34 @@ function gabBorneLista(am){
   var G=gabArma(am),n={X1:0,X2:0},o=[];
   (G.campo||[]).forEach(function(a){
     var x=indDef(a.e).l==="M"?"X1":"X2",b=GAB_PU[a.e.s]||a.e.bornes||["1","2"];
-    b.forEach(function(p){o.push({x:x,n:++n[x],a:a.n,p:p,eq:a.e.eq||"",q:indNombre(a.e.s,1)})});
+    b.forEach(function(p){o.push({id:a.e.id,x:x,n:++n[x],a:a.n,p:p,eq:a.e.eq||"",q:indNombre(a.e.s,1)})});
   });
-  return o.sort(function(a,b){return a.x<b.x?-1:(a.x>b.x?1:a.n-b.n)});
+  o.sort(function(a,b){return a.x<b.x?-1:(a.x>b.x?1:a.n-b.n)});
+  /* los bornes puestos a mano, al final */
+  indTodos().forEach(function(q){if(q.e.s==="borne"&&(!am||q.am===am))o.push({x:q.e.etiqueta||"X",n:0,a:"—",p:"",eq:q.e.eq||"",q:"Borne",id:q.e.id})});
+  return o;
+}
+/* ---- los bornes en el diagrama ----
+   Cada punta de lo que va en campo pasa por su borne: se dibuja sobre el cable, con el mismo número de la hoja Borneras. Se calcula, no se guarda. */
+var GAB_BM={k:null,m:{}};
+function gabBorneMapa(am){
+  var k=hist[hi];if(GAB_BM.k!==k||GAB_BM.s!==S){GAB_BM={k:k,s:S,m:{}}}
+  if(!GAB_BM.m[am]){var m=GAB_BM.m[am]={};gabBorneLista(am).forEach(function(q){if(q.n)(m[q.id]=m[q.id]||[]).push(q)})}
+  return GAB_BM.m[am];
+}
+function gabBorneDibuja(g,lista){
+  var F=indMarco();if(!F||F.v||(S.par&&S.par.bo===0))return;
+  var M=gabBorneMapa(F.am||""),C=indCables();
+  lista.forEach(function(e){
+    var L=e.t==="simbolo"&&M[e.id],de={};if(!L)return;
+    indPts(e).forEach(function(p,i){
+      var b=L[i],d=p.d||[0,0];if(!b||!C.some(function(c){return indSobre(c,p.x,p.y)}))return;
+      var x=p.x+d[0]*9,y=p.y+d[1]*9,k=d.join();
+      el(g,"circle",{cx:f1(x),cy:f1(y),r:3.4,fill:"#fff",stroke:INK,"stroke-width":1.3,"data-borne":b.x+":"+b.n});
+      tx(g,x+5,y+3,b.n,{size:9,fill:INK,jit:0,anchor:"start"});
+      if(!de[k]){de[k]=1;tx(g,x-6,y+3,b.x,{size:9,fill:INK,jit:0,anchor:"end"})}
+    });
+  });
 }
 function gabBornes(T,L,pg,am){
   var B=gabBorneLista(am),por=70,c,i;B=B.slice((pg-1)*por,pg*por);
@@ -386,7 +412,7 @@ function gabBornes(T,L,pg,am){
   for(c=0;c<Math.ceil(B.length/35);c++){
     var x=44+c*510;
     T(x,78,"Borne",12,"start");T(x+75,78,"Aparato",12,"start");T(x+160,78,"Punta",12,"start");T(x+225,78,"Tipo",12,"start");T(x+330,78,"Equipo",12,"start");L(x-4,86,x+485,86,1.4);
-    for(i=0;i<35;i++){var q=B[c*35+i];if(!q)break;var y=102+i*17;T(x,y,q.x+":"+q.n,12,"start");T(x+75,y,q.a,12,"start");T(x+160,y,q.p,12,"start");T(x+225,y,mpCorta(q.q,12,100),12,"start");T(x+330,y,mpCorta(q.eq,12,150),12,"start");L(x-4,y+4,x+485,y+4,.4)}
+    for(i=0;i<35;i++){var q=B[c*35+i];if(!q)break;var y=102+i*17;T(x,y,q.n?q.x+":"+q.n:q.x,12,"start");T(x+75,y,q.a,12,"start");T(x+160,y,q.p,12,"start");T(x+225,y,mpCorta(q.q,12,100),12,"start");T(x+330,y,mpCorta(q.eq,12,150),12,"start");L(x-4,y+4,x+485,y+4,.4)}
   }
 }
 function gabHojasV(v,am){return hojaViews().filter(function(q){var m=indMarco(q.esq);return m&&m.v===v&&(m.am||"")===(am||"")})}

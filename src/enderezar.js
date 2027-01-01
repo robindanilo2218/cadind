@@ -144,7 +144,7 @@ function endTopo(ids){
     var key=w.a<w.b?w.a+"|"+w.b:w.b+"|"+w.a,o=seen[key];
     if(!o){seen[key]=w;return}
     fuera[w.id]=1;
-    if(w.mat&&!o.mat)o.mat=w.mat;
+    if(w.mat&&!o.mat)murCopia(w,o);
     var rev=w.a!==o.a,g=wallGeom(o);
     S.wins.forEach(function(v){
       if(v.w!==w.id)return;

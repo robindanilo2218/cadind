@@ -129,6 +129,7 @@ function ambiDocs(am){
     if(!indTodos().some(function(q){return!am||q.am===am})){say("No hay símbolos todavía.",true);return}
     gabTodos(am);ptGuardar(ambiSrc(am),say);
   },"Diagramas, gabinete, materiales, borneras, mantenimiento y causas de fallo en un PDF")]));
+  cont.push(h("div",{class:"acts l"},[mkTog("Bornes en el diagrama",!(S.par&&S.par.bo===0),function(){if(!S.par)S.par={};if(S.par.bo===0)delete S.par.bo;else S.par.bo=0;commit();render();ambiDocs(am)},"Dibujar en cada cable de campo el borne por donde pasa")]));
   if(m&&!m.v){
     var i=ambiCampo(m.am);i.addEventListener("change",function(){var v=i.value.trim();if(v)m.am=v.slice(0,30);else delete m.am;commit();ambiDocs(m.am||"")});
     cont.push(h("div",{class:"sec",text:"Esta hoja («"+(S.hojas?S.hojas[S.cur].n:"")+"»)"}),h("div",{class:"acts l"},[h("label",{class:"f"},["Ambiente",i])]));

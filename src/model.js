@@ -154,7 +154,7 @@ function ensureShape(st){
   for(k in st.nodes){n=st.nodes[k];if(!n||!okN(n.x)||!okN(n.y))delete st.nodes[k]}
   st.walls=st.walls.filter(function(w){return w&&okId(w.id)&&st.nodes[w.a]&&st.nodes[w.b]&&w.a!==w.b});
   st.walls.forEach(function(w){                                      // mat: de qué es la pared (lo normal, block); mv: qué muebles salen en su vista
-    if(w.mat!=="yeso"&&w.mat!=="no")delete w.mat;
+    murLimpia(w);
     if(w.cu!==undefined&&!okId(w.cu))delete w.cu;       // qué cuarto cuenta una pared compartida
     if(w.mv&&(typeof w.mv!=="object"||Array.isArray(w.mv)))delete w.mv;
   });
@@ -224,7 +224,7 @@ function ensureShape(st){
       o.n=typeof o.n==="string"?o.n.trim().slice(0,24):"";if(!o.n)delete o.n;
       if(o.t==="gra"&&typeof o.ns==="number"&&o.ns>=2&&o.ns<=60)o.ns=Math.round(o.ns);else delete o.ns;
       if((o.t==="gra"||(UD[o.t]&&UD[o.t].despiece)||(MBC&&MBC[o.t]&&MBC[o.t].asim))&&o.fl)o.fl=1;else delete o.fl;
-      if(okN(o.ht)&&o.ht>=.005&&o.ht<=6)o.ht=Math.round(o.ht*1000)/1000;else delete o.ht;      // alto del mueble (m); az: a qué altura del piso va colgado (m)
+      if(okN(o.ht)&&o.ht>=.005&&o.ht<=12)o.ht=Math.round(o.ht*1000)/1000;else delete o.ht;      // alto del mueble (m); az: a qué altura del piso va colgado (m)
       if(okN(o.az)&&o.az>=0&&o.az<=6)o.az=Math.round(o.az*100)/100;else delete o.az;
       if(o.sp!=null){var spo=null;["i","d","f","a"].forEach(function(k){var v=o.sp[k];if(okN(v)&&v>=0&&v<=3){(spo=spo||{})[k]=Math.round(v*1000)/1000}});if(spo)o.sp=spo;else delete o.sp}   // lo libre que pide por cada lado (m)
       if(UD[o.t]){
@@ -518,7 +518,7 @@ function splitWall(w,nodeId){
   var t=(n.x-g.A.x)*g.ux+(n.y-g.A.y)*g.uy;
   var w2={id:newId("w"),a:nodeId,b:w.b};
   if(w.g)w2.g=w.g;
-  if(w.mat)w2.mat=w.mat;
+  murCopia(w,w2);
   if(w.cu)w2.cu=w.cu;
   if(w.mv)w2.mv=JSON.parse(JSON.stringify(w.mv));
   w.b=nodeId;S.walls.push(w2);

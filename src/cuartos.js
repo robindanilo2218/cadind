@@ -247,7 +247,7 @@ function rmInfos(){
     inf.hav=perim>0?gross/perim:ht;
     inf.ceil=r.ex?0:area*(roof?rmRoofK(r,bb,ppm):1);       // el techo inclinado es más grande que su planta
     inf.paint=inf.net+inf.ceil;
-    inf.lab=rmLabelPt(poly);
+    inf.lab=rmLabelPt(poly);(S.objs||[]).some(function(c){if(c.t==="m:columna"&&Math.abs(c.x-inf.lab[0])<40&&Math.abs(c.y-inf.lab[1])<20&&rmIn(poly,c.x,c.y+32)){inf.lab=[inf.lab[0],c.y+32];return true}});   // el nombre no cae encima de una columna
     if(r.ld&&rmIn(poly,r.x+r.ld[0],r.y+r.ld[1]))inf.lab=[r.x+r.ld[0],r.y+r.ld[1]];
   });
   RM.isig=isig;RM.infos=infos;

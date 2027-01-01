@@ -249,7 +249,7 @@ function mcPlace(f,o){
   Object.keys(f.nodes).forEach(function(id){var n=f.nodes[id];nm[id]=newNode(X(n.x),Y(n.y))});
   f.walls.forEach(function(w){
     if(!nm[w.a]||!nm[w.b])return;
-    var c={id:newId("w"),a:nm[w.a],b:nm[w.b]};G(w,c);S.walls.push(c);wm[w.id]=c.id;out.push({kind:"wall",id:c.id});
+    var c=murCopia(w,{id:newId("w"),a:nm[w.a],b:nm[w.b]});G(w,c);S.walls.push(c);wm[w.id]=c.id;out.push({kind:"wall",id:c.id});
   });
   f.wins.forEach(function(v){
     if(!wm[v.w])return;
