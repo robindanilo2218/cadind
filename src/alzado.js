@@ -10,9 +10,68 @@
    Ejes: x hacia la derecha de quien mira (el largo de la pared), z hacia arriba. En el isométrico, y = distancia a la cara de la pared:
    la pared va de 0 a su grueso, el cuarto está adelante (y < 0), como el frente de un mueble en el despiece. */
 var ALZ_KEY=KEY+"-alz";
-var ALZ={wid:null,sg:1,v:"2d",dp:.9,m:1,tg:{per:1,gui:1,med:1,tub:1,fre:1,top:1},sel:null,cam:null,cam2:null,px:null,ld:0,sc:null,sv:null,pn:null,ptr:null,dr:null,dis:null};
-/* hasta dónde llegan los muebles que se ven (distancia a la pared, en metros) */
-var ALZ_DPS=[[.9,"Pegados"],[2.5,"Cerca"],[99,"Todo"]];
+var ALZ={wid:null,sg:1,v:"2d",dp:1,m:1,tg:{per:1,gui:1,med:1,tub:1,fre:1,top:1},sel:null,cam:null,cam2:null,px:null,ld:0,sc:null,sv:null,pn:null,ptr:null,dr:null,dis:null};
+/* hasta dónde llegan los muebles que se ven (distancia a la cara de la pared, en metros) */
+function alzDps(){
+  return/^(ft|in|fi)$/.test(unKey())?[[.3048,"1 pie"],[.6096,"2 pies"],[.9144,"3 pies"],[1.8288,"6 pies"],[99,"Todo"]]
+    :[[.3,"30 cm"],[.5,"50 cm"],[1,"1 m"],[2,"2 m"],[99,"Todo"]];
+}
+/* el selector de profundidad (el de la vista de pared y el de «Ambientes»); «Otra» deja escribir la distancia */
+function alzDpSeg(after){
+  var dps=alzDps(),known=dps.some(function(q){return Math.abs(q[0]-ALZ.dp)<.001});
+  var w=mkSeg("Muebles a",dps.map(function(q){return[q[0],q[1],q[0]>=99?"Todo lo que hay en este cuarto":"Muebles que empiezan a menos de "+q[1]+" de la pared"]}).concat([["otra",known?"Otra…":lenTextM(ALZ.dp),"Escribir la distancia"]]),
+    known?dps.filter(function(q){return Math.abs(q[0]-ALZ.dp)<.001})[0][0]:"otra",function(v){
+      if(v!=="otra"){ALZ.dp=v;alzSave();after();return}
+      dpEscribe();
+    },"alzdps");
+  if(!known){var bs=w.querySelectorAll("button");bs[bs.length-1].addEventListener("click",function(){if(!w.querySelector("input"))dpEscribe()})}   // ya elegida: tocarla deja cambiarla
+  function dpEscribe(){
+    var inp=h("input",{type:"text",inputmode:unTecladoTexto()?"text":"decimal","aria-label":"Profundidad en "+unName(),placeholder:"ej. "+lenNumM(.6),class:"alzdpin"}),listo=0;
+    function ok(){if(listo)return;var v=parseLen(inp.value);if(v!=null&&v>0){listo=1;ALZ.dp=Math.min(20,v);alzSave();after()}else if(inp.value.trim())toast("Escribe la distancia en "+unName())}
+    inp.addEventListener("keydown",function(e){e.stopPropagation();if(e.key==="Enter"){e.preventDefault();ok()}});
+    inp.addEventListener("change",ok);
+    w.appendChild(inp);setTimeout(function(){try{inp.focus()}catch(_){}},30);
+  }
+  return w;
+}
+/* ¿hay otra pared entre el mueble y la cara de esta? (un mueble del cuarto de al lado no es de esta pared) */
+function alzCortado(o,wid,g,hw,sg){
+  var f=alzFr(g,o.x,o.y),s=clamp(f.s,hw,Math.max(hw,g.L-hw)),px=g.A.x+g.ux*s+g.nx*sg*(hw+1),py=g.A.y+g.uy*s+g.ny*sg*(hw+1);
+  return S.walls.some(function(w2){
+    if(w2.id===wid)return false;
+    var A=S.nodes[w2.a],B=S.nodes[w2.b];if(!A||!B)return false;
+    var d1=(o.x-px)*(A.y-py)-(o.y-py)*(A.x-px),d2=(o.x-px)*(B.y-py)-(o.y-py)*(B.x-px),
+        d3=(B.x-A.x)*(py-A.y)-(B.y-A.y)*(px-A.x),d4=(B.x-A.x)*(o.y-A.y)-(B.y-A.y)*(o.x-A.x);
+    return d1*d2<-1e-6&&d3*d4<-1e-6;
+  });
+}
+/* qué muebles salen en esta pared: w.mv = {id del mueble: 0 (nunca) | 1 (siempre, aunque esté más lejos)} */
+function alzVerMueble(wid,oid,ver,lejos){
+  var w=wallOf(wid);if(!w)return;
+  var mv=w.mv||{};
+  if(!ver)mv[oid]=0;else if(lejos)mv[oid]=1;else delete mv[oid];
+  if(Object.keys(mv).length)w.mv=mv;else delete w.mv;
+}
+/* la lista de todo lo que hay frente a la pared, con casilla para que salga o no */
+function alzElegirSheet(wid,sg,al){
+  var sc=alzScene(wid,sg,1),w=wallOf(wid),mv=(w&&w.mv)||{},filas=[],cambio=0;
+  if(!sc)return;
+  var obs=sc.ob.slice().sort(function(a,b){return a.d0-b.d0||a.x0-b.x0});
+  obs.forEach(function(it){
+    var lejos=it.d0>ALZ.dp+.001,ver=mv[it.id]===1||(mv[it.id]!==0&&!lejos);
+    var cb=h("input",{type:"checkbox"});cb.checked=ver;
+    cb.addEventListener("change",function(){alzVerMueble(wid,it.id,cb.checked,lejos);cambio=1});
+    filas.push(h("label",{class:"alzel"},[cb,h("span",{text:it.name}),h("small",{text:it.d0<.02?"pegado":"a "+lenTextM(it.d0)})]));
+  });
+  var todos=h("div",{class:"acts l"},[
+    mkBtn("Los de la distancia","mini",function(){var x=wallOf(wid);if(x)delete x.mv;cambio=1;cerrar()},"Volver a mostrar según la profundidad elegida")]);
+  var wrap=sdSheet("Muebles de esta pared",filas.length?[h("p",{class:"fine",text:"Marca los que se ven en esta pared. Se guarda con el plano."})].concat(filas,[todos]):[h("p",{class:"fine",text:"No hay muebles frente a esta pared."})]);
+  var q=wrap.close;
+  function cerrar(){q();if(cambio){cambio=0;commit();(al||alzRender)()}}
+  wrap.wrap.addEventListener("click",function(e){if(e.target===wrap.wrap)cerrar()});
+  var bs=wrap.box.querySelectorAll(".acts button");
+  if(bs.length){var bc=bs[bs.length-1];var nb=bc.cloneNode(true);nb.textContent="Listo";nb.className="bt on";nb.addEventListener("click",cerrar);bc.parentNode.replaceChild(nb,bc)}
+}
 /* alto de siempre de los muebles que no traen el suyo (m); los símbolos propios y los módulos traen el alto en su definición */
 var ALZ_OBH={gra:2.7,ref:1.75,est:.9,fre:.9,gab:.9,inod:.75,lava:.85,duch:2,tina:.55,lav:.85,sec:.85,pila:.9,cama:.55,camas:.5,arm:2.2,mesa:.75,sofa:.85,escr:.75,banca:.45,mue:.8};
 /* a qué altura del piso van los módulos colgados (m) */
@@ -30,7 +89,7 @@ function alzLoad(){
     var r=JSON.parse(localStorage.getItem(ALZ_KEY)||"null");
     if(r&&typeof r==="object"){
       if(r.v==="iso")ALZ.v="iso";
-      if(r.dp===2.5||r.dp===99)ALZ.dp=r.dp;
+      if(typeof r.dp==="number"&&r.dp>0&&r.dp<=99)ALZ.dp=r.dp;
       if(r.m===-1)ALZ.m=-1;
       ["per","gui","med","tub","fre","top"].forEach(function(k){if(r[k]===0)ALZ.tg[k]=0});
     }
@@ -44,12 +103,13 @@ function alzIsCol(t){
   if(!ALZ_COL){ALZ_COL={};try{SIM_TPL.forEach(function(x){if(x.col)ALZ_COL[simTplId(x.id)]=x.id})}catch(_){}}
   return ALZ_COL[t]||null;
 }
-function alzAzDef(t){var id=alzIsCol(t);if(!id)return 0;return ALZ_AZ[id]!=null?ALZ_AZ[id]:1.4}
+function alzAzDef(t){if(MBC&&MBC[t])return MBC[t].az||0;var id=alzIsCol(t);if(!id)return 0;return ALZ_AZ[id]!=null?ALZ_AZ[id]:1.4}
 function alzObAz(o){return(typeof o.az==="number"&&o.az>=0)?o.az:alzAzDef(o.t)}
 /* el alto de siempre de ese mueble sin lo que se le haya escrito */
 function alzObHDef(o){
   var ud=UD[o.t];
   if(ud&&ud.alto>0)return ud.alto;
+  if(MBC&&MBC[o.t])return MBC[o.t].ht;
   return ALZ_OBH[o.t]||(ud?.9:.8);
 }
 function alzObH(o){return o.ht>0?o.ht:alzObHDef(o)}
@@ -154,8 +214,8 @@ function alzDropZ(sc,s){
 }
 
 /* ---------- la pared con todo lo que se ve desde el lado sg ---------- */
-function alzScene(wid,sg){
-  var w=wallOf(wid),g=w&&wallGeom(w),ppm=S.ppm,hw,L,T,sc,ss,infos,sp,sm,obs,oth,ref,hs=[],tops,i,c,dp,near,walls,refs,labs;
+function alzScene(wid,sg,todo){
+  var w=wallOf(wid),g=w&&wallGeom(w),ppm=S.ppm,hw,L,T,sc,ss,infos,sp,sm,obs,oth,ref,hs=[],tops,i,c,dp,near,walls,refs,labs,mv=(w&&w.mv)||{};
   if(!g||!(ppm>0))return null;
   hw=cotaHalf();L=g.L/ppm;T=2*hw/ppm;dp=ALZ.dp;near=.25*ppm;
   ss=alzSamples(g);infos=rmInfos();
@@ -205,15 +265,20 @@ function alzScene(wid,sg){
   });
   /* muebles: los que están delante de esta pared, hasta la distancia elegida */
   S.objs.forEach(function(o){
+    if(o.t==="vano")return;                             // el hueco de la losa no es un bulto
     var cs=obCorners(o,0),smin=1e9,smax=-1e9,dmin=1e9,dmax=-1e9,az,ht,x0,x1,it,q;
     cs.forEach(function(p){var f=alzFr(g,p[0],p[1]),dd=f.d*sg-hw;smin=Math.min(smin,f.s);smax=Math.max(smax,f.s);dmin=Math.min(dmin,dd);dmax=Math.max(dmax,dd)});
     if(dmax<=ppm*.02)return;                              // atrás de la cara de la pared
     if(smax<-ppm*.03||smin>g.L+ppm*.03)return;            // no está frente a esta pared
-    if(dmin>dp*ppm&&!(ALZ.sel&&ALZ.sel.k==="obj"&&ALZ.sel.id===o.id))return;   // más lejos de lo que se pidió (el elegido se sigue viendo)
+    if(!todo){
+      if(mv[o.id]===0)return;                             // quitado de esta pared
+      if(dmin>dp*ppm&&mv[o.id]!==1&&!(ALZ.sel&&ALZ.sel.k==="obj"&&ALZ.sel.id===o.id))return;   // más lejos de lo que se pidió (el elegido se sigue viendo)
+    }
+    if(alzCortado(o,wid,g,hw,sg))return;                  // hay otra pared de por medio: es de otro cuarto
     az=alzObAz(o);ht=alzObH(o);
     x0=Math.min(xv(smin),xv(smax));x1=Math.max(xv(smin),xv(smax));
     it={k:"obj",id:o.id,o:o,x0:x0,x1:x1,az:az,ht:ht,d0:Math.max(0,dmin)/ppm,d1:dmax/ppm,name:obName(o),col:!!alzIsCol(o.t)||az>0,gra:o.t==="gra",
-      own:typeof o.ht==="number",azOwn:typeof o.az==="number",glass:o.t==="duch"};
+      own:typeof o.ht==="number",azOwn:typeof o.az==="number",glass:o.t==="duch"||o.t==="duchesq"||o.t==="dvidrio"};
     if(o.t==="gra"){
       q=Math.cos((o.rot||0)*Math.PI/180)*g.ux+Math.sin((o.rot||0)*Math.PI/180)*g.uy;
       if(o.fl)q=-q;
@@ -281,6 +346,41 @@ function alzNav(d){
 
 /* ---------- abrir la vista ---------- */
 /* con la pared (y el lado, y lo elegido) que se quiera; sin lado, el de adentro */
+/* la pared (un tramo, de xa a xb metros desde la izquierda de quien mira) dibujada chica, para «Ambientes» */
+function alzMini(sv,wid,sg,W,Hh,xa,xb){
+  alzLoad();
+  var k={wid:ALZ.wid,sg:ALZ.sg,cam:ALZ.cam,sel:ALZ.sel,tg:ALZ.tg,sc:ALZ.sc,dr:ALZ.dr};
+  try{
+    ALZ.wid=wid;ALZ.sg=sg;ALZ.sel=null;ALZ.dr=null;ALZ.tg={per:0,gui:0,med:1,tub:0,fre:k.tg.fre,top:0};
+    var sc=alzScene(wid,sg);if(!sc)return null;
+    if(xa!=null)alzCrop(sc,xa,xb);
+    sv.textContent="";sv.setAttribute("viewBox","0 0 "+W+" "+Hh);
+    alzFit2(sc,W,Hh);alzDraw2(sv,W,Hh,sc);
+    return sc;
+  }finally{for(var q in k)ALZ[q]=k[q]}
+}
+/* deja solo un tramo de la pared (la cara que da a un cuarto, cuando la pared sigue a otros) */
+function alzCrop(sc,xa,xb){
+  xa=Math.max(0,xa);xb=Math.min(sc.L,xb);
+  if(xb-xa>sc.L-.05||xb-xa<.1)return;
+  var L=xb-xa,top=[{x:0,h:alzHAt(sc,xa)}];
+  sc.top.forEach(function(q){if(q.x>xa+.01&&q.x<xb-.01)top.push({x:q.x-xa,h:q.h})});
+  top.push({x:L,h:alzHAt(sc,xb)});
+  sc.ops=sc.ops.filter(function(o){return o.x1>xa+.02&&o.x0<xb-.02}).map(function(o){var c={},p;for(p in o)c[p]=o[p];c.x0=Math.max(0,o.x0-xa);c.x1=Math.min(L,o.x1-xa);return c});
+  sc.ob=sc.ob.filter(function(o){return o.x1>xa+.06&&o.x0<xb-.06});
+  sc.ob.forEach(function(o){o.x0-=xa;o.x1-=xa;if(o.parts)o.parts.forEach(function(p){p.x0-=xa;p.x1-=xa;if(p.pg)p.pg.forEach(function(q){q[0]-=xa})});if(o.foot)o.foot.forEach(function(lp){lp.forEach(function(q){q[0]-=xa})})});
+  sc.sy=sc.sy.filter(function(q){return q.x>=xa-.02&&q.x<=xb+.02});
+  sc.sy.forEach(function(q){q.x-=xa});
+  sc.top=top;sc.L=L;sc.Hmax=0;sc.Hmin=1e9;
+  top.forEach(function(q){sc.Hmax=Math.max(sc.Hmax,q.h);sc.Hmin=Math.min(sc.Hmin,q.h)});
+}
+/* desde «Ambientes»: la vista de pared encima, para volver con la flecha */
+function alzVerDesde(wid,sg){
+  alzLoad();
+  var w=wallOf(wid);if(!w||!wallGeom(w))return false;
+  ALZ.wid=wid;ALZ.sg=sg===1||sg===-1?sg:alzSidePref(w);ALZ.sel=null;ALZ.cam=null;ALZ.cam2=null;ALZ.px=null;
+  sdGo(alzView);return true;
+}
 function alzOpen(wid,sg,selItem){
   alzLoad();
   var w=wallOf(wid);
@@ -815,7 +915,8 @@ function alzDrawIso(sv,W,Hh,sc){
   /* lo que está adelante: muebles, símbolos y la persona, del más lejano al más cercano */
   sc.ob.forEach(function(ob){
     if(ALZ.tg.fre&&ob.parts){
-      ob.parts.forEach(function(p){bx.push({x1:p.x0,x2:p.x1,y1:-p.d1,y2:-p.d0,z1:p.z0,z2:p.z1,pk:"obj",id:ob.id,fill:ALZ_MC[p.k],op:p.k==="g"?.45:1,r:p.r,part:1})});
+      ob.parts.forEach(function(p){bx.push({x1:p.x0,x2:p.x1,y1:-p.d1,y2:-p.d0,z1:p.z0,z2:p.z1,pk:"obj",id:ob.id,fill:ALZ_MC[p.k],op:p.k==="g"?.45:1,r:p.r,part:1,
+        pg:p.pg&&p.pg.map(function(q){return[q[0],-q[1]]})})});
       return;
     }
     var b={x1:ob.x0,x2:ob.x1,y1:-ob.d1,y2:-ob.d0,z1:ob.az,z2:ob.az+ob.ht};
@@ -836,6 +937,7 @@ function alzDrawIso(sv,W,Hh,sc){
   dzvIsoOrder(bx.map(function(b){return{x1:b.x1*1000,x2:b.x2*1000,y1:b.y1*1000,y2:b.y2*1000,z1:b.z1*1000,z2:b.z2*1000}}),m).forEach(function(ix){
     var b=bx[ix],isSel=!!(sel&&b.pk===sel.k&&b.id===sel.id),f,c;
     if(b.r){alzIsoRound(g,Q,b,b.fill,b.op);return}
+    if(b.pg){alzIsoPrism(g,Q,b,m,b.fill,b.op);return}
     f=alzIsoBox(g,Q,b,b.fill,"#4f5f93",b.op,m,b.pk,b.id,isSel&&!b.part);
     if(b.nm&&dzvArea(f.fro)>1500){c=dzvCen(f.fro);alzTx(g,c[0],c[1]+4,b.nm,{fs:11,col:"#33407a",fw:600})}
   });
@@ -889,8 +991,8 @@ function alzSpan(sc,it){
   return{x:it.x0,lo:Math.min(e[0],it.x0),hi:Math.max(e[1]-w,it.x0)};
 }
 /* correr lo elegido a la izquierda (−1) o a la derecha (+1) de como se ve la pared, la cantidad escrita (la misma de «Mover» en el plano) */
-function alzNudge(dir){
-  var sc=ALZ.sc,it=sc&&alzFind(sc,ALZ.sel),cm=parseCm(adjAmt),sp,n,sg=ALZ.sg>0?1:-1,o,bx,by,bo,d;
+function alzNudge(dir,paso){
+  var sc=ALZ.sc,it=sc&&alzFind(sc,ALZ.sel),cm=paso||parseCm(adjAmt),sp,n,sg=ALZ.sg>0?1:-1,o,bx,by,bo,d;
   if(!it)return;
   if(cm==null||!(cm>0)){toast("Escribe cuánto mover: "+unNudgeEj());return}
   sp=alzSpan(sc,it);n=clamp(sp.x+dir*cm/100,sp.lo,sp.hi);
@@ -973,10 +1075,11 @@ function alzCard(box,sc,it){
   if(it.k==="obj"){card.appendChild(alzLibre(sc,it.o));card.appendChild(alzMover(sc,it));card.appendChild(alzPegarFila());card.appendChild(gr);card.appendChild(alzPide(sc,it.o))}
   else{card.appendChild(gr);card.appendChild(alzMover(sc,it))}
   if(dtxt)card.appendChild(h("div",{class:"fine alzdr",text:dtxt}));
+  if(it.k==="obj")acts.appendChild(mkBtn("Quitar de esta pared","mini",function(){alzVerMueble(ALZ.wid,it.id,false);ALZ.sel=null;commit();alzRender()},"Que no salga en el dibujo de esta pared (vuelve con «Elegir muebles»)"));
   acts.appendChild(mkBtn("Elegir en el plano","mini",function(){var k=it.k,id=it.id;sdClose();setTool("select");selectObj({kind:k,id:id})},"Cerrar esta vista y dejarla elegida en el plano"));
   txt=h("div",{class:"fine",text:"Arrástrala hacia arriba o abajo para cambiar su altura, o a los lados para correrla; o escribe cuánto moverla y toca Izquierda o Derecha."});
   if(it.k==="obj")txt.textContent=(ALZ.v==="iso"?"Muévelo con las flechas de arriba; ":(ALZ.tg.top?"En «Desde arriba» arrástralo a donde quieras: se pega solo a lo que tenga cerca. ":"Arrástralo a los lados (se pega solo a lo que tenga cerca); para moverlo en fondo enciende «Desde arriba». "))+
-    (it.col&&ALZ.v!=="iso"?"En el dibujo de frente, súbelo o bájalo para cambiar su altura.":"")+(window.matchMedia&&matchMedia("(pointer:fine)").matches?" Con Mayús + las flechas del teclado también se mueve.":"");
+    (it.col&&ALZ.v!=="iso"?"En el dibujo de frente, súbelo o bájalo para cambiar su altura.":"")+(window.matchMedia&&matchMedia("(pointer:fine)").matches?" Con las flechas del teclado también se mueve: 1 paso, con Ctrl 10 pasos y con Mayús lo escrito en «Mover».":"");
   if(it.k==="win"&&it.door)txt.textContent="Arrástrala a los lados para correrla; o escribe cuánto moverla y toca Izquierda o Derecha. El alto se escribe aquí.";
   card.appendChild(acts);card.appendChild(txt);
   box.appendChild(card);
@@ -995,7 +1098,9 @@ function alzPanel(){
   if(!sc)return;
   sl=alzFind(sc,ALZ.sel);if(!sl&&ALZ.sel)ALZ.sel=null;
   var r1w=h("div",{class:"sdrow"});
-  r1w.appendChild(mkSeg("Muebles",ALZ_DPS.map(function(q){return[q[0],q[1],q[0]>=99?"Todo lo que hay de este lado":"Muebles a menos de "+lenTextM(q[0])+" de la pared"]}),ALZ.dp,function(v){ALZ.dp=v;alzSave();alzRender()}));
+  r1w.appendChild(alzDpSeg(alzRender));
+  var oc=(wallOf(ALZ.wid)||{}).mv,nq=oc?Object.keys(oc).filter(function(k){return oc[k]===0&&(S.objs||[]).some(function(o){return o.id===k})}).length:0;
+  r1w.appendChild(mkBtn("Elegir muebles"+(nq?" ("+nq+" quitados)":""),"mini",function(){alzElegirSheet(ALZ.wid,ALZ.sg)},"Elegir qué muebles salen en esta pared"));
   if(ALZ.v==="iso")r1w.appendChild(mkBtn("Girar","mini",function(){ALZ.m=-ALZ.m;ALZ.cam2=null;alzSave();alzRender()},"Ver desde el otro lado"));
   else r1w.appendChild(mkBtn("Ver todo","mini",function(){ALZ.cam=null;ALZ.user=0;alzDraw()},"Acomodar la pared en la pantalla"));
   pn.appendChild(r1w);
@@ -1096,18 +1201,21 @@ function alzBind(sv){
   sv.addEventListener("dblclick",function(e){if(!hit(e)){ALZ.cam=null;ALZ.cam2=null;ALZ.user=0;alzDraw()}});
 }
 function alzKey(e){
-  if(!sdOpen||SDG.stack[SDG.stack.length-1]!==alzView||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+  if(!sdOpen||SDG.stack[SDG.stack.length-1]!==alzView||e.defaultPrevented||e.altKey||((e.ctrlKey||e.metaKey)&&!/^Arrow/.test(e.key))||e.isComposing)return;
   var t=e.target,tg=t&&t.tagName,typing=tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT",c;
   if(e.key==="Escape"){
     if(typing){try{t.blur()}catch(_){}e.preventDefault();return}
     e.preventDefault();sdBack();return;
   }
   if(typing)return;
-  if(e.shiftKey&&ALZ.sel&&ALZ.sel.k==="obj"&&/^Arrow/.test(e.key)){
+  /* con algo elegido las flechas lo mueven (Ctrl o Mayús: 10 pasos); sin nada elegido cambian de pared */
+  if(/^Arrow/.test(e.key)&&ALZ.sel&&ALZ.sc&&alzFind(ALZ.sc,ALZ.sel)){
     e.preventDefault();
-    if(e.key==="ArrowLeft")alzNudge(-1);else if(e.key==="ArrowRight")alzNudge(1);else alzNudgeFondo(e.key==="ArrowUp"?-1:1);
+    var paso=e.shiftKey&&!e.ctrlKey&&!e.metaKey?null:kbCm(e);      // Mayús: lo escrito en «Mover»
+    if(e.key==="ArrowLeft")alzNudge(-1,paso);else if(e.key==="ArrowRight")alzNudge(1,paso);else alzNudgeFondo(e.key==="ArrowUp"?-1:1,paso);
     return;
   }
+  if(e.ctrlKey||e.metaKey)return;
   if(e.key==="ArrowLeft"){e.preventDefault();alzNav(-1)}
   else if(e.key==="ArrowRight"){e.preventDefault();alzNav(1)}
   else if(e.key==="+"||e.key==="="||e.key==="-"||e.key==="_"){

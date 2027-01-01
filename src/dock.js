@@ -17,11 +17,15 @@ var DK={lv:0,cat:"",last:"ele",noClick:0,top:0,tip:0},DKEL=null,DKMAP={};
 var DKI={
   diag:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
   maq:'<path d="M4 4h16v16H4z"/><path d="M8 4v6M16 4v6M8 14v6M16 14v6"/><circle cx="8" cy="12" r="1.6"/><circle cx="16" cy="12" r="1.6"/>',
+  tec:'<path d="M2 13l10-8 10 8"/><path d="M6 10v9M12 5.5V19M18 10v9M4 19h16"/>',
+  amb:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  arm:'<path d="M4 4h16v16H4z"/><path d="M12 8v8M8 12h8"/>',
   rec:'<path d="M4 19c3-9 7 3 10-6s4-6 6-8"/><circle cx="4" cy="19" r="1.4"/><circle cx="20" cy="5" r="1.4"/>',
   car:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
   uni:'<path d="M12 3v4"/><rect x="9.5" y="7" width="5" height="4" rx=".6"/><path d="M12 11v3M5 14h14M5 14v6M12 14v6M19 14v6"/>',
   nor:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
   cua:'<path d="M4 4h16v16H4z"/><path d="M4 11h9v9"/><path d="M13 4v3"/>',
+  med:'<path d="M3 15.5L15.5 3 21 8.500L8.5 21z"/><path d="M6.5 12l2 2M9.500 9l3 3M12.500 6l2 2"/>',
   mac:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',
   ia:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z"/>',
   pap:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 13h6M9 16.5h6"/>',
@@ -39,6 +43,7 @@ var DKI={
   fot:'<path d="M4 5h16v14H4z"/><path d="M4 15l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.2"/>',
   ayu:'<circle cx="12" cy="12" r="8"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.4 2c-.8.5-1.2 1-1.2 2M12 16.6v.2"/>',
   dz:'<path d="M4 4h16v6H4zM4 12h7v8H4zM13 12h7v8h-7z"/>',
+  qc:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M12 8v8M8 12h8"/>',
   lib:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   fil:'<path d="M3 9h4v6H3zM10 9h4v6h-4zM17 9h4v6h-4z"/>',
   dis:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
@@ -84,7 +89,7 @@ function dkHoja(){
   if(s&&s.getAttribute("data-n")!==String(n)){s.innerHTML=dkHojaIc(n);s.setAttribute("data-n",String(n))}
   b.setAttribute("aria-label","Hojas del plano: estás en la hoja "+n+" de "+tt);
 }
-/* el botón «Plano 1» (con cuántos planos hay): solo existe cuando hay más de un plano en este aparato o esta pestaña trabaja el 2, 3 o 4 (con un solo plano la barra es la de siempre); abre «Mis planos» */
+/* el botón «Plano 1» (con cuántos planos hay): solo existe cuando hay más de un plano en este aparato o esta pestaña trabaja otro que no es el 1 (con un solo plano la barra es la de siempre); abre «Mis planos» */
 function dkPlan(){
   var tp=DKEL&&DKEL.top,b=$("dtP");if(!tp)return;
   var n=slotCuenta(),show=(n>1||SLOT>1)&&window.innerWidth>=350,ob=(S&&S.cj&&S.cj.ob)||"",g;
@@ -134,9 +139,12 @@ function dkData(cat){
        dkA("Diagnóstico",DKI.diag,function(){openDiag()})]
     ];
     case"civ":return[
-      ["wall","room","win","door"].map(dkT).concat([dkO("gra")]),
+      ["wall","room"].map(dkT).concat([dkA("Ambientes",DKI.amb,function(){ambOpen()})],["win","door"].map(dkT),[dkO("gra")]),
       ["cro","crr","caja","reg"].filter(ex).map(dkT),
-      [dkA("Cuartos",DKI.cua,function(){roomsDlg()}),
+      [dkA("Armar",DKI.arm,function(){armOpen()}),
+       dkA("Cuartos",DKI.cua,function(){roomsDlg()}),
+       dkA("Medidas",DKI.med,function(){medAbrir()}),
+       dkA("Techo",DKI.tec,function(){techoOpen()}),
        dkA("Terreno",DKI.ter,function(){openTerreno()}),
        dkA("Machotes",DKI.mac,function(){openMachotes()}),
        dkA("Machote IA",DKI.ia,function(){openFacil()})]
@@ -148,7 +156,8 @@ function dkData(cat){
     ];
     case"mue":return[
       ["cama","camas","arm","mesa","sofa","escr","banca","ref","est","gab","sec","mue"].map(dkO),
-      [dkA("Con despiece",DKI.dz,function(){mpOpen()},{tk:"despiece"}),
+      [dkA("¿Qué cabe?",DKI.qc,function(){qcArm()},{tk:"quecabe"}),
+       dkA("Con despiece",DKI.dz,function(){mpOpen()},{tk:"despiece"}),
        dkA("Diseñar",DKI.dis,function(){mpOpenNew()}),
        dkA("Mis muebles",DKI.lib,function(){sdOpenLib()}),
        dkA("Despiece plano",DKI.dz,function(){sdOpenPlanDz()}),

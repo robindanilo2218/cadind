@@ -1,7 +1,7 @@
 /* ================= MODELO: estado, geometría, operaciones, historial ================= */
 var S=null;                 // estado del plano (todo lo que se guarda)
 var KEY="plano-editor-v1";
-var PKEY=KEY,SLOT=1,SLOT_SHARED=false,SLOT_MAX=4,SLOT_LOST=false,SLOT_NUEVO=false;   // dónde se guarda el plano de esta pestaña: la primera usa KEY; las demás, KEY-p2, -p3, -p4 (ver pestanas.js)
+var PKEY=KEY,SLOT=1,SLOT_SHARED=false,SLOT_MAX=9,SLOT_LOST=false,SLOT_NUEVO=false;   // dónde se guarda el plano de esta pestaña: el primero usa KEY; los demás, KEY-p2 … -p9 (ver pestanas.js)
 var hist=[],hi=0;
 var onChange=function(){};
 
@@ -10,7 +10,7 @@ var onChange=function(){};
    (ppm) y el tamaño de su papel (pw × ph; si no está, 850 × 1100 = carta vertical). Las demás hojas viven completas en
    S.hojas[i]; la hoja activa solo deja ahí su {id, n}. S.cur es el número de la hoja activa.
    Un plano sin S.hojas es de una sola hoja, igual que siempre. */
-var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes","terr","esq"];
+var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes","terr","techo","esq"];
 var mosVer={},mosNoShift=false,mosSwapped=false;   // vista de varias hojas: versión de cada hoja, «no corras la vista» y «hubo cambio de hoja»
 function syncSheet(){PW=(S&&S.pw>0)?S.pw:850;PH=(S&&S.ph>0)?S.ph:1100}
 function putSize(o,w,h){if(w>0&&h>0&&!(w===850&&h===1100)){o.pw=w;o.ph=h}else{delete o.pw;delete o.ph}}
@@ -132,6 +132,20 @@ function planoEjemplo(){
 function okN(v){return typeof v==="number"&&isFinite(v)}
 function okId(v){return typeof v==="string"&&v.length>0&&v.length<40}
 function arrOf(a){return Array.isArray(a)?a:[]}
+/* lo que una hoja de detalle guarda: de qué nivel y cuarto es, y lo que tenía dibujado antes */
+function detLimpia(d,seq,yo){
+  if(!d||typeof d!=="object"||Array.isArray(d)||!okId(d.h)||!okId(d.r)||d.h===yo)return null;
+  var o={h:d.h,r:d.r},g=d.g;
+  if(d.an)o.an=1;
+  if(typeof d.n==="string"&&d.n)o.n=d.n.slice(0,40);
+  if(g&&typeof g==="object"&&!Array.isArray(g)){
+    var t={v:1,seq:seq,ppm:g.ppm,nodes:(g.nodes&&typeof g.nodes==="object"&&!Array.isArray(g.nodes))?g.nodes:{},walls:arrOf(g.walls),wins:g.wins,syms:g.syms,txts:g.txts,dims:g.dims,rooms:g.rooms,objs:g.objs,pipes:g.pipes,terr:g.terr,techo:g.techo},z={};
+    ensureShape(t);
+    HKEYS.forEach(function(k){if(t[k]!==undefined)z[k]=t[k]});z.ppm=t.ppm;o.g=z;
+    if(d.v==="d")o.v="d";
+  }
+  return o;
+}
 /* revisa un plano que viene de afuera (guardado, nube o archivo): quita lo que no sirve y rellena lo que falta; null si no es un plano */
 function ensureShape(st){
   if(!st||typeof st!=="object"||Array.isArray(st)||!st.nodes||typeof st.nodes!=="object"||Array.isArray(st.nodes)||!Array.isArray(st.walls))return null;
@@ -139,6 +153,11 @@ function ensureShape(st){
   cleanDefsIn(st);
   for(k in st.nodes){n=st.nodes[k];if(!n||!okN(n.x)||!okN(n.y))delete st.nodes[k]}
   st.walls=st.walls.filter(function(w){return w&&okId(w.id)&&st.nodes[w.a]&&st.nodes[w.b]&&w.a!==w.b});
+  st.walls.forEach(function(w){                                      // mat: de qué es la pared (lo normal, block); mv: qué muebles salen en su vista
+    if(w.mat!=="yeso"&&w.mat!=="no")delete w.mat;
+    if(w.cu!==undefined&&!okId(w.cu))delete w.cu;       // qué cuarto cuenta una pared compartida
+    if(w.mv&&(typeof w.mv!=="object"||Array.isArray(w.mv)))delete w.mv;
+  });
   var wid={};st.walls.forEach(function(w){wid[w.id]=1});
   st.wins=arrOf(st.wins).filter(function(v){return v&&okId(v.id)&&wid[v.w]&&okN(v.off)&&okN(v.len)});
   st.wins.forEach(winClean);
@@ -180,17 +199,22 @@ function ensureShape(st){
       r.n=(typeof r.n==="string"?r.n.trim():"").slice(0,30);
       if(!(typeof r.ht==="number"&&r.ht>=1&&r.ht<=12))delete r.ht;else r.ht=Math.round(r.ht*1000)/1000;
       if(r.ex)r.ex=1;else delete r.ex;
-      /* techo inclinado: tk 1 = una agua, 2 = dos aguas; hb el otro alto (m); td cuál borde es el bajo (una agua: 1, 2 o 3; sin él, el de arriba) o hacia dónde corre la cumbrera (dos aguas: 1, vertical; sin él, horizontal) */
-      if(r.ex||!(r.tk===1||r.tk===2)){delete r.tk;delete r.hb;delete r.td}
+      if(r.zona!=="c"&&r.zona!=="p")delete r.zona;                              // área común o privada
+      if(r.piso&&!(typeof r.piso==="object"&&r.piso.l>=5&&r.piso.l<=300&&r.piso.a>=5&&r.piso.a<=300))delete r.piso;
+      if(r.cielo!=="61"&&r.cielo!=="122"&&r.cielo!=="ty")delete r.cielo;
+      /* techo inclinado: tk 1 = una agua, 2 = dos aguas, 3 = cuatro aguas; hb el otro alto (m); td cuál borde es el bajo (una agua: 1, 2 o 3; sin él, el de arriba) o hacia dónde corre la cumbrera (dos aguas: 1, vertical; sin él, horizontal) */
+      if(r.ex||!(r.tk===1||r.tk===2||r.tk===3)){delete r.tk;delete r.hb;delete r.td}
       else{
         if(typeof r.hb==="number"&&r.hb>=1&&r.hb<=12)r.hb=Math.round(r.hb*1000)/1000;else delete r.hb;
-        if(!(r.td===1||(r.tk===1&&(r.td===2||r.td===3))))delete r.td;
+        if(!((r.tk===1||r.tk===2)&&r.td===1||(r.tk===1&&(r.td===2||r.td===3))))delete r.td;          // a cuatro aguas no hay hacia dónde
       }
       /* ld: cuánto se corre el nombre y el área del punto de adentro (solo si algo estorba en el centro) */
       if(Array.isArray(r.ld)&&r.ld.length===2&&okN(r.ld[0])&&okN(r.ld[1])&&Math.abs(r.ld[0])<3000&&Math.abs(r.ld[1])<3000)r.ld=[Math.round(r.ld[0]*10)/10,Math.round(r.ld[1]*10)/10];else delete r.ld;
     });
     if(!st.rooms.length)delete st.rooms;
   }
+  /* techo (láminas o losa): lo que se eligió en «Ambientes» › «Techo» */
+  if(st.techo!==undefined){var th2=techoClean(st.techo);if(th2)st.techo=th2;else delete st.techo}
   /* gradas y muebles: tipo conocido, centro, tamaño, giro, nombre y (gradas) escalones; sin piezas no queda el campo */
   if(st.objs!==undefined){
     st.objs=arrOf(st.objs).filter(function(o){return o&&okId(o.id)&&OB_T[o.t]&&okN(o.x)&&okN(o.y)&&okN(o.w)&&okN(o.h)&&o.w>=2&&o.w<=4000&&o.h>=2&&o.h<=4000});
@@ -199,7 +223,7 @@ function ensureShape(st){
       if(!okN(o.rot)||!normRot(o.rot))delete o.rot;else o.rot=normRot(o.rot);
       o.n=typeof o.n==="string"?o.n.trim().slice(0,24):"";if(!o.n)delete o.n;
       if(o.t==="gra"&&typeof o.ns==="number"&&o.ns>=2&&o.ns<=60)o.ns=Math.round(o.ns);else delete o.ns;
-      if((o.t==="gra"||(UD[o.t]&&UD[o.t].despiece))&&o.fl)o.fl=1;else delete o.fl;
+      if((o.t==="gra"||(UD[o.t]&&UD[o.t].despiece)||(MBC&&MBC[o.t]&&MBC[o.t].asim))&&o.fl)o.fl=1;else delete o.fl;
       if(okN(o.ht)&&o.ht>=.005&&o.ht<=6)o.ht=Math.round(o.ht*1000)/1000;else delete o.ht;      // alto del mueble (m); az: a qué altura del piso va colgado (m)
       if(okN(o.az)&&o.az>=0&&o.az<=6)o.az=Math.round(o.az*100)/100;else delete o.az;
       if(o.sp!=null){var spo=null;["i","d","f","a"].forEach(function(k){var v=o.sp[k];if(okN(v)&&v>=0&&v<=3){(spo=spo||{})[k]=Math.round(v*1000)/1000}});if(spo)o.sp=spo;else delete o.sp}   // lo libre que pide por cada lado (m)
@@ -256,15 +280,28 @@ function ensureShape(st){
   if(!(st.par.dc===0||st.par.dc===1||st.par.dc===2||st.par.dc===3)||st.par.dc===unDecDef(st.par.un||"m"))delete st.par.dc;
   if(!unFrOk(st.par.fr)||st.par.fr===unFrDef(st.par.un||"m"))delete st.par.fr;
   if(st.par.zc)st.par.zc=1;else delete st.par.zc;
+  if(st.par.cortes!==undefined){   // cortes guardados de «⌂ Casa»: [eje "a"|"b", posición en metros]
+    var cts=(Array.isArray(st.par.cortes)?st.par.cortes:[]).filter(function(q){return Array.isArray(q)&&(q[0]==="a"||q[0]==="b")&&typeof q[1]==="number"&&Math.abs(q[1])<1000}).slice(0,40).map(function(q){return[q[0],Math.round(q[1]*100)/100]});
+    if(cts.length)st.par.cortes=cts;else delete st.par.cortes;
+  }
   if(typeof st.par.ad==="number"&&st.par.ad>=.01&&st.par.ad<=5000)st.par.ad=Math.round(st.par.ad*100)/100;else delete st.par.ad;
   if(st.par.am!=="al")delete st.par.am;
   /* tamaño de los símbolos: de todo el plano (el 100 % no se guarda donde es lo normal; en el celular, donde lo normal es 50 %, sí) y de cada tipo */
   if(!tsOk(st.par.ss)||(Math.abs(st.par.ss-1)<.004&&Math.abs(ssDef()-1)<.004))delete st.par.ss;else st.par.ss=Math.round(st.par.ss*100)/100;
   if(!tsOk(st.par.sp))delete st.par.sp;else st.par.sp=Math.round(st.par.sp*100)/100;          // tamaño al imprimir, aparte del de pantalla
+  if(st.par.obra&&(typeof st.par.obra!=="object"||Array.isArray(st.par.obra)))delete st.par.obra;
   if(st.par.ty&&typeof st.par.ty==="object"&&!Array.isArray(st.par.ty)){
     var ty2={};Object.keys(st.par.ty).forEach(function(t){var v=st.par.ty[t];if(SYMNAME[t]&&tsOk(v)&&Math.abs(v-1)>=.004)ty2[t]=Math.round(v*100)/100});
     if(Object.keys(ty2).length)st.par.ty=ty2;else delete st.par.ty;
   }else delete st.par.ty;
+  /* gradas y vano: losa de arriba, alto libre para la cabeza y alto de la tarima (m) */
+  if(st.par.gr&&typeof st.par.gr==="object"&&!Array.isArray(st.par.gr)){
+    var gr={},q=st.par.gr;
+    if(q.losa>=.08&&q.losa<=.6)gr.losa=Math.round(q.losa*1000)/1000;
+    if(q.hmin>=1.8&&q.hmin<=2.5)gr.hmin=Math.round(q.hmin*100)/100;
+    if(q.z>=0&&q.z<=1.2)gr.z=Math.round(q.z*100)/100;
+    if(Object.keys(gr).length)st.par.gr=gr;else delete st.par.gr;
+  }else delete st.par.gr;
   /* grueso real de la pared (cm) que usan las cotas por fuera y por dentro; sin él se usa el dibujado */
   if(!(st.par.gw>=4&&st.par.gw<=80))delete st.par.gw;else st.par.gw=Math.round(st.par.gw*10)/10;
   /* color de todas las cotas y medidas (el morado es el de entrada y no se guarda) */
@@ -293,9 +330,10 @@ function ensureShape(st){
         if(!okId(hj.id)||seenId[hj.id])hj.id="h"+(st.seq++);
         seenId[hj.id]=1;
         hj.n=(typeof hj.n==="string"?hj.n.trim():"").slice(0,40)||("Nivel "+(i+1));
+        if(hj.det!==undefined){var dt=detLimpia(hj.det,st.seq,hj.id);if(dt)hj.det=dt;else delete hj.det}
         if(i===cu){HKEYS.forEach(function(k){delete hj[k]});delete hj.pw;delete hj.ph;delete hj.ppm;return}
         var t={v:1,seq:st.seq,ppm:hj.ppm,pw:hj.pw,ph:hj.ph,
-          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr,esq:hj.esq};
+          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr,techo:hj.techo,esq:hj.esq};
         ensureShape(t);if(t.seq>st.seq)st.seq=t.seq;
         HKEYS.forEach(function(k){hj[k]=t[k]});
         hj.ppm=t.ppm;delete hj.pw;delete hj.ph;putSize(hj,t.pw,t.ph);
@@ -480,6 +518,9 @@ function splitWall(w,nodeId){
   var t=(n.x-g.A.x)*g.ux+(n.y-g.A.y)*g.uy;
   var w2={id:newId("w"),a:nodeId,b:w.b};
   if(w.g)w2.g=w.g;
+  if(w.mat)w2.mat=w.mat;
+  if(w.cu)w2.cu=w.cu;
+  if(w.mv)w2.mv=JSON.parse(JSON.stringify(w.mv));
   w.b=nodeId;S.walls.push(w2);
   S.wins.forEach(function(v){
     if(v.w!==w.id)return;

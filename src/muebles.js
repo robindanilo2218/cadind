@@ -26,10 +26,11 @@ var OB_T={
   sofa:{n:"Sofá",w:2,h:.9,lab:"Sofá"},
   escr:{n:"Escritorio",w:1.4,h:.7,lab:"Escritorio"},
   banca:{n:"Banca",w:1.2,h:.4,lab:"Banca"},
-  mue:{n:"Mueble",w:1,h:.5,lab:"Mueble"}
+  mue:{n:"Mueble",w:1,h:.5,lab:"Mueble"},
+  vano:{n:"Vano en la losa",w:2.4,h:1,lab:"Vano"}
 };
 var OB_G=[
-  ["Gradas",["gra"]],
+  ["Gradas",["gra","vano"]],
   ["Cocina",["ref","est","fre","gab"]],
   ["Baño",["inod","lava","duch","tina"]],
   ["Lavandería",["lav","sec","pila"]],
@@ -57,6 +58,7 @@ function obCorners(o,pad){
 function obHit(o,p,pad){
   var a=(o.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=p.x-o.x,dy=p.y-o.y,lx=dx*c+dy*s,ly=-dx*s+dy*c,ud,dy2;
   if(!(Math.abs(lx)<=o.w/2+pad&&Math.abs(ly)<=o.h/2+pad))return false;
+  if(MBC&&MBC[o.t])return mbcHit(o,lx,ly,pad);
   ud=UD[o.t];
   if(ud&&ud.despiece){dy2=simDynSym(o,ud);if(dy2)return simInFoot(dy2,o,lx,ly,pad)}      // una L: el hueco no es del mueble
   return true;
@@ -109,21 +111,28 @@ function drawObj(g,o,pv){
   function L(ax,ay,bx,by,sw){var p=M(ax,ay),r=M(bx,by);ln(g,p[0],p[1],r[0],r[1],col,(sw||1.5)*k,{amp:.3,over:.5,single:true})}
   function R(x0,y0,x1,y1,sw){L(x0,y0,x1,y0,sw);L(x1,y0,x1,y1,sw);L(x1,y1,x0,y1,sw);L(x0,y1,x0,y0,sw)}
   function E(cx,cy,rx,ry,sw){obEll(g,M,cx,cy,rx,ry,col,(sw||1.3)*k)}
-  var cn=obCorners(o),ud=UD[t],bs;
+  var cn=obCorners(o),ud=UD[t],bs,mc=MBC&&MBC[t];
   if(ud&&ud.despiece){var dy=simDynSym(o,ud);if(dy)ud=dy}      // una L se dibuja con su contorno de verdad, a la medida y del lado que tiene
-  bs=ud?ud.base:"rect";
+  bs=mc?"none":(ud?ud.base:"rect");
+  if(mc)mbcDraw(g,o,M,col,k,pv);
   if(bs==="oval"){
     el(g,"polygon",{points:simOvalPts(hw,hh,28).map(function(p){var m=M(p[0],p[1]);return f1(m[0])+","+f1(m[1])}).join(" "),fill:col,"fill-opacity":.07,stroke:"none"});
     E(0,0,hw,hh,1.8);
-  }else if(bs!=="none"){
+  }else if(bs!=="none"&&t!=="vano"){
     el(g,"polygon",{points:cn.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:col,"fill-opacity":.07,stroke:"none"});
     R(-hw,-hh,hw,hh,1.8);
   }
   switch(t){
+    case "vano":{                              // hueco en la losa: contorno a rayas y la equis de siempre
+      var at={fill:"none",stroke:col,"stroke-width":f1(1.4*k),"stroke-dasharray":"7 5"};
+      el(g,"polygon",Object.assign({points:cn.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" ")},at));
+      el(g,"path",Object.assign({d:"M"+f1(cn[0][0])+" "+f1(cn[0][1])+"L"+f1(cn[2][0])+" "+f1(cn[2][1])+"M"+f1(cn[1][0])+" "+f1(cn[1][1])+"L"+f1(cn[3][0])+" "+f1(cn[3][1])},at,{"stroke-opacity":.45}));
+      break;
+    }
     case "gra":{
       var ns=obSteps(o);
       for(i=1;i<ns;i++){q=-hw+w*i/ns;L(q,-hh,q,hh,1.2)}
-      var d=o.fl?-1:1,tail=-d*w*.4,tip=d*w*.4,hl=Math.min(14,w*.07,h*.3);
+      var d=(o.fl?-1:1)*(/^\s*baja/i.test(o.n||"")?-1:1),tail=-d*w*.4,tip=d*w*.4,hl=Math.min(14,w*.07,h*.3);      // «Baja»: la flecha va hacia abajo
       L(tail,0,tip,0,1.7);
       L(tip,0,tip-d*hl,-hl*.6,1.7);L(tip,0,tip-d*hl,hl*.6,1.7);
       E(tail,0,3,3,1.4);
@@ -200,6 +209,7 @@ function drawObj(g,o,pv){
   if(!o.n&&textW(s,sz,true)>(t==="lav"||t==="sec"?br*.42:w-6))return;
   var at=t==="gra"?M(0,-hh*.55):(t==="lav"||t==="sec"?M(0,sz*.32):M(0,sz*.32+((t==="cama"||t==="camas")?h*.16:0)));
   if(ud&&ud.lab)at=M(ud.lab[0]*w,ud.lab[1]*h+sz*.32);       // una L: el nombre en su brazo largo
+  if(mc&&mc.lb)at=M((mc.lb[0]-.5)*w*(o.fl?-1:1),(mc.lb[1]-.5)*h+sz*.32);
   tx(g,at[0],at[1],s,{size:sz,anchor:"middle",cls:"hand",fill:col,rot:lr,jit:.2,halo:2.5});
 }
 function drawObjs(g){
@@ -222,7 +232,7 @@ function objArm(t){
   setHint(lgPlus("o:"+t,"Toca el plano para poner: "+obT(t).n.toLowerCase()));
 }
 function objAdd(t,p){
-  var d=obT(t),o={id:newId("o"),t:t,x:clamp(snapTo(p.x,5),0,PW),y:clamp(snapTo(p.y,5),0,PH),w:r1(d.w*S.ppm),h:r1(d.h*S.ppm)};
+  var d=medDim(t),o={id:newId("o"),t:t,x:clamp(snapTo(p.x,5),0,PW),y:clamp(snapTo(p.y,5),0,PH),w:r1(d.w*S.ppm),h:r1(d.h*S.ppm)};
   if(!S.objs)S.objs=[];
   S.objs.push(o);
   if(UD[t])simPlan(t);
@@ -240,10 +250,12 @@ function objDel(o){
 }
 /* cambia el tipo; si todavía medía lo de siempre del tipo viejo, pasa a medir lo de siempre del nuevo */
 function objSetType(o,t){
-  var a=obT(o.t),b=obT(t);
-  if(Math.abs(o.w-a.w*S.ppm)<1.5&&Math.abs(o.h-a.h*S.ppm)<1.5){o.w=r1(b.w*S.ppm);o.h=r1(b.h*S.ppm)}
+  var a=obT(o.t),s=medDim(o.t),b=medDim(t);
+  function de(d){return Math.abs(o.w-d.w*S.ppm)<1.5&&Math.abs(o.h-d.h*S.ppm)<1.5}
+  if(de(a)||de(s)){o.w=r1(b.w*S.ppm);o.h=r1(b.h*S.ppm)}
+  delete o.med;
   o.t=t;
-  if(t!=="gra"){delete o.ns;delete o.fl}
+  if(t!=="gra"){delete o.ns;if(!(MBC&&MBC[t]&&MBC[t].asim))delete o.fl}
   delete o.ht;delete o.pv;delete o.az;
   if(UD[t])simPlan(t);
 }
@@ -260,6 +272,7 @@ function objThumb(t){
 function objPaletteSections(box,d){
   box.appendChild(h("div",{class:"sec",text:"Gradas y muebles"}));
   box.appendChild(h("p",{class:"fine",text:"Toca el plano para ponerlos y escribe su largo y ancho. No salen en la lista de materiales; sí en «Medidas para dibujar» y en el DXF."}));
+  box.appendChild(h("div",{class:"acts l"},[mkBtn("Buscar un mueble por su nombre…","",function(){d.hidden=true;opOpen()},"Escribe sofá, refri, sanitario, columna… y después toca el plano")]));
   simGrupo();
   OB_G.forEach(function(gr){
     if(!gr[1].length)return;
@@ -331,8 +344,10 @@ function objInsp(box,o){
     box.appendChild(h("label",{class:"f"},["Escalones",inspRefs.ons]));
     if(o.ns!=null)box.appendChild(mkBtn("Escalones solos","mini",function(){var c=selObj();if(c){delete c.ns;commit()}},"Un escalón por cada 27 cm de largo"));
     box.appendChild(mkSeg("",[[0,"Sube →","La escalera sube hacia la derecha"],[1,"Sube ←","La escalera sube hacia la izquierda"]],o.fl?1:0,function(v){var c=selObj();if(c){if(v)c.fl=1;else delete c.fl;commit()}}));
+    box.appendChild(mkBtn("Gradas y vano","on grabrir",function(){var c=selObj();if(c)grOpen(c.id)},"Cuántos escalones, cuánto vano dejar arriba y lo que se le puede sumar al clóset"));
   }
   box.appendChild(rotBtn());
+  if(MBC&&MBC[o.t]&&MBC[o.t].asim)box.appendChild(mkBtn("Voltear","",function(){var c=selObj();if(c){if(c.fl)delete c.fl;else c.fl=1;commit()}},"Voltear como en un espejo: la punta queda del otro lado"));
   hshBtn(box);
   box.appendChild(mkTog("Imán",imanOn(),function(){imanSet(!imanOn());renderInsp()},"Imán: al arrastrarlo se pega a las paredes, a los otros muebles y al borde de las puertas"));
   box.appendChild(mkBtn("Ver pared","",function(){alzFromSel()},"Ver este mueble en su pared, de frente, con su altura"));
@@ -359,9 +374,11 @@ function obDxf(D,line,text){
     function L2(ax,ay,bx,by){var p=P(ax,ay),q=P(bx,by);line("MUEBLES",p[0],p[1],q[0],q[1])}
     var ud=UD[o.t];
     if(o.dyn)ud=o.dyn;                        // una L: su contorno de verdad
-    if(!ud||(ud.base!=="oval"&&ud.base!=="none")){L2(-hw,-hh,hw,-hh);L2(hw,-hh,hw,hh);L2(hw,hh,-hw,hh);L2(-hw,hh,-hw,-hh)}
+    var mc=MBC&&MBC[o.t];
+    if(mc&&mc.pg){var f=o.fl?-1:1,pg=mc.pg(o.w,o.h);pg.forEach(function(p,i){var q=pg[(i+1)%pg.length];L2((p[0]-.5)*o.w*f,-(p[1]-.5)*o.h,(q[0]-.5)*o.w*f,-(q[1]-.5)*o.h)})}
+    else if(!ud||(ud.base!=="oval"&&ud.base!=="none")){L2(-hw,-hh,hw,-hh);L2(hw,-hh,hw,hh);L2(hw,hh,-hw,hh);L2(-hw,hh,-hw,-hh)}
     if(o.t==="gra"){
-      var i,d=o.fl?-1:1,hl=Math.min(.25,o.w*.07);
+      var i,d=(o.fl?-1:1)*(/^\s*baja/i.test(o.n||"")?-1:1),hl=Math.min(.25,o.w*.07);
       for(i=1;i<o.ns;i++)L2(-hw+o.w*i/o.ns,-hh,-hw+o.w*i/o.ns,hh);
       L2(-d*o.w*.4,0,d*o.w*.4,0);L2(d*o.w*.4,0,d*o.w*.4-d*hl,-hl*.6);L2(d*o.w*.4,0,d*o.w*.4-d*hl,hl*.6);
     }else if(o.t==="arm"){L2(-hw,-hh,hw,hh);L2(hw,-hh,-hw,hh)}

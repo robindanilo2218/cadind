@@ -34,6 +34,7 @@ function buildTools(){
 }
 var TOOLLAYER={t120:"sym",t240:"sym",luz:"sym",sw:"sym",tab:"sym",win:"win",door:"win",wall:"wall",room:"room",dim:"dim",txt:"txt",arrow:"fle"};
 function setTool(k){
+  if(detAct()&&!/^(select|multi|txt|dim|arrow|med|pan)$/.test(k)){toast("Esta hoja es un detalle: sale sola de su nivel. Para dibujar, ve al nivel.","Ir al nivel",detIr);k="select"}
   dkqTool(k);TOOL=k;cancelAlign();imanHover=null;lupaHide();fanNote(k);lgReset(1);
   var tl=TOOLLAYER[k];
   if(tl&&(LAY.lock[tl]||LAY.hide[tl])){LAY.lock[tl]=0;LAY.hide[tl]=0;layersChanged();toast("Capa «"+layerName(tl)+"» activada para poder poner")}
@@ -56,8 +57,14 @@ function setHint(t,ms){
   e.textContent=t;e.hidden=false;
   if(ms)hintT=setTimeout(function(){if(e.textContent===t)e.hidden=true},ms);
 }
+var toastCasa=null;
 function toast(msg,act,fn){
-  var t=$("toast");t.textContent="";t.appendChild(document.createTextNode(msg));
+  var t=$("toast");
+  /* dentro de una pantalla completa (ambientes, pared, modelos…) el aviso se muestra encima, abajo */
+  if(!toastCasa)toastCasa=t.parentNode;
+  if(sdOpen){if(t.parentNode!==document.body)document.body.appendChild(t);t.classList.add("sobre")}
+  else{if(t.parentNode!==toastCasa)toastCasa.appendChild(t);t.classList.remove("sobre")}
+  t.textContent="";t.appendChild(document.createTextNode(msg));
   if(act){var b=h("button",{type:"button",text:act});b.addEventListener("click",function(){t.hidden=true;fn()});t.appendChild(b)}
   t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},act?4200:2600);
 }
@@ -75,7 +82,7 @@ function applyView(){
   var r=stageRect();if(!r.width||!r.height)return;
   var vw=r.width/view.k,vh=r.height/view.k;
   svgEl.setAttribute("viewBox",(view.cx-vw/2).toFixed(2)+" "+(view.cy-vh/2).toFixed(2)+" "+vw.toFixed(2)+" "+vh.toFixed(2));
-  wallFineSync();symZoomSync();snSync();homeSync();
+  wallFineSync();symZoomSync();snSync();homeSync();miniSync();
 }
 /* El contorno de las paredes y las rayas de puertas, ventanas y muebles se quedan finos: al acercar no engordan (a lo sumo PARED_PX en la pantalla).
    El grueso de la pared sí crece, que es su medida real. Solo cambia la pantalla: el PDF y la impresión salen igual. */
@@ -155,6 +162,7 @@ function zoomAt(f,sx,sy){
 }
 /* lo que ocupa lo dibujado. Con f, cx y cy: lo que ocuparía si se escalara f veces desde ese punto (lo que no escala, como el grueso de pared, no cambia) */
 function planBox(f,cx,cy,sinTerr){
+  if(!f&&detAct())return{x0:0,y0:0,x1:PW,y1:PH};     // una hoja de detalle se mira entera: su lámina llena el papel
   var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   function add(x,y,m){if(f){x=cx+(x-cx)*f;y=cy+(y-cy)*f}m=m||0;x0=Math.min(x0,x-m);y0=Math.min(y0,y-m);x1=Math.max(x1,x+m);y1=Math.max(y1,y+m)}
   Object.keys(S.nodes).forEach(function(k){add(S.nodes[k].x,S.nodes[k].y,WH)});
@@ -183,6 +191,7 @@ function render(){
   drawPlan(gDyn,true);
   renderOverlay();
   syncInsp();
+  miniSync();
 }
 function schedule(){if(rafId)return;rafId=requestAnimationFrame(function(){rafId=0;render()})}
 function selObj(){
@@ -200,6 +209,13 @@ function selMid(){
   if(sel.kind==="ter"){var tc=terrCentro(o.pts);return{x:tc.x,y:tc.y}}
   if(sel.kind==="esq")return esqMid(o);
   return null;
+}
+/* marca de una punta: un aro hueco, sin relleno ni punto al centro, para ver exactamente dónde termina lo que agarras.
+   u = lo que mide un píxel de pantalla en el dibujo; gr = grueso del aro en píxeles */
+function aroPunta(g,x,y,r,u,col,gr){
+  gr=gr||2.2;
+  el(g,"circle",{cx:x,cy:y,r:r,fill:"none",stroke:"#fff","stroke-width":(gr+2)*u,"stroke-opacity":.8});
+  el(g,"circle",{cx:x,cy:y,r:r,fill:"none",stroke:col||SELC,"stroke-width":gr*u});
 }
 function handlePts(){
   var o=selObj();if(!o)return[];
@@ -270,7 +286,7 @@ function renderOverlay(){
   if(fdEdit)fondoOverlay(gOv);
   if(drag&&drag.kind==="newwall"&&drag.b){
     el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":WT,"stroke-opacity":.5,"stroke-linecap":"square"});
-    el(gOv,"circle",{cx:drag.a.x,cy:drag.a.y,r:5/k,fill:SELC});el(gOv,"circle",{cx:drag.b.x,cy:drag.b.y,r:5/k,fill:SELC});
+    aroPunta(gOv,drag.a.x,drag.a.y,8/k,1/k);aroPunta(gOv,drag.b.x,drag.b.y,8/k,1/k);
     var Lm=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
     if(Lm>8||LG.on)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lgTxt(lenText(Lm)));
   }
@@ -303,8 +319,7 @@ function renderOverlay(){
   handlePts().forEach(function(p){
     if(p.mid){terrPlusMark(p);return}
     if(p.bend){var br=9/k;el(gOv,"path",{d:"M"+p.x+" "+(p.y-br)+"L"+(p.x+br)+" "+p.y+"L"+p.x+" "+(p.y+br)+"L"+(p.x-br)+" "+p.y+"Z",fill:SELC,stroke:"#fff","stroke-width":2.2/k,"stroke-linejoin":"round"});return}
-    el(gOv,"circle",{cx:p.x,cy:p.y,r:10/k,fill:"#fff",stroke:SELC,"stroke-width":2.6/k});
-    el(gOv,"circle",{cx:p.x,cy:p.y,r:3/k,fill:SELC});
+    aroPunta(gOv,p.x,p.y,12.5/k,1/k,SELC,2.4);
   });
   if(drag&&drag.kind==="move"&&drag.k==="obj")pimMarca(gOv,drag);      // guías, lo que quedó tocando y lo libre a cada lado
 }
@@ -633,6 +648,7 @@ function onUp(){
 function tapTool(p){
   var o;
   if(String(TOOL).indexOf("o:")===0){objAdd(TOOL.slice(2),p);return}
+  if(TOOL==="qc"){qcOpen(p);return}
   if(SYMX[TOOL]){
     sel=null;o=addSym(TOOL,snapTo(p.x,5),snapTo(p.y,5));commit();lgFreshSym(o);
     toast(computeRefs()[o.id]+" agregado","Deshacer",undo);return;
@@ -836,7 +852,8 @@ function moveSelBy(d,u){
   var o=selObj();if(!o||!moveOk(sel.kind,o,d))return false;
   var v=dirVec(d),dx=v[0]*u,dy=v[1]*u,k=sel.kind;
   if(k==="sym"||k==="txt"||k==="obj"){o.x=r1(o.x+dx);o.y=r1(o.y+dy)}
-  else if(k==="dim"){o.x1=r1(o.x1+dx);o.y1=r1(o.y1+dy);o.x2=r1(o.x2+dx);o.y2=r1(o.y2+dy)}
+  else if(k==="dim"||k==="pipe"){o.x1=r1(o.x1+dx);o.y1=r1(o.y1+dy);o.x2=r1(o.x2+dx);o.y2=r1(o.y2+dy)}
+  else if(k==="ter"){o.pts=o.pts.map(function(q){return[terrR(q[0]+dx),terrR(q[1]+dy)]})}
   else if(k==="win"){var q=winVals(o);setWinVals(o,q.from+(q.horiz?dx:dy),q.len)}
   else if(k==="wall"){
     var g=wallGeom(o),a=dx*g.nx+dy*g.ny;
@@ -849,6 +866,14 @@ function nudge(d){
   var cm=parseCm(adjAmt);
   if(cm==null||!(cm>0)){toast("Escribe cuánto mover: "+unNudgeEj());return}
   if(moveSelBy(d,cm*S.ppm/100)===false)toast("No se puede mover más en esa dirección");
+}
+/* flechas del teclado, en lo elegido: un paso es 1 cm (1 pulgada si el plano va en pies); con Ctrl, Cmd o Mayús son 10 pasos */
+function kbPaso(){return unSmall()==="in"?2.54:1}
+function kbCm(e){return kbPaso()*(e.ctrlKey||e.metaKey||e.shiftKey?10:1)}
+function kbMover(d,cm){
+  var u=cm*S.ppm/100,v;
+  if(ms){v=dirVec(d);msApply(msSnapshot(),v[0]*u,v[1]*u);if(commit())ensureVisible();return}
+  if(moveSelBy(d,u)===false)toast(sel.kind==="wall"?"Esa pared solo se mueve de lado a lado de su línea":(sel.kind==="win"?"Las puertas y ventanas se mueven a lo largo de su pared":"No se puede mover más en esa dirección"));
 }
 function setSelRot(deg){
   var o=selObj();if(!o||(sel.kind!=="sym"&&sel.kind!=="txt"&&sel.kind!=="obj"))return;
@@ -1035,6 +1060,7 @@ function renderInspBase(){
       inspRefs.ang=mkNum(angTxt(an0),function(n){angApply(n)},"Ángulo de la pared en grados, de 0 (arriba) a 360 en el sentido del reloj","ang");
       box.appendChild(h("label",{class:"f"},["Ángulo (°)",inspRefs.ang]));
       if(angOff(an0)>.05)box.appendChild(mkBtn("Enderezar","",function(){angApply(angStraight(selObj()))},"Dejar la pared en el ángulo recto más cercano"));
+      if(endCuenta())box.appendChild(mkBtn("Enderezar todas","",endBoton,"Dejar derechas y alineadas todas las paredes casi derechas, con lo que tienen pegado"));
     }
     var cb=mkTog("Calibrar",!!calib,function(){calib=!calib;renderInsp()},"Calibrar: escribir cuánto mide en realidad esta pared","");
     box.appendChild(cb);
@@ -1090,11 +1116,11 @@ function showTab(which){
   if(listOn)refreshList();else{applyView();render()}
 }
 function closeMenu(){$("menu").hidden=true}
-var resetArmed=false,blankArmed=false;
+var resetArmed=false;
 function openMenu(){
   var m=$("menu");
   if(!m.hidden){m.hidden=true;return}
-  m.textContent="";resetArmed=false;blankArmed=false;
+  m.textContent="";resetArmed=false;
   function item(txt,fn,keep,tk){var b=h("button",{type:"button",text:txt});if(tk&&tkSuf(tk))b.title=txt+tkSuf(tk);b.addEventListener("click",function(){if(!keep)closeMenu();fn(b)});m.appendChild(b);return b}
   item("Buscar una función…",function(){openBuscar()},0,"buscar");
   item("Guardar y abrir…",function(){openArchivo()},0,"guardar");
@@ -1102,6 +1128,7 @@ function openMenu(){
   item("Compartir…",function(){openCompartir()});
   item("Cotización…",function(){openCotizar()});
   item("Vista previa e imprimir…",function(){openVista()});
+  item("PDF completo (todo)…",function(){openPdfTodo()});
   if(DL||!dlAsked)item("Guardar PDF (plano y lista)",function(){exportPDF()});
   else m.appendChild(h("div",{class:"st",text:"Para el PDF, pídeselo a Claude en el chat y te lo manda."}));
   item("Medidas para dibujar (CAD)",function(){listMode="meas";showTab("list")});
@@ -1118,8 +1145,11 @@ function openMenu(){
   item("Diseñar símbolos y muebles…",function(){sdOpenLib()});
   item("Despiece de muebles del plano…",function(){sdOpenPlanDz()});
   item("Materiales y precios…",function(){matOpen()});
+  item("Ambientes: 3D, paredes, piso y cielo…",function(){ambOpen()});
+  item("Armar un ambiente tocando puertas…",function(){armOpen()});
   item("Cuartos y pintura…",function(){roomsDlg()});
   item("Terreno (linderos)…",function(){openTerreno()});
+  item("Guía de medidas (compacta, normal, amplia)…",function(){medAbrir()});
   item("Máquinas y gabinetes…",function(){openMaquinas()});
   item("Diagnóstico de máquinas…",function(){openDiag()});
   item("Normas y cálculos (NEC, NFPA)…",function(){openNormas()});
@@ -1132,10 +1162,7 @@ function openMenu(){
   item("Versiones guardadas…",function(){openVersions()});
   item("Abrir plano de un archivo (.json)",function(){pickPlanFile()});
   item("Copia del plano (.json)",function(){openBackup()});
-  item("Plano en blanco",function(b){
-    if(!blankArmed){blankArmed=true;b.textContent="Toca otra vez para confirmar";b.style.color="#b3141f";return}
-    closeMenu();newBlankPlan();
-  },true);
+  item("Plano nuevo en blanco",function(){planoNuevo()});
   item("Volver al plano de ejemplo",function(b){
     if(!resetArmed){resetArmed=true;b.textContent="Toca otra vez para confirmar";b.style.color="#b3141f";return}
     closeMenu();replacePlan(planoEjemplo(),"Plano de ejemplo restaurado");
@@ -1161,6 +1188,8 @@ function openHelp(){
     li("Flechas que señalan solas: ","cuando varios símbolos no caben en la vista (se encimarían), se separan un poco de su punto: cada uno sale aparte, suelto y sin círculo, con su número y una flecha larga y delgada, gris oscuro, recta, con una Z suavizada (una S) hacia las tres cuartas partes y su punta en el punto exacto (como en los planos de piezas). Acércate y se van solas; tocar el símbolo separado es tocarlo de verdad (elegirlo o moverlo). En ⋯ › Ajustes › «Flechas que señalan solas» las pones en «Automáticas» o «Apagadas», y la forma de la flecha en «Z suave», «Rayo» o «Recta». El tablero y el medidor se dibujan siempre pegados a la pared, por el lado de adentro del cuarto, nunca encima de ella (su punto exacto no cambia). No salen en el PDF."),
     li("Ventanas y puertas: ","toca «Ventana» o «Puerta» abajo y luego una pared. Con la abertura elegida cambias el tipo (ventana, ventana fija, puerta, puerta corrediza o hueco sin puerta), su ancho, su alto y, en las ventanas, el antepecho (del piso al borde de abajo del vidrio). En una puerta, «Abre al otro lado» y «Bisagra al otro lado» le cambian el giro; se dibuja con su arco. Esas medidas son las que descuentan la pintura de cada cara de pared."),
     li("Cuartos y pintura: ","toca «Cuarto» abajo y luego dentro de un cuarto cerrado: le pones nombre y ves su área, perímetro, volumen, cada cara de pared con lo que hay que pintar (pared menos puertas y ventanas) y el techo. Un cuarto exterior (patio, balcón) no cuenta techo. En el menú, «Cuartos y pintura» junta todos con las manos y lo que rinde un galón. Si eliges con «Varias» todas las paredes de un cuarto, su nombre y los muebles de adentro se mueven, giran y copian con ellas."),
+    li("Ambientes: ","menú ⋯ › «Ambientes» (o abajo, en obra civil). Cada cuarto se ve en planta, en 3D y pared por pared, eligiendo a qué profundidad se ven los muebles; en baños y dormitorios hay modelos según dónde está la puerta; y en «Piso», «Cielo» y «Block» eliges las medidas y salen las cantidades (también en la Lista)."),
+    li("Armar un ambiente rápido: ","menú ⋯ › «Armar un ambiente»: elige el tipo y el ancho × largo, toca los + donde van puertas y ventanas y, para pegarlo a otro, toca el nombre de la pared (Fondo, Izquierda…)."),
     li("Armar un cuarto: ","menú ⋯ › «Machotes y cuartos» › «Armar un cuarto». Escribe el nombre, el ancho × largo y el alto del techo; elige si las medidas son «Por dentro» (lo que mides con la cinta) o «De eje a eje», y marca «Exterior» si no lleva techo. Con «+ Puerta» o «+ Ventana» sumas cada abertura: la pared (arriba, abajo, izquierda o derecha), desde dónde empieza (vacío = centrada), ancho, alto y antepecho; en las puertas, hacia dónde abre y de qué lado va la bisagra. Se arma todo de una vez, en un lugar libre de la hoja, y si dos aberturas se montan te avisa antes de dibujar."),
     li("Gradas y muebles: ","en «Más» hay una sección de gradas, cocina, baño, lavandería, dormitorio y sala (cama, closet, sofá, estufa, refrigerador, inodoro, ducha…). Toca el que quieras, toca el plano y escribe su largo y ancho; se mueve con el dedo, se gira, se duplica y se acomoda con «Ajustar». Las gradas llevan escalones y la flecha de subida. No salen en la lista de materiales, pero sí en «Medidas para dibujar» y en el DXF."),
     li("Dos dedos: ","acercan y alejan el plano. Un dedo lo desplaza."),
@@ -1182,8 +1211,8 @@ function openHelp(){
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Barra mínima (celular y ordenador): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). En el ordenador (pantallas de 700 px o más) es la misma pero más extendida: queda centrada, con el nombre bajo cada icono y más atajos; ahí haces clic en el icono (o lo arrastras hacia arriba), la rueda del ratón corre la tira de lado a lado y Esc la esconde. Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos en el celular y nueve en el ordenador, según lo ancho de la pantalla); esos se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba. La primera abre de una vez con «Mover» (cuánto escribes, flechas, a la pared, alinear y girar) y, en paredes, ventanas, muebles y medidas, también los cuadros de medida (largo, ángulo y el texto de la medida). Las otras páginas: Pieza (tipo, nombre y datos), Tamaño (en los símbolos), Estilo (colores y formas), Altura y Recorrido. Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
-    li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir»: un archivo .json, una versión guardada, el texto de una copia, o empezar de nuevo con un plano en blanco o el de ejemplo. Tu plano ya se guarda solo; esto es para sacar copias y volver a versiones."),
-    li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería, U o E los muebles con despiece y Mayús + U (o Mayús + E) los que no llevan despiece, como cama, sofá, closet o refri (se abre un buscador: escribes el nombre, ↑ ↓ eliges y Enter lo pone en el plano)… Al trazar o poner algo escribes el valor y Enter: el largo de una pared, un tubo, una medida o una flecha (4.5, 150cm, 12' 6\"), el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo) o la altura de un símbolo. Se escribe justo después de soltar o poner (un solo paso de Deshacer) y, con pared, tubo, medida y flecha, también con el botón apretado o tras un arrastre muy corto que solo marca la dirección. Si no escribes nada, Enter deja la pieza como quedó y termina (vuelve a Mover). Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido; Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo (si acabas de poner algo, primero Esc). Con «?» (o en ⋯ › «Teclas del ordenador…») ves todas, y al dejar el cursor sobre un botón sale una burbuja con su tecla."),
+    li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir» (es la misma ventana que «Mis planos») tiene cada cosa en su apartado: «Abierto ahora» (en verde, con su nombre), «Nuevo desde cero» (en blanco o con el ejemplo), «Guardados en este navegador», «Desde un archivo (.json)» y «Versiones guardadas». Un plano nuevo o de archivo se abre aparte y el que tenías queda guardado; abrir una versión sí reemplaza el abierto."),
+    li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería, U o E los muebles con despiece y Mayús + U (o Mayús + E) los que no llevan despiece, como cama, sofá, closet o refri (se abre un buscador: escribes el nombre, ↑ ↓ eliges y Enter lo pone en el plano)… Al trazar o poner algo escribes el valor y Enter: el largo de una pared, un tubo, una medida o una flecha (4.5, 150cm, 12' 6\"), el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo) o la altura de un símbolo. Se escribe justo después de soltar o poner (un solo paso de Deshacer) y, con pared, tubo, medida y flecha, también con el botón apretado o tras un arrastre muy corto que solo marca la dirección. Si no escribes nada, Enter deja la pieza como quedó y termina (vuelve a Mover). Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido un paso (con Ctrl, diez); Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo (si acabas de poner algo, primero Esc). Con «?» (o en ⋯ › «Teclas del ordenador…») ves todas, y al dejar el cursor sobre un botón sale una burbuja con su tecla."),
     li("Botón atrás del teléfono: ","cierra lo que tengas abierto, de a una cosa por toque, hasta llegar al plano (el diseñador, las ventanas, el menú, las capas, la lista, las barras de la barra mínima, lo elegido, la herramienta en uso y «Solo plano»). Ya en el plano avisa «Toca atrás otra vez para salir»; con otro toque seguido sales de la app. En el iPhone con la app instalada solo cierra lo abierto (ahí no hay atrás para salir)."),
     li("Vista previa de impresión: ","antes de sacar el PDF o de imprimir, menú ⋯ › «Vista previa e imprimir…» (en la barra mínima, «Guardar y abrir» › «Vista previa e imprimir…»). Ves cada hoja como saldrá en el papel, con zoom fijo: 100 % es el tamaño real del papel y «Ajustar» la mete entera en la pantalla. Abajo dice el papel y la escala del dibujo, y deja cambiar el tamaño de los símbolos en el papel (dice cuánto mide un toma en milímetros). Desde ahí guardas el PDF, lo compartes o lo imprimes."),
     li("Muebles con despiece: ","en la categoría Muebles, «Con despiece» enseña cada mueble (de fábrica o tuyo) con sus piezas, materiales y herrajes antes de ponerlo; desde ahí lo pones, lo clonas o lo editas. Arriba hay un buscador: escribes una palabra (cama, closet, cajones, bisagras…) y salen solo los muebles que la llevan en el nombre, el grupo o las piezas; no importan los acentos ni las mayúsculas, y «cajones» vale igual que «cajón» y «2» que «dos». En el ordenador, la tecla U o E abre esta pantalla con el cursor ya en el buscador: ↑ ↓ te mueven por lo que salió, Enter pone el elegido en el plano y Esc borra lo escrito (otro Esc cierra). Mayús + U (o Mayús + E) abre lo mismo para los muebles sin despiece: cama, sofá, closet, refri, estufa, inodoro, gradas… Los que van en el piso traen su zócalo (con su alto, que se cambia), y cada herraje (tornillos, bisagras, correderas) lleva su precio y su tienda. En un mueble ya puesto, «Clonar y editar» hace una copia para esta pieza y la abre en el diseñador, sin tocar el original. «Diseñar» abre el diseñador en blanco."),
@@ -1195,13 +1224,13 @@ function openHelp(){
     li("Calibrar, ángulo y cotas: ","con una pared elegida, «Calibrar» te deja escribir cuánto mide en la realidad: o se estira el dibujo entero hasta esa medida (la hoja puede crecer) o solo cambia la escala y los números, como elijas en «Al calibrar». En «Ajustar» está la fila «Ángulo»: «Enderezar» la deja en el ángulo recto más cercano, «⊥ a la vecina» la pone perpendicular a otra y «Gira desde el 1/2» elige desde qué punta gira. Una cota se mide de eje a eje, por fuera o por dentro de las paredes; si sabes el grueso real, escríbelo en «Grueso de pared»."),
     li("Capas: ","el botón «Capas» (arriba a la derecha del plano; con la barra mínima, en la píldora de arriba, junto a Hojas) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),
     li("Versiones: ","en el menú, «Versiones guardadas» guarda el plano con un nombre y lo abre después. Todo se guarda solo."),
-    li("Machotes: ","en el menú, «Machotes y cuartos». Ahí está «Armar un cuarto» (mira el punto de abajo). Lo que elijas con «Varias» (o todo el plano, si no eliges nada) lo guardas con un nombre y después lo pones en cualquier plano, las veces que quieras; si elegiste todas las paredes de un cuarto, también se guardan su nombre y sus muebles. «Plano en blanco» (en el menú) empieza de cero."),
+    li("Machotes: ","en el menú, «Machotes y cuartos». Ahí está «Armar un cuarto» (mira el punto de abajo). Lo que elijas con «Varias» (o todo el plano, si no eliges nada) lo guardas con un nombre y después lo pones en cualquier plano, las veces que quieras; si elegiste todas las paredes de un cuarto, también se guardan su nombre y sus muebles. «Plano nuevo en blanco» (en el menú, o en Guardar y abrir › Abrir) empieza otro sin tocar el que tienes."),
     li("Símbolos y muebles propios: ","menú ⋯ › «Diseñar símbolos y muebles…». Con «＋ Nuevo» dibujas un símbolo (formas sobre una cuadrícula, con lupa) o un mueble con sus medidas reales, lo guardas en tu biblioteca y sale en «Más» para ponerlo en el plano; «Exportar» e «Importar» pasan un símbolo o toda la colección en un archivo .json. Un mueble puede llevar despiece: cada pieza con su medida, material y canto, y los herrajes (bisagras, correderas…). «Despiece de los muebles del plano» saca la lista de piezas para cortar, numeradas, por mueble o todo junto, y el CSV para Excel; «Ver cómo se cortan» dibuja cada lámina con las piezas, el canto, los sobrantes y los cortes de sierra, y «Para el optimizador» copia la lista en milímetros para teclearla en un optimizador de cortes en línea. «Guía de estándares» trae las medidas, cantos y reglas de armado más usadas. En «Más» › «Gradas y muebles» › «Muebles con despiece» hay 15 módulos ya armados (gabinetes, torre de horno, ropero, cajonera, escritorio, mueble de TV, de baño…), con botones de ancho y «Fila de módulos…» para poner varios pegados de una vez."),
     li("Tubería de agua y drenaje: ","en «Más» (se llama «Tubo» mientras la usas) elige agua fría, agua caliente, drenaje (WC y aguas grises), drenaje pluvial o ventilación, escoge el diámetro y arrastra de punta a punta. Se pega a las puntas de otros tubos, a las esquinas y a los símbolos de agua (cisterna, caja de registro, bajante…); si empiezas en medio de otro tubo del mismo tipo, sale una derivación. Los drenajes llevan pendiente (1 a 4 %) y una flecha hacia donde corre el agua. Toca un tubo para cambiar su tipo, diámetro o largo, invertirlo, duplicarlo o borrarlo. Cada tipo se oculta por separado en «Capas», y en la lista salen los metros, codos y tees; también en el PDF y en el DXF. «Metros de tubería…» resume todo por diámetro."),
     li("Acometida y cargas: ","en la Lista, pestaña «Cargas», están la carga de cada circuito, su caída de tensión y la acometida. Pon el símbolo «Medidor» (en «Más») donde va el medidor principal; escribe en «Cargas» (o en la barra del medidor) cuántos metros hay del transformador de la calle al medidor y si el cable es de cobre o aluminio. Sale el cable que aguanta la pastilla principal sin pasar del 2 % de caída, el tubo del medidor al tablero y la caída total hasta la toma más lejana (lo recomendado es no pasar del 5 %). También va al PDF y a la lista de materiales."),
     li("Terreno (linderos): ","Obra civil › «Terreno» (o menú ⋯ › «Terreno (linderos)…»). Escribe el frente y el fondo y se dibuja el lote con línea de punto y raya, el largo de cada lado, su nombre y el área (con las varas² si usas metros). Tócalo por su línea o su nombre para arrastrar las esquinas, o el «+» del medio de un lado para agregar una esquina. En «Esquinas y lados…» escribes a cuánto está cada esquina del 0,0 de la hoja (con signo menos si queda antes del papel) y el largo y el ángulo de cada lado. Puede ser más grande que la hoja: lo que sale del papel se ve con una hoja más grande o a otra escala, y «Que quepa todo» pone la hoja a la escala redonda más grande en la que entran el terreno y el dibujo (las medidas no cambian). Tiene su capa «Terreno», sale en el PDF, en Medidas para CAD y en el DXF (capa TERRENO)."),
     li("¿Cabe el tablero?: ","elige el tablero y escribe el ancho, el alto y el fondo de su caja (página «Cabe» o botón «¿Cabe?»). Te dice si cabe en la pared (el hueco libre entre esquinas, puertas y ventanas), bajo el techo, con el interruptor más alto a 2.0 m o menos (NEC 240.24) y con el espacio libre de 0.9 × 0.76 m al frente (NEC 110.26). En el plano, el tablero elegido muestra lo que ocupa en la pared (verde si cabe, rojo si no) y el espacio de trabajo con línea punteada. «Acomodar» lo corre por la pared hasta donde quepa."),
-    li("Dos planos a la vez: ","abre la página en otra pestaña (o ventana) del navegador y esa pestaña trabaja su propio plano, guardado aparte: lo que hagas en una no cambia la otra. La primera pestaña es el plano 1; las demás empiezan en blanco (plano 2, 3 y 4) y se acuerdan de lo suyo al cerrarlas. El nombre del proyecto (Guardar y abrir) sale en la pestaña del navegador. Las versiones, los machotes y los precios sí son comunes a todos los planos. La nube guarda solo el plano 1. «Mis planos» (la ficha de arriba o el botón Plano N de la barra) lista los de este aparato: el que dice «Abierto aquí» es el de esta pestaña; toca otro para elegirlo y verás qué puedes hacer: «Pasar a este plano» cambia esta pestaña a él (el de ahora queda guardado), «Abrir en otra pestaña» deja abiertos los dos, y «Ver al lado» solo muestra sus hojas junto a las de este plano."),
+    li("Varios planos: ","en este aparato caben hasta nueve. Un plano nuevo (en blanco, de ejemplo o de un archivo) no pisa el que tienes: queda cada uno por su lado y la app vuelve a abrir el último que usaste. «Mis planos» (la ficha de arriba o el botón Plano N de la barra) los lista: «Abrir» cambia a ese (el de ahora queda guardado); en «Más opciones» están «Abrir en otra pestaña» (quedan los dos abiertos), «Ver al lado» (solo muestra sus hojas junto a las de este plano), su copia y borrar. La nube guarda solo el plano 1: de los otros saca su copia (.json). Las versiones, los machotes y los precios son comunes a todos."),
     li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla, elegir su escala o el tamaño del papel (carta, doble carta, grande…); cada hoja tiene su propia escala. La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
     li("Machote con IA: ","menú ⋯ › «Machote con IA». Copia las instrucciones, pégalas en tu chat con la IA junto con la foto del plano y pega aquí el JSON que te devuelva. Cada cuarto puede traer su nombre, medidas, techo, sus puertas y ventanas por pared (con ancho, alto, antepecho, hacia dónde abre y bisagra) y dónde va su nombre; también muebles (sueltos o en fila contra una pared; los módulos como gabinetes, cajoneras, clósets, camas, mesas y la cocina en L vienen con su despiece, su material y sus parámetros), gradas, símbolos con sus datos (altura, motores, tablero), tuberías, terreno, acometida y varios niveles. Las instrucciones que copias ya traen la lista de módulos y de materiales con un ejemplo, para que la IA arme el JSON igual. Se abre como plano nuevo y puedes tocar Deshacer. «Probar con el ejemplo» te enseña el formato."),
     li("Que la IA cambie o revise tu plano: ","en la misma pantalla, «Tu plano → la IA»: escribe lo que quieres y toca «Descargar archivo» o «Compartir». Adjunta el .json en tu chat y escribe «Sigue las instrucciones del archivo». Pega (o abre) lo que te responda: primero ves lo que se agrega, cambia y borra; «Aplicar cambios» lo pone y «Deshacer» lo quita. La app no usa IA ni internet."),
@@ -1273,7 +1302,7 @@ function openBackup(){
   function tryLoad(text){
     var st=parsePlanText(text);
     if(!st){say(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
-    d.hidden=true;replacePlan(st,"Plano abierto");bkHecha();
+    d.hidden=true;abrirAparte(st,"archivo");
   }
   var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
   fi.addEventListener("change",function(){
@@ -1297,7 +1326,7 @@ function openBackup(){
     h("div",{class:"acts l"},[bFile]),
     inp,
     h("div",{class:"acts l"},[bLoad]),
-    h("p",{class:"fine",text:"Al abrir una copia se reemplaza el plano de ahora. Si te equivocas, toca Deshacer."}),
+    h("p",{class:"fine",text:"La copia se abre aparte: el plano de ahora queda guardado en este navegador."}),
     msg,
     h("div",{class:"acts"},[mkBtn("Cerrar","",function(){d.hidden=true})])
   ]));
@@ -1317,7 +1346,7 @@ function pickPlanFile(){
       rd.onload=function(){
         var st=parsePlanText(String(rd.result));
         if(!st){toast(FACIL.err||"Ese archivo no es una copia de este editor. Tiene que ser el .json que sale de «Copia del plano».");return}
-        replacePlan(st,"Plano abierto");bkHecha();
+        abrirAparte(st,"archivo");
       };
       rd.onerror=function(){toast("No se pudo leer el archivo.")};
       rd.readAsText(f);
@@ -1341,11 +1370,9 @@ function bindKeys(){
     if(mod&&e.key.toLowerCase()==="y"){e.preventDefault();redo();return}
     if(e.key==="Delete"||e.key==="Backspace"){if(sel){e.preventDefault();deleteSel()}else if(ms){e.preventDefault();msDelete()}return}
     if(e.key==="Escape"){selectObj(null);setTool("select");closeMenu();return}
-    var o=selObj(),st=e.shiftKey?25:5;
-    if(o&&(sel.kind==="sym"||sel.kind==="txt")&&e.key.indexOf("Arrow")===0){
-      e.preventDefault();
-      if(e.key==="ArrowLeft")o.x-=st;if(e.key==="ArrowRight")o.x+=st;if(e.key==="ArrowUp")o.y-=st;if(e.key==="ArrowDown")o.y+=st;
-      commit();
+    var o=selObj(),dir={ArrowLeft:"l",ArrowRight:"r",ArrowUp:"u",ArrowDown:"d"}[e.key];
+    if(dir&&!e.altKey&&(ms||(o&&/^(sym|txt|obj|dim|win|wall|pipe|ter)$/.test(sel.kind)))&&!($("dlg")&&!$("dlg").hidden)){
+      e.preventDefault();kbMover(dir,kbCm(e));
     }
   });
 }

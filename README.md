@@ -18,6 +18,7 @@ Todo lo de `cad` y lo de Plano Pro en una sola app: https://planopro.crgm.system
 - La primera vez que abres la app sale una casa de ejemplo de cuatro niveles, con luminarias, tomas, 240 V, tableros, medidor y recorrido ya armados, para ver cómo queda un plano terminado. Para volver a ella, menú ⋯ › «Volver al plano de ejemplo»; el aparato que ya tiene un plano guardado lo conserva
 - Pones tomas, luces, interruptores, tablero, AC y más símbolos sobre el plano
 - Cuartos ya armados (baño, cocina, dormitorio, sala-comedor, lavandería) y tablero con medidor, según la norma
+- Armas un ambiente tocando puertas y ventanas, y lo ves uno por uno en planta, 3D y pared por pared, con su piso, cielo y block
 - «Revisar» compara el plano con el NEC y arregla lo que falta
 - Cotización para el cliente en PDF o por WhatsApp, con tu mano de obra, materiales e IVA
 - Buscador de funciones (la lupa, Ctrl + K o /) y «Primeros pasos» la primera vez
@@ -106,6 +107,100 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 ---
 
+## Armar un ambiente tocando puertas y ventanas
+
+- «Armar» abajo en obra civil (o «Tocando puertas y ventanas» junto a «Armar un cuarto»)
+- Eliges qué es (baño, dormitorio, cocina, sala, comedor, pasillo, gradas, lavandería, sala-comedor, estudio, vestidor, bodega, cochera, porche, terraza, patio, local u otro) y escribes ancho y largo
+- Tocas un «+» en la pared donde va la puerta o la ventana (a la izquierda, al centro o a la derecha); tocando una ya puesta le cambias las medidas, el giro o la quitas
+- Puedes pegarlo a un ambiente que ya está: eliges cuál, de qué lado y cómo va alineado; la pared se comparte
+- En la tarjeta de un cuarto, «↑ Arriba», «← Izquierda», «→ Derecha» y «↓ Abajo» pegan el siguiente por ese lado; si el de al lado está chueco, primero lo endereza
+- El nuevo calza solo: si una pared queda a menos de 20 cm se pega a ella, y si no cabe entero se recorta al espacio libre (lo avisa antes de ponerlo)
+- Si al lado hay un espacio ya cerrado y sin nombre, «Ocupar todo el hueco» lo llena
+- «Poner en el plano» lo deja armado, abre su vista y queda listo para pegar el siguiente; se puede deshacer
+
+---
+
+## Armar varios de una lista (toda una planta de un golpe)
+
+- «Armar» › «Armar varios de una lista»
+- Un renglón por fila de la casa, de atrás hacia adelante; en cada renglón, de izquierda a derecha, separados por coma: `nombre ancho x fondo`
+- Sin ancho ocupa lo que sobre; dos apilados en la misma columna se separan con « / »: `Gradas x 4' / Clóset`
+- «Gradas sube izquierda», «derecha», «arriba» o «abajo» para escoger hacia dónde suben
+- Se ve el dibujo mientras escribes; «Armar todo» pone paredes, puertas, ventanas, medidas, muebles, luces y tomas
+- En el nivel de arriba: «Copiar la del nivel de abajo» y cambias solo lo distinto; «Ver un ejemplo» escribe la casa de ejemplo según el piso
+
+---
+
+## Gradas y vano (cuánto dejar abierto en la losa)
+
+- En las gradas: «Gradas y vano» (en el panel de la pieza o en «Ambientes»)
+- Dice cuántas contrahuellas y huellas, y dibuja el corte de lado
+- Se puede techar sobre las gradas solo hasta donde quede libre la altura para la cabeza; el resto es el vano
+- Con una tarima en el clóset de arriba se gana bastante más que a ras del piso
+- «Sumar al clóset» pasa esa parte al clóset de al lado, pone la tarima y marca el vano
+- Es una guía: confirma en obra antes de fundir la losa
+
+---
+
+## Ver la casa completa (pisos, fachadas, cortes y techo)
+
+En la barra de hojas, «⌂ Casa» abre las hojas de toda la casa, solo para mirar, armadas con todos los niveles:
+
+- **Pisos**: cada nivel por separado, como casa de muñecas, con el techo arriba. Paredes bajas, o completas y transparentes.
+- **Fachadas**: la casa vista desde afuera: frente, atrás, izquierda y derecha.
+- **Cortes**: la casa partida de lado y de frente, con losas, vanos de las gradas, alturas y el nivel de cada piso. Con ◄ ► se mueve el corte; la plantita de abajo dice por dónde va. «+ Guardar corte» lo deja como hoja aparte (todos los que hagan falta) y «Quitar» lo borra.
+- **Techo**: losa, una, dos o cuatro aguas (es el mismo de «Ambientes» › «Techo»).
+- **PDF** guarda todas las hojas de una vez.
+
+Los niveles se ordenan de abajo arriba: primero los que se llaman «Sótano» y después como están las hojas.
+
+## Lo que trae cada ambiente
+
+- Con «Con muebles, luz, interruptor y tomas» encendido, cada tipo llega con lo suyo
+- Gradas: la flecha de subida y un interruptor de 3 vías en cada punta; el pasillo largo, igual, y una toma
+- Cochera: carro, bicicleta y tomas GFCI
+- Sala-comedor: sofá frente a la tele y la mesa con sus sillas
+- Porche, terraza y patio: van como exterior, con su frente abierto
+- Son un punto de partida: cada pieza se mueve, se cambia o se quita
+
+---
+
+## Ambientes: ver uno por uno
+
+- «Ambientes» abajo en obra civil, en el menú ⋯, o tocando un cuarto › «Ver ambiente»
+- **Planta**: el cuarto solo, con sus muebles para moverlos. En baños y dormitorios, «Modelos» propone varias distribuciones según la puerta; lo demás que tenías en el cuarto se respeta
+- **3D**: vista isométrica, con «Girar»
+- **Paredes**: las paredes de frente, cada una con el ambiente que tiene al otro lado. «Profundidad» dice hasta dónde se ven los muebles (30 cm, 50 cm, 1 m, 2 m, todo, o en pies) y «Muebles» elige cuáles salen en cada pared
+- **Piso**: medida de la cerámica, junta y por dónde empieza; sale dibujado el reparto, piezas enteras y cortadas, cajas, pegamento y sisa
+- **Cielo**: cielo falso de 61×61 o 61×122, o tabla yeso, con sus planchas y perfiles
+- **Block**: de qué es cada pared (block, tabla yeso o no contar) y cuántos blocks, cemento y arena salen
+- Lo de piso, cielo y block aparece en la Lista, en «Obra», para ponerle precio. Son cantidades aproximadas para comprar
+
+---
+
+## Ambientes: muebles, paredes internas y áreas
+
+- «+ Agregar muebles»: unas 145 piezas por grupos, con buscador («sofá 3», «cocina en L», «mesa de noche»)
+- Tocas una pieza y la arrastras, la corres de 10 en 10 cm, la giras, la pegas a la pared, cambias sus medidas, la duplicas o la quitas
+- «+ Pared interna»: divide el ambiente con una pared, un tabique, media pared o un mueble divisor, con su paso
+- Cada ambiente se marca como área «Común» o «Privada», o «Sin marcar»; «Marcar según el nombre» lo hace de una vez
+
+---
+
+## Acomodar muebles
+
+- En «Ambientes» › «Planta», «Acomodar muebles» ordena lo que hay en el cuarto según su tipo: la cabecera contra una pared, el sofá frente a la tele, estufa, lavadero y refrigeradora en triángulo, el inodoro con su espacio
+- Deja libre el giro de la puerta, no tapa ventanas con muebles altos y busca que se llegue caminando a cada cosa
+- «Otra forma» prueba hasta cuatro acomodos; «Atrás» regresa a como estaba
+- «Ver paso» pinta en verde por dónde se camina
+- Abajo sale lo que está mal (se encima, estorba la puerta, falta espacio al frente); tocar un aviso elige esa pieza
+- «Para ordenarlo mejor» avisa, aunque muevas las piezas a mano, cuando no se cumple una regla de orden (cabecera contra pared y sin ventana, mesas de noche, inodoro frente a la puerta, ducha al fondo, estufa y refri, triángulo de la cocina, tele y sofá, mesa de centro, comedor). No son errores: son consejos
+- «Paso para caminar»: 60, 75 o 90 cm
+- «Cómo va organizado este cuarto» explica las reglas
+- Si no cabe todo, pone lo que puede y avisa qué falta
+
+---
+
 ## Puertas y ventanas
 
 - «Ventana» o «Puerta» abajo, y toca una pared
@@ -129,24 +224,61 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 ---
 
-## Techo a una o dos aguas: cómo se pone
+## Techo a una, dos o cuatro aguas: cómo se pone
 
-- En la ventana de cada cuarto: «Forma del techo» → Plano, A una agua o A dos aguas
+- En la ventana de cada cuarto: «Forma del techo» → Plano, A una agua, A dos aguas o A cuatro aguas
 - Una agua: dices cuál borde es el bajo (arriba, derecha, abajo o izquierda), cuánto mide ahí y cuánto en el borde alto
 - Dos aguas: dices hacia dónde corre la cumbrera, cuánto miden los aleros y cuánto la cumbrera, en el centro
+- Cuatro aguas: el techo sube desde los cuatro bordes; solo dices el alto de los aleros y el de la cumbrera
 - Un dibujito del cuarto visto desde arriba marca el borde bajo en azul, el alto en naranja y las flechas hacia donde sube el techo
 - El nombre del cuarto en la hoja lleva una línea «techo 2.4 a 3.6 m»
 - Un cuarto exterior no ofrece forma de techo; «Plano» deja todo como estaba
 
 ---
 
-## Techo a una o dos aguas: qué cambia
+## Techo inclinado: qué cambia
 
 - El alto sube parejo de un borde al otro (o de los aleros a la cumbrera): cada punto del cuarto y cada cara de pared usan su alto
 - Cambian el volumen, la pintura (el techo inclinado es más grande que su planta) y lo que le quitan las ventanas que pasan del techo
 - Cambia el recorrido: las bajadas del tablero, de interruptores y de cajas se miden hasta el techo de ese punto, y el tubo suma lo que sube o baja con la pendiente
 - Las luces y cajas de techo quedan a la altura del techo de su punto, y «¿Cabe el tablero?» también usa ese techo
 - Lo que está fuera de esos cuartos sigue con el alto de siempre (Recorrido › parámetros)
+
+---
+
+## Cuántas láminas lleva el techo
+
+- «Techo» abajo en obra civil, «Ambientes» › «Techo», o en un cuarto › «Láminas de este techo»
+- Se elige «Toda la casa» o solo un ambiente, y la forma: 1 agua, 2 aguas, 4 aguas o terraza
+- Sale el número de láminas por largo, el capote, las costaneras, los tornillos y un dibujo visto desde arriba
+- Se cambia el alero, la pendiente, hacia dónde cae el agua, el tipo de lámina (ondulada, troquelada u otro ancho) y los largos que consigues, o «A la medida»
+- Terraza: concreto, cemento, arena, piedrín y varillas de la losa
+- Con «Precio de referencia» sale cuánto es, y «Sumar este techo a la Lista» lo pone en la Lista de materiales
+- En «Solo» un ambiente, la forma y la pendiente son las de ese cuarto y también cambian su techo
+- Son cantidades aproximadas sobre un rectángulo: una casa en L se suma por partes, y una losa la tiene que calcular quien sepa
+
+---
+
+## Editar o mover un ambiente
+
+- En un cuarto o en su vista de «Ambientes», «Editar o mover»
+- Cambias el nombre, el ancho, el largo, las puertas y las ventanas, y «Guardar cambios»
+- Al cambiar una medida se corre la pared entera, con quien la comparta y con lo que tenga pegado; eliges cuál se corre (de entrada, la que no comparte)
+- También desde el plano: al tocar la medida de un cuarto sale «Ancho de…» o «Largo de…» para escribirle el nuevo
+- Para moverlo, tocas junto a cuál va y eliges «Arriba», «Abajo», «Izquierda» o «Derecha», y cómo va alineado
+- Al moverlo se lleva sus muebles, luces, tomas, textos y paredes internas; las paredes que compartía se quedan
+- Si ninguna puerta da al de al lado, ofrece «Pasar la puerta a esa pared», y avisa si algo se monta
+- Sirve para cuartos rectangulares; los demás se acomodan arrastrando paredes o con «Varias»
+- «Atrás» lo regresa
+
+---
+
+## Mini mapa
+
+- Al acercar el plano sale un plano chiquito arriba a la izquierda: el recuadro naranja es lo que estás viendo
+- Tocarlo o arrastrar en él te lleva a ese lado
+- En «Ambientes» marca en azul el cuarto en el que estás, y tocando otro pasas a él
+- La × lo apaga; se vuelve a prender en «Ajustes» › «Mini mapa»
 
 ---
 
@@ -237,6 +369,15 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 ---
 
+## Paredes derechas y alineadas
+
+- En la tarjeta de un cuarto, «Enderezar paredes»; en una pared, «Enderezar todas»
+- Pone derechas las que están chuecas, alinea las que casi van en la misma línea (o se montan por su grosor) y quita las puntitas que sobran; puertas, ventanas, muebles, símbolos y medidas se van con ellas
+- Avisa cuántas paredes cambió y se puede deshacer
+- «Revisar» también lo señala
+
+---
+
 ## Medir con precisión
 
 - Medida: el imán pega la punta a esquinas, bordes y centros de puertas y ventanas; un círculo verde dice a qué
@@ -262,7 +403,7 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 - Arriba, otra píldora opaca con Atrás, Adelante, Hojas (también deslizándola hacia abajo), Lista y el menú ⋯
 - La tarjeta de la pieza queda arriba de la barra, sin encimarse
 - Sin columna de botones a la derecha en la barra mínima: Acercar, Alejar, Ver todo, Origen 0,0, Cuadrícula y Tam. fijo están en la tira del engranaje (la tira se queda abierta al acercar, alejar, cuadrícula y tamaño fijo); solo se asoma «Volver a la hoja» cuando te sales de la hoja, y las tarjetas y la píldora usan todo el ancho
-- «Guardar y abrir» (arriba a la derecha de la barra mínima, un disquete; en la barra completa es el primer renglón del menú ⋯): una sola ventana con dos pestañas. Guardar: una versión con nombre, el archivo .json (o su texto), vista previa e imprimir y Compartir. Abrir: un archivo .json, una versión guardada (o el respaldo automático), pegar el texto de una copia, o empezar de nuevo con un plano en blanco o el de ejemplo (con segundo toque para confirmar). Con la barra mínima ya no hay menú largo ⋯: lo que había ahí está en las categorías, en el engranaje y en esta ventana
+- «Guardar y abrir» (arriba a la derecha de la barra mínima, un disquete; en la barra completa es el primer renglón del menú ⋯): una sola ventana con dos pestañas. Guardar: una versión con nombre, el archivo .json (o su texto), vista previa e imprimir y Compartir. Abrir: lo abierto ahora, uno nuevo desde cero, los guardados en este navegador, un archivo .json (o pegar el texto de una copia) y las versiones. Con la barra mínima ya no hay menú largo ⋯: lo que había ahí está en las categorías, en el engranaje y en esta ventana
 - Nombre del proyecto: en «Guardar y abrir» › Guardar › «Un archivo (.json)» hay un campo «Nombre del proyecto» (es la «Obra» del cajetín: se escribe en un lado y sale en el otro). El archivo se baja como `plano_electrico_proyecto_aaaammddhhmm.json` (minúsculas, sin acentos ni espacios, con año, mes, día, hora y minuto); sin proyecto es `plano_electrico_aaaammddhhmm.json`. «Compartir» una copia usa el mismo nombre
 - Botón atrás del teléfono (y del navegador): cierra lo abierto de a una cosa por toque (diseñador, ventanas, menú, capas, lista, barras de la barra mínima, lo elegido, la herramienta y «Solo plano»); en el plano avisa «Toca atrás otra vez para salir» y con otro toque seguido sale. En iPhone con la app instalada solo cierra lo abierto. Se apoya en una entrada guarda del historial que se pone con el primer toque (`src/atras.js`)
 - Capas está arriba, junto a Hojas, en la píldora de la barra mínima (con la cifra de capas ocultas o bloqueadas); ya no está en el engranaje. El icono de Eléctrico es el «$» del interruptor
@@ -393,6 +534,45 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 - Los números (T1, L1…) siguen contando de una hoja a la siguiente
 - Varias hojas a la vez: con dos o más hojas, la tira trae «Ver 1 · 2 · 3 · 4 · Todas» (siempre a la vista, al lado derecho). Las hojas se ven juntas en una sola vista, una al lado de la otra (en fila, en columna o en cuadro, según lo que quepa más grande en tu pantalla), cada una con sus colores. La hoja de trabajo lleva un marco azul y el nombre de cada hoja va arriba de ella. Toca otra hoja para trabajar en ella (es como tocar su pestaña y la pantalla no se mueve); arrastrar sobre otra hoja solo mueve la vista. El zoom y el desplazamiento valen para todas, y el botón de la esquina las vuelve a mostrar todas. Cuántas se ven se recuerda en este aparato
 - La Lista suma todas las hojas; el PDF lleva cada hoja en su tamaño; el DXF trae un archivo por hoja
+
+---
+
+## Número de nivel
+
+- Toca la hoja abierta (la de ▾): en «Es» queda «Un nivel» y abajo está «Número de nivel» con − y +
+- Sirve para pasar, por ejemplo, de «Nivel 4» a «Nivel 3»; si ya hay otra hoja con ese número, lo avisa
+- También puedes escribir cualquier nombre arriba (Azotea, Sótano…); «Llamarla «Nivel N»» le vuelve a poner número
+
+---
+
+## Hoja de detalle de un ambiente
+
+- Es una hoja aparte de un solo cuarto: su planta, sus paredes de frente con letras A, B, C… y lo que lleva (piso, cielo, block o tabla yeso, pintura, puertas y ventanas, electricidad, agua y muebles)
+- Se crea desde «Ambientes» › «Planta» › «Hoja de detalle», desde la ficha del cuarto, o tocando la hoja abierta y el nombre del cuarto
+- Pertenece a un nivel y a un ambiente: «Pertenece al nivel» y «Ambiente» lo cambian
+- No tiene piezas propias: se arma con lo del nivel, así que lo que cambies allá sale aquí solo y nada se cuenta dos veces
+- Se llama sola («Cocina · N1») y sale en el PDF; el DXF no la repite
+- Una hoja que ya dibujaste a mano puede volverse detalle: lo dibujado se guarda aparte («Se ve» › «Mi dibujo») y regresa si la vuelves a «Un nivel»
+- Para dibujar, ve al nivel: aquí solo se ponen medidas, notas y flechas
+
+---
+
+## Paredes compartidas y la Lista de todos los niveles
+
+- Cuando dos cuartos comparten una pared, el block (o la tabla yeso) lo cuenta uno solo; en «Ambientes» › «Block» dice «Compartida: la cuenta» y puedes cambiar cuál
+- La Lista suma el block, piso, cielo y techo de todos los niveles, y cada renglón dice de qué nivel es
+
+---
+
+## Entre niveles: luz, agua y drenaje
+
+- Se abre desde la hoja abierta (▾) › «Entre niveles», o buscando «niveles»
+- Dibuja los pisos con lo que sube o baja: la luz desde el tablero, agua fría y caliente, aguas negras, pluvial y ventilación
+- La luz sube sola: un piso sin tablero se alimenta del tablero de otro, y el tubo ya va contado
+- Agua y drenaje van con «Subida» y «Bajante» (en «Agua y drenaje»): es la misma si está en el mismo lugar en dos niveles
+- Avisa lo que falta (por ejemplo, un baño arriba sin bajante) y «Ponerla» la pone en cada piso, junto al mueble
+- De piso a piso se cuenta el alto del techo más 0.25 m de losa; esos metros salen en la lista de tubería
+- La primera hoja es el piso de abajo; las hojas de detalle no cuentan como piso
 
 ---
 
@@ -742,45 +922,30 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 ## Abrir un plano guardado
 
 - Menú ⋯ › «Abrir plano de un archivo (.json)»
-- Reemplaza el plano de ahora, pero antes guarda una versión y deja «Deshacer»
+- Se abre aparte y el plano de ahora queda guardado (si el de ahora está en blanco, se abre ahí mismo, con «Deshacer»)
 
 ---
 
-## Dos planos a la vez: una pestaña, un plano
+## Varios planos: nuevo, abierto, guardado o de archivo
 
-- Abre la página en otra pestaña (o ventana) del navegador y esa pestaña trabaja su propio plano, guardado aparte: lo que hagas en una no cambia la otra
-- La primera pestaña es el plano 1 (el de siempre); las demás empiezan en blanco como plano 2, 3 y 4 (hasta cuatro a la vez), con la unidad y los decimales del plano 1
-- El nombre del proyecto (Guardar y abrir) sale en la pestaña del navegador: «Casa Pérez · Editor de plano eléctrico (2)»
-- Cerrar una pestaña no borra su plano: queda guardado y la próxima pestaña que se abra lo toma; recargar devuelve cada pestaña a su plano
-- Guardar y abrir › Abrir › «Planos en este aparato»: ves los demás (nombre, paredes, símbolos, hojas y cuándo se guardó), eliges uno con un toque, lo abres aquí con «Pasar a este plano» (o lo dejas abierto aparte con «Abrir en otra pestaña»), sacas su copia (.json) o borras los que no quieras (el plano 1 no se borra)
-- Una pestaña nueva que abre en blanco pregunta cuál plano guardado abrir; si el de antes dice «Abierto en otra pestaña» y no la ves (una ventana vieja que la app dejó dormida), «Traer aquí» (dos toques) lo pasa a esta y la otra deja de guardarlo y lo avisa
-- «Copia (.json)» saca el archivo de cualquier plano guardado en el aparato, esté abierto o no; también de una copia apartada cuando un plano guardado no se pudo abrir
-- En la casilla 1, si otra casilla tiene un plano guardado después, avisa una sola vez (hasta que ese plano cambie)
-- Las versiones, los machotes y los precios son de todos los planos y las pestañas se avisan entre sí; la nube guarda solo el plano 1
-- En un navegador sin «Web Locks» (muy viejo) todo sigue como antes: un solo plano para todas las pestañas
+- «Guardar y abrir» › Abrir separa las cosas: **Abierto ahora** (tarjeta verde, con su nombre y su copia), **Nuevo desde cero** (en blanco o con el ejemplo), **Guardados en este navegador** (cada uno con su botón «Abrir»), **Desde un archivo (.json)** y **Versiones guardadas**
+- Un plano nuevo, un archivo, el ejemplo o un machote como plano nuevo **se abren aparte: el que tenías queda guardado** tal como está (solo se usa el mismo lugar si está vacío). Abrir una versión sí reemplaza el plano de ahora (antes queda en «Respaldo automático»)
+- Hasta 9 planos en el navegador. Al volver a entrar se abre el último que usaste
+- También puedes tener varios abiertos a la vez, uno por pestaña del navegador («Más opciones» › «Abrir en otra pestaña»). Si uno dice «Abierto en otra pestaña» y no la ves, «Traer aquí» (dos toques) lo pasa a esta y la otra deja de guardarlo
+- En «Más opciones»: ver sus hojas al lado, sacar su copia (.json) o borrarlo (el plano 1 no se borra). De una copia apartada (un plano que no se pudo abrir) también sale su copia
+- Una pestaña que abre en blanco, o el plano 1 cuando otro se guardó después, pregunta cuál abrir
+- Los planos se guardan en este navegador; la nube guarda solo el plano 1. Las versiones, los machotes y los precios son de todos los planos
+- En un navegador sin «Web Locks» (muy viejo) hay un solo plano: el nuevo lo reemplaza (antes queda en «Respaldo automático»)
 
 ---
 
 ## Mis planos: de qué plano son las hojas
 
 - Arriba, al empezar la tira de hojas, una ficha verde dice «Plano 2 · Casa Pérez» y, si hay más de un plano en el aparato, cuántos son (②): siempre sabes de qué plano son las hojas que ves
-- Tocarla abre «Mis planos»: la lista de los planos de este aparato, con el de ahora marcado «● Abierto aquí» en verde
-- En la barra mínima sale, entre Hojas y Capas, un botón «Plano 2» con la misma cuenta (solo si hay más de un plano o esta pestaña trabaja el 2, 3 o 4)
-- Guardar y abrir › Abrir muestra la misma lista cuando hay otros planos
-- Con un solo plano la ficha dice «Plano 1 · nombre» sin cuenta, y «Mis planos» explica cómo tener otro
+- Tocarla abre «Guardar y abrir» › Abrir: el de ahora arriba («● Abierto aquí», en verde) y los demás guardados
+- En la barra mínima sale, entre Hojas y Capas, un botón «Plano 2» con la misma cuenta (solo si hay más de un plano o esta pestaña trabaja otro que no sea el 1)
+- Con un solo plano la ficha dice «Plano 1 · nombre» sin cuenta
 - En pantalla ancha la ficha se queda fija a la izquierda de la tira; en el celular se desplaza con ella para no quitarle lugar a las hojas
-
----
-
-## Mis planos: elegir y qué hacer con cada uno
-
-- El plano de esta pestaña lleva una etiqueta verde «● Abierto aquí»: es el que estás editando y solo ofrece su «Copia (.json)»
-- Tocas otro plano y se marca de una vez (borde azul y puntito lleno); solo el elegido enseña sus opciones, y de entrada viene elegido el guardado más reciente
-- «Pasar a este plano»: esta pestaña cambia a ese plano y el de ahora queda guardado; ya cargado, un aviso dice «Ahora estás en el plano 2…» y no vuelve a preguntar si buscabas otro
-- «Abrir en otra pestaña»: quedan abiertos los dos; el plano elegido se abre en una pestaña nueva del navegador (la dirección lleva `?plano=2` y se limpia al abrir). Si el navegador no deja o la página es un archivo suelto, lo dice
-- «Ver al lado, solo mirar»: sus hojas junto a las de este plano
-- Un plano abierto en otra pestaña sale en ámbar como «Abierto en otra pestaña» y ofrece «Traer aquí» (dos toques)
-- Cada opción explica qué pasa con el plano de ahora; la misma lista sale en «Mis planos», en Guardar y abrir › Abrir y en la pregunta de al abrir
 
 ---
 
@@ -937,11 +1102,11 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 ## Hojas de otro plano, al lado
 
-- En «Mis planos», cada otro plano trae «Ver al lado:» con un botón por hoja: al tocarlo, esa hoja se dibuja junto a las de este plano en la vista de 2, 3 o más hojas (hasta 6 hojas de otros planos)
+- En la lista de planos, «Más opciones» de cada uno trae «Ver al lado:» con un botón por hoja: al tocarlo, esa hoja se dibuja junto a las de este plano en la vista de 2, 3 o más hojas (hasta 6 hojas de otros planos)
 - Es para mirar o comparar: marco punteado verde y la etiqueta «Plano 1 · Planta baja · solo para ver»; tocarla avisa y no cambia nada
 - Se actualiza sola cuando esa pestaña guarda, sin mover tu vista
-- Se quita con la ✕ de su ficha en la tira de hojas, o apagando su botón en «Mis planos»; «+ Otro plano» abre la lista
-- Para editar esa hoja hay que abrir su plano («Pasar a este plano» o «Traer aquí»)
+- Se quita con la ✕ de su ficha en la tira de hojas, o apagando su botón en la lista; «+ Otro plano» la abre
+- Para editar esa hoja hay que abrir su plano («Abrir» o «Traer aquí»)
 - No entra en el PDF ni en la impresión, y no toca el plano, el historial ni la nube
 - Cada pestaña recuerda sus hojas fijadas, solo en este aparato
 
