@@ -113,14 +113,18 @@ function indNumHoja(){
 function indCelda(x,y){return{c:clamp(Math.floor((x-IND_G.x)/IND_G.cw),0,IND_G.nc-1),f:clamp(Math.floor((y-IND_G.y)/IND_G.ch),0,IND_G.nr-1)}}
 function indCentro(x,y){var q=indCelda(x,y);return{x:IND_G.x+IND_G.cw*(q.c+.5),y:IND_G.y+IND_G.ch*(q.f+.5)}}
 function indLugar(n,e){var q=indCelda(e.x,e.y);return n+"."+q.c+"ABCDEFGH".charAt(q.f)}
-function indMarcoTrazos(){
+function indMarcoTrazos(m){
   var G=IND_G,x1=G.x+G.cw*G.nc,y1=G.y+G.ch*G.nr,o=[],i,N=indNumHoja(),hj=S.hojas&&S.hojas[S.cur],cj=S.cj||{};
   function L(a,b,c,d,w){o.push({k:"p",pts:[[a,b],[c,d]],col:INK,w:w||1.2})}
   function T(x,y,s,z,an,mano){o.push({k:"t",x:x,y:y,s:String(s),size:z,col:INK,an:an||"middle",mano:mano})}
   o.push({k:"p",pts:[[G.x-20,G.y-20],[x1,G.y-20],[x1,780],[G.x-20,780]],cerrado:1,col:INK,w:1.8});
-  L(G.x-20,G.y,x1,G.y);L(G.x,G.y-20,G.x,y1);L(G.x-20,y1,x1,y1);
+  L(G.x-20,y1,x1,y1);
+  if(m&&m.v)o=o.concat(gabTrazos(m));
+  else{
+  L(G.x-20,G.y,x1,G.y);L(G.x,G.y-20,G.x,y1);
   for(i=0;i<G.nc;i++){T(G.x+G.cw*(i+.5),G.y-5,i,15);if(i)L(G.x+G.cw*i,G.y-20,G.x+G.cw*i,G.y)}
   for(i=0;i<G.nr;i++){T(G.x-10,G.y+G.ch*(i+.5)+5,"ABCDEFGH".charAt(i),15);if(i)L(G.x-20,G.y+G.ch*i,G.x,G.y+G.ch*i)}
+  }
   /* cajetín */
   [400,720,900].forEach(function(x){L(x,y1,x,780)});
   T(G.x-8,y1+18,"Proyecto",11,"start");T(G.x-8,y1+52,mpCorta(cj.ob||(S.maq&&S.maq.nombre)||"Esquema eléctrico",24,340,1),24,"start",1);
@@ -131,6 +135,7 @@ function indMarcoTrazos(){
 }
 /* los cuadros imaginarios: solo en pantalla, muy suaves */
 function indCuadros(g){
+  if(indMarco().v)return;
   var G=IND_G,d="",i;
   for(i=1;i<G.nc;i++)d+="M"+(G.x+G.cw*i)+" "+G.y+"V"+(G.y+G.ch*G.nr);
   for(i=1;i<G.nr;i++)d+="M"+G.x+" "+(G.y+G.ch*i)+"H"+(G.x+G.cw*G.nc);
@@ -149,8 +154,8 @@ function indHojaNueva(){
 }
 /* antes de poner algo: que la hoja abierta sea de esquema. Si no lo es, va a la última que haya o hace una nueva */
 function indHojaLista(){
-  if(esqAny())return;
-  var ult=-1;hojaViews().forEach(function(v){if(indMarco(v.esq))ult=v.i});
+  var mm=indMarco();if(esqAny()&&!(mm&&mm.v))return;
+  var ult=-1;hojaViews().forEach(function(v){var q=indMarco(v.esq);if(q&&!q.v)ult=v.i});
   if(ult>=0){goHoja(ult);toast("Hoja «"+S.hojas[S.cur].n+"»: ahí van los símbolos de máquinas");return}
   indHojaNueva();toast("Hoja de esquema nueva: las demás hojas quedan igual");
 }
@@ -482,7 +487,7 @@ function indRefs(){
     var d=indDef(e),t=e.etiqueta,L;
     if(d.hijo&&D[t])R[e.id]=["/"+indLugar(D[t].n,D[t].e)];
     else if(d.own&&H[t]){
-      L=H[t].map(function(q){return(/_nc$/.test(q.e.s)?"NC":(q.e.s==="contactor3"?"3P":"NA"))+" /"+indLugar(q.n,q.e)});
+      L=H[t].map(function(q){return(/_nc$/.test(q.e.s)?"NC":(q.e.s==="contactor3"?"3P":(q.e.s==="contactor2"?"2P":"NA")))+" /"+indLugar(q.n,q.e)});
       R[e.id]=L.length>4?L.slice(0,3).concat("y "+(L.length-3)+" más"):L;
     }else if(e.s==="ref_va"&&Z[t])R[e.id]=Z[t].slice(0,3).map(function(q){return"→ /"+indLugar(q.n,q.e)});
     else if(e.s==="ref_viene"&&V[t])R[e.id]=V[t].slice(0,3).map(function(q){return"← /"+indLugar(q.n,q.e)});
@@ -494,7 +499,7 @@ function indMedio(e){var w=indDef(e).w||0;return Math.max(15,w+6)}
 function indExtras(g,lista){
   if(!indMarco())return;
   var R=indRefs(),C=indCables(),ve={};lista.forEach(function(e){ve[e.id]=1});
-  lista.forEach(function(e){if(R[e.id])R[e.id].forEach(function(s,i){tx(g,e.x+indMedio(e),e.y+14+i*10,s,{size:10,fill:INK,jit:0})})});
+  lista.forEach(function(e){if(R[e.id])R[e.id].forEach(function(s,i){tx(g,e.x+indMedio(e),e.y+14+i*10,s,{size:10,fill:INK,jit:0})});if(e.t==="simbolo")gabLetreros(e).forEach(function(q){tx(g,q[0],q[1],q[2],{size:12,fill:INK,jit:0,anchor:q[3]||"middle"})})});
   C.forEach(function(L){
     if(!ve[L.id])return;
     [L.p[0],L.p[L.p.length-1]].forEach(function(q){
@@ -619,16 +624,18 @@ function indAlVisor(v){
     var R=indRefs();
     (v.esq||[]).forEach(function(e){
       if(e.t==="marco"){
-        indMarcoTrazos().forEach(function(q,i){
-          if(q.k==="t"){var t={t:"texto",x:q.x,y:q.y,s:q.s,tam:q.size,mk:1};if(q.an!=="start")t.ancla=q.an;if(q.mano)t.letra="mano";out.push(t)}
-          else if(!i)out.push({t:"rect",x:q.pts[0][0],y:q.pts[0][1],w:q.pts[2][0]-q.pts[0][0],h:q.pts[2][1]-q.pts[0][1],marco:1});
-          else out.push({t:"linea",p:q.pts,grosor:q.w,mk:1});
+        indMarcoTrazos(e).forEach(function(q,i){
+          if(q.k==="c"){var cp=[];for(var z=0;z<=16;z++)cp.push([r1(q.x+q.r*Math.cos(z*Math.PI/8)),r1(q.y+q.r*Math.sin(z*Math.PI/8))]);out.push({t:"linea",p:cp,grosor:q.w,mk:1});return}
+          if(q.k==="t"){var t={t:"texto",x:q.x,y:q.y,s:q.s,tam:q.size,mk:1};if(q.an!=="start")t.ancla=q.an;if(q.mano)t.letra="mano";if(q.rot)t.rot=q.rot;out.push(t)}
+          else if(!i){var mr={t:"rect",x:q.pts[0][0],y:q.pts[0][1],w:q.pts[2][0]-q.pts[0][0],h:q.pts[2][1]-q.pts[0][1],marco:1};if(e.v){mr.v=e.v;if(e.pg)mr.pg=e.pg}out.push(mr)}
+          else out.push({t:"linea",p:q.cerrado?q.pts.concat([q.pts[0]]):q.pts,grosor:q.w,mk:1});
         });
         return;
       }
       var c=JSON.parse(JSON.stringify(e));delete c.id;delete c.g;delete c.ly;delete c.de;
       if(c.t==="simbolo"&&ESQ_SIM[c.s].nuevo){c.t="pieza";c.w=80;c.h=80}
       if(R[e.id])R[e.id].forEach(function(s,i){out.push({t:"texto",x:e.x+indMedio(e),y:e.y+14+i*10,s:s,tam:10,mk:1})});
+      if(c.t!=="linea")gabLetreros(e).forEach(function(q){out.push({t:"texto",x:q[0],y:q[1],s:q[2],tam:12,ancla:q[3]||"middle",mk:1})});
       out.push(c);
     });
   }finally{S=antes}

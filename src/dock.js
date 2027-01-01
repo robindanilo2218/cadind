@@ -15,6 +15,9 @@
    Los botones de siempre (barra de arriba y herramientas de abajo) se pueden volver a poner en Ajustes › Pantalla › «Completa». */
 var DK={lv:0,cat:"",last:"ele",noClick:0,top:0,tip:0},DKEL=null,DKMAP={};
 var DKI={
+  num:'<path d="M5 8l3-2v12M13 7.500c1-2 6-2 6 1 0 2.500-6 5-6 9.500h6.500"/>',
+  cir:'<path d="M3 6h5M8 3.500h8v5H8zM16 6h5M3 18h5M8 15.500h8v5H8zM16 18h5M12 8.500v7"/>',
+  lisg:'<path d="M4 4h16v16H4zM4 9h16M4 14.500h16M9 4v16"/>',
   bus:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/>',
   diag:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
   maq:'<path d="M4 4h16v16H4z"/><path d="M8 4v6M16 4v6M8 14v6M16 14v6"/><circle cx="8" cy="12" r="1.6"/><circle cx="16" cy="12" r="1.6"/>',
@@ -140,10 +143,11 @@ function dkData(cat){
        dkA("Normas",DKI.nor,function(){openNormas()})]
     ];
     case"ind":return[
-      [dkA("Buscar",DKI.bus,function(){indOpen()},{tk:"industrial"}),{kind:"i",k:"cable"},{kind:"i",k:"riel3"},{kind:"i",k:"riel24"},{kind:"i",k:"riel0"}],
+      [dkA("Buscar",DKI.bus,function(){indOpen()},{tk:"industrial"}),dkA("Circuitos",DKI.cir,function(){gabOpen()}),dkA("Gabinete",DKI.maq,function(){gabVer("gab")}),dkA("Materiales",DKI.lisg,function(){gabVer("lista")})],
+      [{kind:"i",k:"cable"},{kind:"i",k:"riel3"},{kind:"i",k:"riel24"},{kind:"i",k:"riel0"}],
       ["guardamotor3","breaker3","breaker1","contactor3","termico3","variador3","motor3"].map(function(k){return{kind:"i",k:k}}),
       ["paro","pulsador_nc","pulsador_na","selector","contacto_na","contacto_nc","bobina","lampara","sensor3","fuente","borne"].map(function(k){return{kind:"i",k:k}}),
-      [dkA("Hoja nueva",DKI.hoj,function(){esqHojaNueva()}),
+      [dkA("Hoja nueva",DKI.hoj,function(){esqHojaNueva()}),dkA("Borneras",DKI.lisg,function(){gabVer("bornes")}),dkA("Numerar",DKI.num,function(){gabNumera()}),
        dkA("Máquinas",DKI.maq,function(){openMaquinas()}),
        dkA("Diagnóstico",DKI.diag,function(){openDiag()})]
     ];

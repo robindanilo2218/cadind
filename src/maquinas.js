@@ -35,7 +35,7 @@ function esqCleanEl(e,st){
   if(!e||typeof e!=="object"||Array.isArray(e)||!ESQ_TIPO_N[e.t])return null;
   if(e.mk)return null;                                           // lo que se dibujó solo para el visor (referencias, cajetín)
   var o={t:e.t,id:okId(e.id)?e.id:"q"+(st.seq++)};
-  if(e.t==="marco"||(e.t==="rect"&&e.marco)){o.t="marco";return o}     // la hoja con cuadrícula (industrial.js)
+  if(e.t==="marco"||(e.t==="rect"&&e.marco)){o.t="marco";if(e.v==="gab"||e.v==="lista"||e.v==="bornes"){o.v=e.v;if(e.pg>1&&e.pg<40)o.pg=Math.round(e.pg)}return o}     // la hoja con cuadrícula (industrial.js)
   if(e.t==="pieza"&&ESQ_SIM[e.s]&&ESQ_SIM[e.s].nuevo){e=Object.assign({},e,{t:"simbolo"});o.t="simbolo"}
   if(okId(e.g))o.g=e.g;
   if(typeof e.ly==="string"&&e.ly)o.ly=e.ly;
@@ -83,6 +83,10 @@ function esqCleanEl(e,st){
   if(Array.isArray(e.bornes)){var b=[esqS(e.bornes[0],10),esqS(e.bornes[1],10)];if(b[0]||b[1])o.bornes=b}
   if(e.au)o.au=1;
   if(okId(e.de))o.de=e.de;
+  esqOpt(o,"eq",esqS(e.eq,40));esqOpt(o,"esp",esqS(e.esp,40));           // equipo, dato, lugar y ancho (gabinete.js)
+  if(e.va==="r"||e.va==="p"||e.va==="c")o.va=e.va;
+  if(e.seg)o.seg=1;
+  if(esqN(e.an)&&e.an>=5&&e.an<=800)o.an=Math.round(e.an);
   return o;
 }
 function esqClean(arr,st){
@@ -132,7 +136,7 @@ function esqTrazos(e){
       else out.push({k:"t",x:a[0]+5,y:a[1]+28,s:rot,size:11,col:INK,an:"start",rot:-90});
     }
   }else if(e.t==="marco"){
-    out=indMarcoTrazos();
+    out=indMarcoTrazos(e);
   }else if(e.t==="rect"){
     out.push({k:"p",pts:[[e.x,e.y],[e.x+e.w,e.y],[e.x+e.w,e.y+e.h],[e.x,e.y+e.h]],cerrado:1,col:e.color==="rojo"?RED:INK,w:1.6,dash:e.trazo==="discontinuo"});
   }else if(e.t==="texto"){
@@ -311,7 +315,7 @@ function esqInsp(box,o){
     box.appendChild(h("label",{class:"f"},["Símbolo",sl]));
   }
   if(t==="texto")esqField(box,"Texto","s",o);
-  if(t==="simbolo")indInspSim(box,o);
+  if(t==="simbolo"){indInspSim(box,o);gabInsp(box,o)}
   if(t==="pieza")esqField(box,"Etiqueta","etiqueta",o);
   if(t==="modulo"){esqField(box,"Nombre","titulo",o);esqField(box,"Detalle","subtitulo",o)}
   if(t==="linea"){esqField(box,"Número","cable",o);indInspCable(box,o)}

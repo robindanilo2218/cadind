@@ -75,6 +75,11 @@ function bqItems(){
   a("Máquinas y gabinetes","maquina gabinete esquema plc json planta industrial",function(){openMaquinas()});
   a("Diagnóstico de máquinas","maquina falla averia señal programa plc entradas salidas",function(){openDiag()});
   a("Símbolos industriales","maquina gabinete contactor motor variador plc esquema control mando fuerza",function(){indOpen()});
+  a("Circuitos preparados","arranque directo inversion estrella triangulo variador conveyor bomba granja ejemplo machote",function(){gabOpen()});
+  a("Gabinete eléctrico","tablero placa riel canaleta puerta tamaño armar",function(){gabVer("gab")});
+  a("Lista de materiales del gabinete","partes compra contactores riel canaleta",function(){gabVer("lista")});
+  a("Borneras","bornes terminales campo regleta clemas",function(){gabVer("bornes")});
+  a("Numerar cables","numero etiqueta alambre",function(){gabNumera()});
   a("Hoja de esquema nueva","cuadricula diagrama maquina gabinete plano electrico industrial",function(){esqHojaNueva()});
   a("Más símbolos","simbolos paleta electricos",function(){openPalette()});
   a("Solo el plano (pantalla limpia)","pantalla completa esconder barras",plano(function(){soloSet(true)}));
@@ -92,6 +97,7 @@ function bqItems(){
   [["select","Mover"],["t120","Toma 120 V"],["luz","Luz"],["sw","Interruptor"],["wall","Pared"],["door","Puerta"],["win","Ventana"],["tab","Tablero"],["t240","Toma 240 V"],["dim","Medida (cota)"],["room","Cuarto (nombre y área)"],["txt","Texto"],["arrow","Flecha"],["multi","Elegir varias piezas"]].forEach(function(t){poner(t[0],t[1])});
   Object.keys(SYMX).forEach(function(k){poner(k,SYMX[k].n)});
   Object.keys(OB_T).forEach(function(k){L.push({n:OB_T[k].n,k:BQ_MUE[k]||"",g:"Mueble",f:function(){showTab("plan");objArm(k)}})});
+  GAB_CIRC.forEach(function(C){L.push({n:"Circuito: "+C.n,k:C.k+" "+C.pre+" preparado machote",g:"Industrial",f:function(){gabPide(C)}})});
   indItems().forEach(function(x){L.push({n:x.n,k:x.s+" industrial esquema",g:"Industrial",f:function(){indArm(x.k)}})});
   PIPE_K.forEach(function(q){L.push({n:"Tubería: "+q.lw,k:"agua drenaje pvc tubo plomeria "+q.n+" "+q.s,g:"Tubería",f:function(){showTab("plan");pipeArm(q.k)}})});
   return L;
