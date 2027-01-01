@@ -376,7 +376,7 @@ function ensureShape(st){
 }
 /* un grupo necesita al menos 2 piezas: si queda una sola, se suelta */
 function cleanGroupsIn(st){
-  var cnt={},arrs=[st.syms,st.txts,st.dims,st.walls,st.wins];
+  var cnt={},arrs=[st.syms,st.txts,st.dims,st.walls,st.wins,st.esq||[]];
   arrs.forEach(function(a){a.forEach(function(o){if(o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
   arrs.forEach(function(a){a.forEach(function(o){if(o.g&&cnt[o.g]<2)delete o.g})});
   cleanGroupNames(st);
@@ -434,7 +434,7 @@ function cleanGroupNames(st){
   var src=(st.gn&&typeof st.gn==="object"&&!Array.isArray(st.gn))?st.gn:{},out={},cnt={};
   [st].concat(Array.isArray(st.hojas)?st.hojas:[]).forEach(function(c){
     if(!c||typeof c!=="object")return;
-    ["syms","txts","dims","walls","wins"].forEach(function(k){(Array.isArray(c[k])?c[k]:[]).forEach(function(o){if(o&&o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
+    ["syms","txts","dims","walls","wins","esq"].forEach(function(k){(Array.isArray(c[k])?c[k]:[]).forEach(function(o){if(o&&o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
   });
   Object.keys(src).forEach(function(g){
     var v=src[g];if(typeof v==="string"&&v.trim()&&cnt[g]>=2)out[g]=v.trim().slice(0,40);
@@ -575,7 +575,7 @@ var SYMNAME={t120:"Toma 120 V",t240:"Toma 240 V",luz:"Luz",sw:"Interruptor",tab:
 function snapshot(){return JSON.stringify(S)}
 function resetHistory(){syncSheet();lyrSeqReset();hist=[snapshot()];hi=0;resetObjHist();mosGen++}
 function commit(){
-  cleanGroups();lyrTagNew();syncSheet();
+  cleanGroups();lyrTagNew();indNombres();syncSheet();
   var j=snapshot();
   if(hist[hi]===j){onChange(false);return false}
   hist=hist.slice(0,hi+1);hist.push(j);

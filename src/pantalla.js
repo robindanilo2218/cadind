@@ -138,6 +138,7 @@ var FAN_PON={t120:1,t240:1,luz:1,sw:1,tab:1};
 function fanOk(k){return typeof k==="string"&&k!=="select"&&k!=="multi"&&k!=="mas"&&(!!ICO[k]||!!SYMX[k])}
 function fanName(k){
   if(String(k).indexOf("pipe:")===0)return pipeToolName(k);
+  if(String(k).indexOf("i:")===0)return indNombre(k.slice(2),1);
   for(var i=0;i<TOOLS.length;i++)if(TOOLS[i]&&TOOLS[i][0]===k)return TOOLS[i][1];
   return SYMX[k]?SYMX[k].s:k;
 }

@@ -27,7 +27,7 @@ function cjNum(v){return String(Math.round(v*100)/100)}
 
 /* ---------- dibujo ---------- */
 function drawMarks(g){
-  var c=S.cj;if(!c)return;
+  var c=S.cj;if(!c||indMarco())return;      // la hoja de esquema con cuadrícula lleva su propio cajetín
   var x1=PW-36,x0=x1-CJ_W,y=PH-24;
   srand(5151);
   if(c.vc)y=drawCajetin(g,x0,x1,y,c)-10;

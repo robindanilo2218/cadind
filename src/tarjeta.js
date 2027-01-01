@@ -20,6 +20,7 @@ var TJ_FU={
 function tjWant(){return dockOn()&&TOOL==="select"&&!ms&&!cotaMode&&!alignMode&&!!selObj()}
 /* a qué página va cada pedazo de la tarjeta */
 function tjPage(c){
+  if(sel&&sel.kind==="esq")return"p";        // lo de un esquema (nombre, de quién es, color, calibre) cabe en una sola página
   var t=(c.textContent||"").replace(/\s+/g," ").trim(),cl=" "+(c.className||"")+" ",tn=c.tagName;
   if(cl.indexOf(" adjw ")>=0)return"v";
   if(cl.indexOf(" tabfit ")>=0)return"k";

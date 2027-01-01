@@ -171,6 +171,7 @@ function openPalette(){
   var box=h("div",{class:"box"});
   box.appendChild(h("h3",{text:"Más símbolos, gradas y muebles"}));
   box.appendChild(h("p",{text:"Elige uno y toca el plano para ponerlo. Sigues poniendo hasta que elijas otra herramienta. Cada uno sale con su número, en la leyenda y en la lista de materiales."}));
+  box.appendChild(h("div",{class:"acts l"},[mkBtn("Símbolos industriales…","on",function(){d.hidden=true;indOpen()},"Contactores, motores, paros, PLC y cables para esquemas de máquinas")]));
   XSYM_GROUPS.forEach(function(gr){
     box.appendChild(h("div",{class:"sec",text:gr[0]}));
     var grid=h("div",{class:"pal"});

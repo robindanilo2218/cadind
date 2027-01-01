@@ -290,6 +290,7 @@ function renderOverlay(){
     var Lm=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
     if(Lm>8||LG.on)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lgTxt(lenText(Lm)));
   }
+  if(drag&&drag.kind==="newcab")indPreview(drag);
   if(drag&&drag.kind==="newdim"){
     if(drag.b&&drag.ar){
       if(dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y)>=4)arPreview(drag.a,drag.b);
@@ -485,6 +486,8 @@ function onDown(e){
     var a=TOOL==="wall"?snapPt(p):dimPtSnap(p,e.pointerType);drag={kind:TOOL==="wall"?"newwall":"newdim",a:a,b:null};
     if(TOOL==="arrow")drag.ar=1;
     renderOverlay();lupaTick(e);
+  }else if(TOOL==="i:cable"){
+    drag={kind:"newcab",a:indIman(p),b:null};renderOverlay();lupaTick(e);
   }else if(isPipeTool()){
     drag={kind:"newpipe",a:pipeSnap(p,null),b:null};renderOverlay();lupaTick(e);
   }else{
@@ -502,6 +505,7 @@ function toolPick(p){
   if(TOOL==="win"||TOOL==="door")return o.kind==="win"?o:null;
   if(TOOL==="txt")return o.kind==="txt"?o:null;
   if(String(TOOL).indexOf("o:")===0)return o.kind==="obj"?o:null;
+  if(indKey()){var eo=o.kind==="esq"&&objOf("esq",o.id);return eo&&eo.t==="simbolo"?o:null}
   return o.kind==="sym"?o:null;
 }
 function onMove(e){
@@ -564,11 +568,13 @@ function onMove(e){
     case "esqpt":esqPtTo(drag,p);schedule();break;
     case "tvert":terrDragVert(drag,p);schedule();break;
     case "tmove":terrDragMove(drag,p);schedule();break;
+    case "newcab":drag.b=indIman(p);renderOverlay();break;
     case "newpipe":drag.b=pipeSnap(p,drag.a);lgFollow(drag);renderOverlay();break;
     case "newwall":q=snapEnd(drag.a,p);drag.b=ejOn()?ejMove(drag,p,q,e):q;lgFollow(drag);renderOverlay();break;
     case "newdim":q=dimEndSnap(drag.a,p,e.pointerType);drag.b=ejOn()?ejMove(drag,p,q,e):q;lgFollow(drag);renderOverlay();break;
     case "multimove":
-      var mdx=snapTo(p.x-drag.p0.x,5),mdy=snapTo(p.y-drag.p0.y,5);
+      var mdx=snapTo(p.x-drag.p0.x,5),mdy=snapTo(p.y-drag.p0.y,5),mdq=indPaso(p.x-drag.p0.x,p.y-drag.p0.y);
+      if(mdq){mdx=mdq[0];mdy=mdq[1]}
       if(mdx!==drag.lx||mdy!==drag.ly){drag.lx=mdx;drag.ly=mdy;msApply(drag.sn,mdx,mdy,afOn());schedule()}break;
     case "marquee":
       drag.b=p;drag.hot=marqueeItems(drag.a,p);renderOverlay();break;
@@ -606,6 +612,12 @@ function onUp(){
         S.dims.push(dm);TOOL="select";setTool("select");commit();selectObj({kind:"dim",id:dm.id});lgFreshDim(dm);
       }
     }else if(moved&&b&&dist(d.a.x,d.a.y,b.x,b.y)>=3)lgPending(d.kind==="newwall"?"wall":(d.ar?"arrow":"dim"),d.a,b);
+    return;
+  }
+  if(d.kind==="newcab"){
+    renderOverlay();
+    if(moved&&d.b&&dist(d.a.x,d.a.y,d.b.x,d.b.y)>=8)indTraza(d.a,d.b);
+    else if(!moved){var ck=esqPick(down.p,false);if(ck){setTool("select");selectObj(ck)}}
     return;
   }
   if(d.kind==="newpipe"){
@@ -649,6 +661,7 @@ function tapTool(p){
   var o;
   if(String(TOOL).indexOf("o:")===0){objAdd(TOOL.slice(2),p);return}
   if(TOOL==="qc"){qcOpen(p);return}
+  if(indKey()){indPoner(indKey(),p);return}
   if(SYMX[TOOL]){
     sel=null;o=addSym(TOOL,snapTo(p.x,5),snapTo(p.y,5));commit();lgFreshSym(o);
     toast(computeRefs()[o.id]+" agregado","Deshacer",undo);return;
@@ -973,6 +986,7 @@ function renderInspBase(){
   var o=selObj();
   if(!o&&(TOOL==="dim"||TOOL==="wall"||TOOL==="arrow")){sel=null;toolInsp(box);return}
   if(!o&&isPipeTool()){sel=null;pipeToolInsp(box);return}
+  if(!o&&indKey()){sel=null;indInspTool(box);return}
   if(!o){sel=null;box.hidden=true;return}
   box.hidden=false;
   if(alignMode&&(alignMode.link||alignMode.linkLuz)){recLinkInsp(box);return}

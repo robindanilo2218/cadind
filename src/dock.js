@@ -15,6 +15,7 @@
    Los botones de siempre (barra de arriba y herramientas de abajo) se pueden volver a poner en Ajustes › Pantalla › «Completa». */
 var DK={lv:0,cat:"",last:"ele",noClick:0,top:0,tip:0},DKEL=null,DKMAP={};
 var DKI={
+  bus:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/>',
   diag:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
   maq:'<path d="M4 4h16v16H4z"/><path d="M8 4v6M16 4v6M8 14v6M16 14v6"/><circle cx="8" cy="12" r="1.6"/><circle cx="16" cy="12" r="1.6"/>',
   tec:'<path d="M2 13l10-8 10 8"/><path d="M6 10v9M12 5.5V19M18 10v9M4 19h16"/>',
@@ -56,6 +57,8 @@ var DKI={
 var DKCAT=[
   {k:"ele",n:"Eléctrico",a:"Eléctrico: tomas, luces, interruptores, tablero, motores y cálculos",
    ic:'<path d="M17 8.4C16.8 6.2 14.8 4.8 12 4.8S7 6.2 7 8.2c0 4.8 10 2.7 10 7.6 0 2.1-2.1 3.5-5 3.5s-4.9-1.3-5.1-3.7"/><path d="M12 2.4v19.2"/>'},   /* el «$» del interruptor, como en los planos eléctricos (igual que el símbolo del plano) */
+  {k:"ind",n:"Industrial",a:"Industrial: símbolos, cables y hojas de esquemas de máquinas y gabinetes",
+   ic:'<path d="M5 2.500v5M5 16.500v5M5 16.500L1.800 8M12 2.500v5M12 16.500v5M12 16.500L8.800 8M19 2.500v5M19 16.500v5M19 16.500L15.800 8"/><path d="M3.400 12.200h14" stroke-dasharray="2.200 2"/>'},   /* los tres contactos de un contactor */
   {k:"civ",n:"Obra civil",a:"Obra civil: paredes, cuartos, ventanas, puertas, gradas y registros de cemento",
    ic:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>'},
   {k:"plo",n:"Plomería",a:"Plomería: agua, drenajes, ventilación y aparatos",
@@ -134,7 +137,13 @@ function dkData(cat){
       [dkA("Recorrido",DKI.rec,function(){openRec()}),
        dkA("Cargas",DKI.car,function(){showTab("list");setListMode("car")}),
        dkA("Unifilar",DKI.uni,function(){showTab("list");setListMode("uni")}),
-       dkA("Normas",DKI.nor,function(){openNormas()}),
+       dkA("Normas",DKI.nor,function(){openNormas()})]
+    ];
+    case"ind":return[
+      [dkA("Buscar",DKI.bus,function(){indOpen()},{tk:"industrial"}),{kind:"i",k:"cable"},{kind:"i",k:"riel3"},{kind:"i",k:"riel24"},{kind:"i",k:"riel0"}],
+      ["guardamotor3","breaker3","breaker1","contactor3","termico3","variador3","motor3"].map(function(k){return{kind:"i",k:k}}),
+      ["paro","pulsador_nc","pulsador_na","selector","contacto_na","contacto_nc","bobina","lampara","sensor3","fuente","borne"].map(function(k){return{kind:"i",k:k}}),
+      [dkA("Hoja nueva",DKI.hoj,function(){esqHojaNueva()}),
        dkA("Máquinas",DKI.maq,function(){openMaquinas()}),
        dkA("Diagnóstico",DKI.diag,function(){openDiag()})]
     ];
@@ -185,7 +194,7 @@ function dkData(cat){
     ];
   }
 }
-function dkToolId(it){return it.kind==="t"?it.k:(it.kind==="p"?"pipe:"+it.k:(it.kind==="o"?"o:"+it.k:""))}
+function dkToolId(it){return it.kind==="t"?it.k:(it.kind==="p"?"pipe:"+it.k:(it.kind==="o"?"o:"+it.k:(it.kind==="i"?"i:"+it.k:"")))}
 function dkPipeIcon(P){
   var da=P.dash?P.dash.split(" ").map(function(x){return Math.max(1.4,+x*.55)}).join(" "):"";
   return'<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 21c4-11 8 7 12-4s8-8 12-9" fill="none" stroke="'+P.c+'" stroke-width="3.2" stroke-linecap="round"'+(da?' stroke-dasharray="'+da+'"':"")+'/></svg>';
@@ -195,11 +204,12 @@ function dkBtn(it){
   if(it.kind==="t"){nm=it.k==="mas"?"Más":fanName(it.k);ic=fanIcon(it.k)}
   else if(it.kind==="p"){P=pipeKind(it.k);nm=P.s;ic=dkPipeIcon(P)}
   else if(it.kind==="o"){nm=DKOB[it.k]||obT(it.k).n;ic=""}
+  else if(it.kind==="i"){nm=indNombre(it.k,1);ic=indIcono(it.k)}
   else{nm=it.n;ic=dkSvg(it.ic)}
   b.innerHTML=ic+"<span></span>";
   b.lastChild.textContent=nm;
   if(it.kind==="o"){var th=objThumb(it.k);th.setAttribute("class","ob");b.insertBefore(th,b.firstChild)}
-  b.setAttribute("aria-label",it.kind==="a"?nm:(it.kind==="p"?"Tubería: "+P.lw:(it.kind==="o"?nm:(it.k==="mas"?"Más símbolos":fanName(it.k)))));
+  b.setAttribute("aria-label",it.kind==="i"?indNombre(it.k):it.kind==="a"?nm:(it.kind==="p"?"Tubería: "+P.lw:(it.kind==="o"?nm:(it.k==="mas"?"Más símbolos":fanName(it.k)))));
   if(id)b.setAttribute("data-tool",id);
   if(id&&tkSuf(id))b.title=(it.kind==="p"?"Tubería: "+P.lw:nm)+tkSuf(id);      // al pasar el cursor se ve su tecla
   else if(it.tk&&tkSuf(it.tk))b.title=nm+tkSuf(it.tk);
@@ -216,6 +226,7 @@ function dkBtn(it){
     if(TOOL===id&&id!=="select"){DKQ.via=0;setTool("select");return}
     if(it.kind==="p")pipeArm(it.k);
     else if(it.kind==="o")objArm(it.k);
+    else if(it.kind==="i")indArm(it.k);
     else setTool(it.k);
     if(q&&DK.lv===0)dockLevel(1);           // desde un atajo: la píldora se ve fuerte para ver cuál quedó en uso
   });

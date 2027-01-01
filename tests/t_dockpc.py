@@ -26,7 +26,7 @@ with sync_playwright() as p:
     ok('la píldora de abajo queda centrada y cabe en la pantalla', abs(center(dk)[0] - 683) <= 2 and dk['l'] >= 0 and dk['r'] <= 1366, dk)
     ok('sin cortarse: lo de adentro no sobra del ancho', fits('#dock'))
     cats = api("[].map.call(document.querySelectorAll('#dock .dc'),b=>{const s=b.querySelector('.dl');return [s.textContent,getComputedStyle(s).display,s.scrollWidth<=s.clientWidth+1]})")
-    ok('las seis categorías llevan su nombre a la vista', [c[0] for c in cats] == ['Eléctrico', 'Obra civil', 'Plomería', 'Muebles', 'Dibujo', 'Pantalla'] and all(c[1] == 'block' and c[2] for c in cats), cats)
+    ok('las siete categorías llevan su nombre a la vista', [c[0] for c in cats] == ['Eléctrico', 'Industrial', 'Obra civil', 'Plomería', 'Muebles', 'Dibujo', 'Pantalla'] and all(c[1] == 'block' and c[2] for c in cats), cats)
     q = qs()
     ok('caben diez botones junto al engranaje (la flecha y nueve atajos), cada uno con su nombre', len(q) == 10 and q[0][0] == 'select' and q[0][1] == 'Mover' and all(x[1] and x[2] == 'block' for x in q), q)
     ok('y son los de siempre: toma, luz, interruptor, pared, puerta, ventana, medida, tablero, texto', [x[0] for x in q][1:] == ['t120', 'luz', 'sw', 'wall', 'door', 'win', 'dim', 'tab', 'txt'], [x[0] for x in q])

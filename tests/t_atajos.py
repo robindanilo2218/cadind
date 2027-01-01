@@ -39,7 +39,7 @@ with sync_playwright() as p:
     dk, wr = R('#dock'), R('#dockWrap')
     ok('la píldora no se sale de su lugar ni de la pantalla', dk['r'] <= wr['r'] + .5 and dk['r'] <= 390 and api("(()=>{const d=document.getElementById('dock');return d.scrollWidth<=d.clientWidth+.5})()"), (dk, wr))
     ok('hay un separador entre el engranaje y los atajos', q['sep'] is True and api("document.querySelectorAll('#dock .dsep').length") == 2)
-    ok('las cinco categorías y el engranaje siguen igual (los atajos no son categorías)', api("[].map.call(document.querySelectorAll('#dock .dc'),b=>b.dataset.cat).join()") == 'ele,civ,plo,mue,dib,eng')
+    ok('las seis categorías y el engranaje siguen igual (los atajos no son categorías)', api("[].map.call(document.querySelectorAll('#dock .dc'),b=>b.dataset.cat).join()") == 'ele,ind,civ,plo,mue,dib,eng')
     ok('en Mover la flecha está marcada y ningún otro atajo', q['act'] == ['select'], q['act'])
     ok('cada atajo es solo el dibujo (sin letrero) pero dice su nombre al tocar y al leerlo', api("[].every.call(document.querySelectorAll('#dockQ .dq'),b=>!b.querySelector('span')&&b.getAttribute('aria-label')&&b.title)"))
     ok('los atajos miden unos 33-34 px de ancho y 42 de alto (se pueden tocar con el pulgar)', 31 <= t1['w'] <= 36 and t1['h'] >= 40, t1)

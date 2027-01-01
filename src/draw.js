@@ -2,7 +2,7 @@
 /* el papel: renglones con margen (el de siempre), cuadros o en blanco (S.par.pp = "c" o "b") */
 function paperLines(g){
   var pp=S&&S.par?S.par.pp:"",y,x;
-  if(pp==="b")return;
+  if(pp==="b"||indMarco())return;                 // la hoja con cuadrícula va en papel blanco
   if(pp==="c"){
     var d="";
     for(y=30;y<PH;y+=30)d+="M0 "+y+"H"+PW;
@@ -179,7 +179,10 @@ function drawPlan(g,screen){
     if(sp.dim.length){var gd=dimOf(gl,key);sp.dim.forEach(function(o){fn(gd,o)})}
   }
   hshDraw(g,screen,refs,layer,each);       // piezas de otras hojas que se ven también en esta: debajo de todo lo de esta hoja
-  if(esqAny()){var gle=layer("esq");if(gle){if(screen)mdHalos(gle);drawEsq(gle)}}       // el esquema de máquinas y gabinetes (maquinas.js)
+  if(esqAny()){var gle=layer("esq");if(gle){
+    if(screen){mdHalos(gle);if(indMarco())indCuadros(gle)}
+    var esqV=[];each(el(gle,"g",{class:"wfine"}),"esq",S.esq,function(q,o){drawEsq(q,[o]);esqV.push(o)});indExtras(gle,esqV);
+  }}       // el esquema de máquinas y gabinetes (maquinas.js)
   var gl=layer("wall");
   if(gl){
     var sw=split(S.walls);
@@ -210,7 +213,7 @@ function drawPlan(g,screen){
 }
 /* con varias hojas, cada una lleva su nombre arriba a la derecha (se arma sola con el nombre de la hoja) */
 function drawHojaTag(g){
-  if(!S.hojas||S.hojas.length<2)return;
+  if(!S.hojas||S.hojas.length<2||indMarco())return;      // la hoja con cuadrícula ya lo dice en su cajetín
   var nm=S.hojas[S.cur].n,sz=nm.length>16?24:30;
   srand(hashStr("hoja"+S.hojas[S.cur].id));
   tx(g,PW-36,74,nm,{size:sz,cls:"hand",anchor:"end",jit:.4,fill:INK});

@@ -33,7 +33,7 @@ with sync_playwright() as p:
     api("window.__plano.dockSet(null)"); pg.wait_for_timeout(300)
     d = D()
     ok('en un celular (390 px) y en «Sola», sale la barra mínima y se esconden las barras de siempre', d['on'] is True and d['mode'] is None and R('#tools')['d'] == 'none' and R('#top')['d'] == 'none' and R('#dockWrap')['d'] == 'flex', d)
-    ok('la píldora de abajo tiene cinco categorías y el engranaje', api("[].map.call(document.querySelectorAll('#dock .dc'),b=>b.dataset.cat).join()") == 'ele,civ,plo,mue,dib,eng')
+    ok('la píldora de abajo tiene seis categorías y el engranaje', api("[].map.call(document.querySelectorAll('#dock .dc'),b=>b.dataset.cat).join()") == 'ele,ind,civ,plo,mue,dib,eng')
     dr = R('#dock')
     ok('la píldora no se sale de la pantalla', dr['l'] >= 0 and dr['r'] <= 390 and dr['b'] <= 844, dr)
     zv = api("[].map.call(document.querySelectorAll('#zoomBtns .ib'),b=>b.id+':'+getComputedStyle(b).display)")
@@ -257,7 +257,7 @@ with sync_playwright() as p:
     api("window.__plano.dockSet(null)"); pg.wait_for_timeout(300)
     ok('en una pantalla ancha (900 px) y sin elegir nada, sale la barra mínima y se esconden las barras de siempre', D()['on'] is True and D()['wide'] is True and R('#dockWrap')['d'] == 'flex' and R('#tools')['d'] == 'none' and R('#top')['d'] == 'none', D())
     pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
-    ok('y al volver a una pantalla angosta sigue la barra mínima, ya sin letreros', D()['on'] is True and D()['wide'] is False and R('#dockWrap')['d'] == 'flex' and api("document.querySelectorAll('#dock .dl').length") == 6 and R('#dock .dl')['d'] == 'none', D())
+    ok('y al volver a una pantalla angosta sigue la barra mínima, ya sin letreros', D()['on'] is True and D()['wide'] is False and R('#dockWrap')['d'] == 'flex' and api("document.querySelectorAll('#dock .dl').length") == 7 and R('#dock .dl')['d'] == 'none', D())
 
     ok('sin errores en la consola', not [x for x in e.errs if 'accounts.google' not in str(x)], e.errs[:3])
     e.close()

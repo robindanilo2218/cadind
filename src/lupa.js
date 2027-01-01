@@ -40,7 +40,7 @@ function lupaFocus(d){
   if(!d)return null;
   var s,g,n;
   switch(d.kind){
-    case "newwall":case "newdim":case "newpipe":return d.b||d.a;
+    case "newwall":case "newdim":case "newpipe":case "newcab":return d.b||d.a;
     case "pipeend":return d.h==="1"?{x:d.o.x1,y:d.o.y1}:{x:d.o.x2,y:d.o.y2};
     case "pipemove":return{x:(d.o.x1+d.o.x2)/2,y:(d.o.y1+d.o.y2)/2};
     case "esqmove":return esqMid(d.o);
@@ -235,6 +235,8 @@ function lupaDraw(d,pl){
     el(g,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:"#fff","stroke-width":4.4*px,"stroke-opacity":.85,"stroke-linecap":"round"});
     el(g,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:SELC,"stroke-width":2.4*px,"stroke-linecap":"round"});
     aroPunta(g,d.a.x,d.a.y,7*px,px);
+  }else if(kd==="newcab"&&d.b){
+    el(g,"path",{d:"M"+indRuta(d.a,d.b).map(function(z){return z[0]+" "+z[1]}).join("L"),fill:"none",stroke:SELC,"stroke-width":2.4*px});
   }else if(kd==="newpipe"&&d.b){
     kk=String(TOOL).slice(5);P=pipeKind(kk);
     if(P)el(g,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:P.c,"stroke-width":pipeW(PIPE.d[kk]||P.d0),"stroke-opacity":.6,"stroke-linecap":"round"});

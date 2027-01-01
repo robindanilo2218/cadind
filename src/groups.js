@@ -4,8 +4,8 @@
    Agrupar: el conjunto queda unido (cada pieza guarda el mismo campo g). Al tocar una pieza del grupo
    se elige todo el grupo. Las ventanas van pegadas a su pared: se mueven con ella. */
 var ms=null;   // {items:[{kind,id}], g: el grupo, si lo elegido es justo un grupo entero}
-var MKINDS=["sym","txt","dim","win","wall"];
-var MNAME={sym:["símbolo","símbolos"],txt:["texto","textos"],dim:["medida","medidas"],win:["ventana","ventanas"],wall:["pared","paredes"],room:["cuarto","cuartos"],obj:["mueble o grada","muebles o gradas"]};
+var MKINDS=["sym","txt","dim","win","wall","esq"];
+var MNAME={sym:["símbolo","símbolos"],txt:["texto","textos"],dim:["medida","medidas"],win:["ventana","ventanas"],wall:["pared","paredes"],room:["cuarto","cuartos"],obj:["mueble o grada","muebles o gradas"],esq:["pieza del esquema","piezas del esquema"]};
 function mkey(k,id){return k+":"+id}
 function msHas(o){
   if(!ms||!o)return false;
@@ -65,6 +65,7 @@ function anchorPts(){
   msObjs().forEach(function(x){
     var o=x.o;
     if(x.kind==="sym"||x.kind==="txt")pts.push({x:o.x,y:o.y});
+    else if(x.kind==="esq")pts=pts.concat(extentPts("esq",o));
     else if(x.kind==="dim"){pts.push({x:o.x1,y:o.y1});pts.push({x:o.x2,y:o.y2})}
     else if(x.kind==="wall"){var g=wallGeom(o);if(g){pts.push({x:g.A.x,y:g.A.y});pts.push({x:g.B.x,y:g.B.y})}}
   });
@@ -72,6 +73,7 @@ function anchorPts(){
 }
 /* esquinas aproximadas de una pieza, para dibujar el recuadro del conjunto */
 function extentPts(kind,o){
+  if(kind==="esq"){var q0=esqBox(o);return[{x:q0.x0,y:q0.y0},{x:q0.x1,y:q0.y1}]}
   if(kind==="sym")return[{x:o.x-17,y:o.y-17},{x:o.x+17,y:o.y+17}];
   if(kind==="txt"){
     var w=textW(o.s,o.sz,!!o.hand),x0=o.an==="middle"?-w/2:(o.an==="end"?-w:0),y0=-o.sz*.85,y1=o.sz*.3;
@@ -105,8 +107,9 @@ function marqueeItems(a,b){
     if(k!=="sym"&&k!=="dim"&&k!=="txt"&&!layerOn(k,false))return;      // símbolos, medidas y textos se miran pieza por pieza (el título de la hoja tiene su capa)
     (S[OBJCOLL[k]]||[]).forEach(function(o){
       var hit;
-      if(!objOn(k,o,false))return;
-      if(k==="wall"){var g=wallGeom(o);hit=!!g&&inRect(g.A,r)&&inRect(g.B,r)}
+      if(o.t==="marco"||!objOn(k,o,false))return;
+      if(k==="esq"){var q=o.t==="simbolo"?null:esqBox(o);hit=q?inRect({x:q.x0,y:q.y0},r)&&inRect({x:q.x1,y:q.y1},r):inRect(o,r)}      // cables y recuadros, si entran enteros
+      else if(k==="wall"){var g=wallGeom(o);hit=!!g&&inRect(g.A,r)&&inRect(g.B,r)}
       else hit=inRect(pieceCenter(k,o),r);
       if(hit)out.push({kind:k,id:o.id});
     });
@@ -132,7 +135,7 @@ function msAll(){
   var out=[];
   MKINDS.forEach(function(k){
     if(k!=="sym"&&k!=="dim"&&k!=="txt"&&!layerOn(k,false))return;      // símbolos, medidas y textos se miran pieza por pieza (el título de la hoja tiene su capa)
-    (S[OBJCOLL[k]]||[]).forEach(function(o){if(!objOn(k,o,false))return;out.push({kind:k,id:o.id})});
+    (S[OBJCOLL[k]]||[]).forEach(function(o){if(o.t==="marco"||!objOn(k,o,false))return;out.push({kind:k,id:o.id})});
   });
   selectMulti(out,true);
   toast(out.length?(out.length+" piezas elegidas"):"No hay piezas libres. Revisa «Capas»");
@@ -141,10 +144,11 @@ function msAll(){
 /* ---------- mover ---------- */
 /* foto de cómo estaba todo al empezar: de ahí se calcula cada movimiento (así el arrastre es exacto) */
 function msSnapshot(){
-  var sn={sym:{},txt:{},dim:{},node:{},win:{},room:{},obj:{},geo:null},selWall={};
+  var sn={sym:{},txt:{},dim:{},node:{},win:{},room:{},obj:{},esq:{},geo:null},selWall={},esqIds={};
   msObjs().forEach(function(x){
     var o=x.o;
     if(x.kind==="sym"||x.kind==="txt")sn[x.kind][o.id]={x:o.x,y:o.y};
+    else if(x.kind==="esq"){sn.esq[o.id]=JSON.parse(JSON.stringify(o));esqIds[o.id]=1}
     else if(x.kind==="dim")sn.dim[o.id]={x1:o.x1,y1:o.y1,x2:o.x2,y2:o.y2};
     else if(x.kind==="wall"){selWall[o.id]=1;[o.a,o.b].forEach(function(n){var q=S.nodes[n];if(q)sn.node[n]={x:q.x,y:q.y}})}
   });
@@ -154,6 +158,7 @@ function msSnapshot(){
   var ow=rmOwned(selWall);
   ow.rooms.forEach(function(id){var r=byId(S.rooms||[],id);if(r)sn.room[id]={x:r.x,y:r.y}});
   ow.objs.forEach(function(id){var o=byId(S.objs||[],id);if(o)sn.obj[id]={x:o.x,y:o.y}});
+  sn.peg=indPega(esqIds);          // los cables del esquema que tocan lo elegido lo siguen
   sn.geo=cloneGeo();
   return sn;
 }
@@ -161,6 +166,8 @@ function msApply(sn,dx,dy,hold){
   restoreGeo(sn.geo);
   var id,o,q,list=[];
   for(id in sn.sym){o=byId(S.syms,id);if(o){o.x=r1(sn.sym[id].x+dx);o.y=r1(sn.sym[id].y+dy)}}
+  for(id in sn.esq){o=byId(S.esq||[],id);if(o)esqShift(o,sn.esq[id],dx,dy)}
+  indSigue(sn.peg,dx,dy);
   for(id in sn.txt){o=byId(S.txts,id);if(o){o.x=r1(sn.txt[id].x+dx);o.y=r1(sn.txt[id].y+dy)}}
   for(id in sn.dim){o=byId(S.dims,id);q=sn.dim[id];if(o){o.x1=r1(q.x1+dx);o.y1=r1(q.y1+dy);o.x2=r1(q.x2+dx);o.y2=r1(q.y2+dy)}}
   for(id in sn.node)list.push([id,sn.node[id].x+dx,sn.node[id].y+dy]);
@@ -178,7 +185,9 @@ function nudgeMulti(d){
   var cm=parseCm(adjAmt);
   if(cm==null||!(cm>0)){toast("Escribe cuánto mover: "+unNudgeEj());return}
   var u=cm*S.ppm/100,v=dirVec(d);
-  msApply(msSnapshot(),v[0]*u,v[1]*u);
+  var pz=indPaso(v[0]*u,v[1]*u);
+  if(pz){var ce=msObjs().some(function(q){return q.o.t==="simbolo"});pz=[v[0]*(ce?IND_G.cw:10),v[1]*(ce?IND_G.ch:10)]}      // en la cuadrícula, un cuadro por toque
+  msApply(msSnapshot(),pz?pz[0]:v[0]*u,pz?pz[1]:v[1]*u);
   if(commit())ensureVisible();else toast("No se pudo mover en esa dirección");
 }
 
@@ -197,6 +206,11 @@ function msRotate(deg){
   msObjs().forEach(function(it){
     var o=it.o,q,v;
     if(it.kind==="sym"){q=rot(o.x,o.y);o.x=q.x;o.y=q.y;v=normRot((o.rot||0)+deg);if(v)o.rot=v;else delete o.rot}
+    else if(it.kind==="esq"){
+      if(o.t==="linea")o.p=o.p.map(function(z){var w=rot(z[0],z[1]);return[w.x,w.y]});
+      else if(o.t==="rect"||o.t==="modulo"){q=rot(o.x+o.w/2,o.y+o.h/2);esqShift(o,JSON.parse(JSON.stringify(o)),q.x-o.x-o.w/2,q.y-o.y-o.h/2)}
+      else{q=rot(o.x,o.y);o.x=q.x;o.y=q.y;v=normRot((o.rot||0)+deg);if(v)o.rot=v;else delete o.rot}
+    }
     else if(it.kind==="txt"){q=rot(o.x,o.y);o.x=q.x;o.y=q.y;o.rot=normRot((o.rot||0)+deg)}
     else if(it.kind==="dim"){
       q=rot(o.x1,o.y1);o.x1=q.x;o.y1=q.y;q=rot(o.x2,o.y2);o.x2=q.x;o.y2=q.y;
@@ -231,10 +245,13 @@ function msDuplicate(){
   function dn(id){if(!nodeMap[id]){var q=S.nodes[id];nodeMap[id]=newNode(q.x+DX,q.y+DY)}return nodeMap[id]}
   function tag(o){if(ng)o.g=ng;else delete o.g}
   function clone(o,p){var c=JSON.parse(JSON.stringify(o));c.id=newId(p);hshStrip(c);return c}
+  var em={},emN=[];
+  if(indMarco()&&objs.some(function(x){return x.kind==="esq"&&x.o.t==="simbolo"})){DX=IND_G.cw;DY=0}        // en la cuadrícula, a la columna de al lado
   if(ng&&S.lyg&&S.lyg[ms.g])S.lyg[ng]=S.lyg[ms.g];       // el grupo copiado queda en la misma capa
   objs.forEach(function(x){
     var o=x.o,c;
     if(x.kind==="sym"){c=clone(o,"s");c.x=r1(o.x+DX);c.y=r1(o.y+DY);tag(c);lyrCopy(o,c);S.syms.push(c);out.push({kind:"sym",id:c.id})}
+    else if(x.kind==="esq"){c=clone(o,"q");em[o.id]=c.id;emN.push(c);esqShift(c,JSON.parse(JSON.stringify(c)),DX,DY);tag(c);lyrCopy(o,c);S.esq.push(c);out.push({kind:"esq",id:c.id})}
     else if(x.kind==="txt"){c=clone(o,"t");c.x=r1(o.x+DX);c.y=r1(o.y+DY);c.ch=0;tag(c);lyrCopy(o,c);S.txts.push(c);out.push({kind:"txt",id:c.id})}
     else if(x.kind==="dim"){c=clone(o,"d");c.x1=r1(o.x1+DX);c.y1=r1(o.y1+DY);c.x2=r1(o.x2+DX);c.y2=r1(o.y2+DY);tag(c);lyrCopy(o,c);S.dims.push(c);out.push({kind:"dim",id:c.id})}
     else if(x.kind==="wall"){
@@ -242,6 +259,7 @@ function msDuplicate(){
       c={id:newId("w"),a:dn(o.a),b:dn(o.b)};tag(c);lyrCopy(o,c);S.walls.push(c);wallMap[o.id]=c.id;out.push({kind:"wall",id:c.id});
     }
   });
+  emN.forEach(function(c){if(em[c.de])c.de=em[c.de]});          // los contactos copiados son de la bobina copiada
   /* las ventanas de las paredes copiadas viajan con la copia */
   S.wins.slice().forEach(function(v){
     if(!wallMap[v.w])return;
@@ -262,6 +280,7 @@ function msDelete(){
   S.syms=S.syms.filter(function(o){return!dead["sym:"+o.id]});
   S.txts=S.txts.filter(function(o){return!dead["txt:"+o.id]});
   S.dims=S.dims.filter(function(o){return!dead["dim:"+o.id]});
+  if(S.esq){S.esq=S.esq.filter(function(o){return!dead["esq:"+o.id]});if(!S.esq.length)delete S.esq}
   S.wins=S.wins.filter(function(o){return!dead["win:"+o.id]});
   objs.forEach(function(x){if(x.kind==="wall")deleteWall(x.id)});
   /* un cuarto sin ninguna de sus paredes ya no existe; sus muebles se quedan */
@@ -385,7 +404,7 @@ function openGrupos(){
 }
 
 /* ---------- alinear y repartir (solo símbolos y textos) ---------- */
-function pointPieces(){return msObjs().filter(function(x){return x.kind==="sym"||x.kind==="txt"})}
+function pointPieces(){return msObjs().filter(function(x){return x.kind==="sym"||x.kind==="txt"||(x.kind==="esq"&&(x.o.t==="simbolo"||x.o.t==="texto"||x.o.t==="pieza"))})}
 function msAlign(axis){
   var l=pointPieces();
   if(l.length<2){toast("Elige al menos 2 símbolos o textos");return}
@@ -476,6 +495,7 @@ function renderMultiInsp(box){
   box.appendChild(gb);
   box.appendChild(mkBtn("↻ Girar","",function(){msRotate(90)},"Girar todo 90 grados a la derecha"));
   hshBtn(box);
+  indInspVarios(box);
   box.appendChild(mkBtn("Duplicar","",msDuplicate,"Hacer una copia de todo lo elegido"));
   /* la altura de todos los símbolos elegidos a la vez (vacío si no están todos a la misma) */
   function msSyms(){return ms.items.filter(function(it){return it.kind==="sym"}).map(function(it){return symById(it.id)}).filter(Boolean)}
@@ -518,6 +538,7 @@ function cotaGeom(list){
   list.forEach(function(x){
     var o=x.o;
     if(x.kind==="sym"||x.kind==="txt")pts.push({x:o.x,y:o.y});
+    else if(x.kind==="esq")pts=pts.concat(extentPts("esq",o));
     else if(x.kind==="dim"){pts.push({x:o.x1,y:o.y1});pts.push({x:o.x2,y:o.y2})}
     else if(x.kind==="wall"){var g=wallGeom(o);if(g){pts.push({x:g.A.x,y:g.A.y});pts.push({x:g.B.x,y:g.B.y});thick=true;var f=Math.abs(g.ux)+Math.abs(g.uy);wn.push({x:g.A.x,y:g.A.y,f:f},{x:g.B.x,y:g.B.y,f:f})}}
     else if(x.kind==="win"){var sp=winSpan(o);if(sp){pts.push({x:sp.x1,y:sp.y1});pts.push({x:sp.x2,y:sp.y2});thick=true}}

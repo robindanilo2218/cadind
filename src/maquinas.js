@@ -23,7 +23,7 @@ var ESQ_SIM={
   referencia:{n:"Viene de otra hoja (flecha)",f:[["l",0,-20,0,14],["p",[[-5,6],[0,16],[5,6]],1]]},
   variador:{n:"Variador de frecuencia",f:[["l",0,-24,0,-14],["p",[[-16,-14],[16,-14],[16,14],[-16,14]],1],["l",-16,14,16,-14],["t",-7,-2,"~",13],["t",7,10,"~",13],["l",0,14,0,24]]}
 };
-var ESQ_TIPO_N={linea:"Cable",simbolo:"Símbolo",texto:"Texto",rect:"Recuadro",modulo:"Módulo de E/S",pieza:"Pieza"};
+var ESQ_TIPO_N={linea:"Cable",simbolo:"Símbolo",texto:"Texto",rect:"Recuadro",modulo:"Módulo de E/S",pieza:"Pieza",marco:"Cuadrícula"};
 
 /* ---------- limpieza (al abrir, al cargar y al deshacer) ---------- */
 function esqN(v,lim){return typeof v==="number"&&isFinite(v)&&Math.abs(v)<=(lim||20000)}
@@ -33,7 +33,12 @@ function esqRot(v){if(!esqN(v,3600))return 0;var r=((Math.round(v)%360)+360)%360
 function esqOpt(e,k,v){if(v)e[k]=v;else delete e[k]}
 function esqCleanEl(e,st){
   if(!e||typeof e!=="object"||Array.isArray(e)||!ESQ_TIPO_N[e.t])return null;
+  if(e.mk)return null;                                           // lo que se dibujó solo para el visor (referencias, cajetín)
   var o={t:e.t,id:okId(e.id)?e.id:"q"+(st.seq++)};
+  if(e.t==="marco"||(e.t==="rect"&&e.marco)){o.t="marco";return o}     // la hoja con cuadrícula (industrial.js)
+  if(e.t==="pieza"&&ESQ_SIM[e.s]&&ESQ_SIM[e.s].nuevo){e=Object.assign({},e,{t:"simbolo"});o.t="simbolo"}
+  if(okId(e.g))o.g=e.g;
+  if(typeof e.ly==="string"&&e.ly)o.ly=e.ly;
   esqOpt(o,"senal",esqS(e.senal,80));
   if(e.t==="linea"){
     var p=(Array.isArray(e.p)?e.p:[]).slice(0,200).map(esqPt).filter(Boolean);
@@ -42,6 +47,8 @@ function esqCleanEl(e,st){
     if(esqN(e.grosor)&&e.grosor>=.5&&e.grosor<=8&&e.grosor!==1.8)o.grosor=r1(e.grosor);
     if(e.trazo==="discontinuo")o.trazo="discontinuo";
     esqOpt(o,"cable",esqS(e.cable,30));
+    if(IND_COL[e.col])o.col=e.col;
+    esqOpt(o,"cal",esqS(e.cal,12));
     return o;
   }
   if(!esqN(e.x)||!esqN(e.y))return null;
@@ -74,12 +81,15 @@ function esqCleanEl(e,st){
   esqOpt(o,"etiqueta",esqS(e.etiqueta,40));
   esqOpt(o,"ref",esqS(e.ref,30));
   if(Array.isArray(e.bornes)){var b=[esqS(e.bornes[0],10),esqS(e.bornes[1],10)];if(b[0]||b[1])o.bornes=b}
+  if(e.au)o.au=1;
+  if(okId(e.de))o.de=e.de;
   return o;
 }
 function esqClean(arr,st){
   var seen={},out=[];
   (Array.isArray(arr)?arr:[]).slice(0,ESQ_MAX).forEach(function(e){
     var o=esqCleanEl(e,st);if(!o)return;
+    if(o.t==="marco"){if(seen._marco)return;seen._marco=1}
     if(seen[o.id])o.id="q"+(st.seq++);
     seen[o.id]=1;out.push(o);
   });
@@ -112,8 +122,17 @@ function esqTrazos(e){
   var out=[],rot=(e.rot||0)*Math.PI/180,c=Math.cos(rot),s=Math.sin(rot);
   function P(x,y){return[e.x+x*c-y*s,e.y+x*s+y*c]}
   if(e.t==="linea"){
-    out.push({k:"p",pts:e.p,col:INK,w:e.grosor||1.8,dash:e.trazo==="discontinuo",cable:1});
-    if(e.cable)out.push({k:"t",x:e.p[0][0]+5,y:e.p[0][1]+28,s:e.cable,size:11,col:INK,an:"start",rot:-90});
+    var cc=IND_COL[e.col],rot=[e.cable,e.cal].filter(Boolean).join(" · "),a=e.p[0],b=e.p[1];
+    out.push({k:"p",pts:e.p,col:cc?cc[1]:INK,w:e.grosor||1.8,dash:e.trazo==="discontinuo",cable:1});
+    if(e.col==="va")out.push({k:"p",pts:e.p,col:"#e3c000",w:e.grosor||1.8,dash:1});
+    if(rot){
+      if(e.cal&&!e.cable&&!(Math.abs(a[1]-b[1])<.6)){                     // solo el calibre: al centro del primer tramo vertical
+        if(Math.abs(a[1]-b[1])>=60)out.push({k:"t",x:a[0]-4,y:(a[1]+b[1])/2+textW(rot,10)/2,s:rot,size:10,col:INK,an:"start",rot:-90});
+      }else if(Math.abs(a[1]-b[1])<.6)out.push({k:"t",x:Math.min(a[0],b[0])+4,y:a[1]-4,s:rot,size:11,col:INK,an:"start",rot:0});
+      else out.push({k:"t",x:a[0]+5,y:a[1]+28,s:rot,size:11,col:INK,an:"start",rot:-90});
+    }
+  }else if(e.t==="marco"){
+    out=indMarcoTrazos();
   }else if(e.t==="rect"){
     out.push({k:"p",pts:[[e.x,e.y],[e.x+e.w,e.y],[e.x+e.w,e.y+e.h],[e.x,e.y+e.h]],cerrado:1,col:e.color==="rojo"?RED:INK,w:1.6,dash:e.trazo==="discontinuo"});
   }else if(e.t==="texto"){
@@ -139,12 +158,14 @@ function esqTrazos(e){
       else if(q[0]==="p")out.push({k:"p",pts:q[1].map(function(z){return P(z[0],z[1])}),cerrado:q[2],col:RED,w:1.8});
       else if(q[0]==="t"){var tt=P(q[1],q[2]);out.push({k:"t",x:tt[0],y:tt[1]+q[4]*.1,s:q[3],size:q[4],col:RED,an:"middle",mano:1})}
     });
-    if(e.etiqueta)out.push({k:"t",x:e.x+15,y:e.y+2,s:e.etiqueta,size:17,col:INK,an:"start",mano:1});
+    var ancho=indMedio(e),hijo=e.t==="simbolo"&&ESQ_SIM[e.s].hijo&&!e.etiqueta&&indMarco();
+    if(hijo)out.push({k:"t",x:e.x+ancho,y:e.y+2,s:ESQ_SIM[e.s].hijo+"?",size:17,col:"#9aa3b2",an:"start",mano:1});
+    if(e.etiqueta)out.push({k:"t",x:e.x+ancho,y:e.y+2,s:e.etiqueta,size:17,col:INK,an:"start",mano:1});
     if(e.bornes){
       if(e.bornes[0])out.push({k:"t",x:e.x-5,y:e.y-13,s:e.bornes[0],size:10,col:INK,an:"end"});
       if(e.bornes[1])out.push({k:"t",x:e.x-5,y:e.y+19,s:e.bornes[1],size:10,col:INK,an:"end"});
     }
-    if(e.ref)out.push({k:"t",x:e.x+15,y:e.y+18,s:e.ref,size:11,col:INK,an:"start"});
+    if(e.ref)out.push({k:"t",x:e.x+indMedio(e),y:e.y+18,s:e.ref,size:11,col:INK,an:"start"});
   }else if(e.t==="modulo"){
     out.push({k:"p",pts:[[e.x,e.y],[e.x+e.w,e.y],[e.x+e.w,e.y+e.h],[e.x,e.y+e.h]],cerrado:1,col:INK,w:2.2});
     var ty=e.lado==="abajo"?e.y+42:e.y+e.h-18,ab=e.lado==="abajo",yb=ab?e.y+e.h:e.y;
@@ -166,8 +187,8 @@ function esqFuera(L){
   var c=L.filter(function(v){return!(v.esq&&v.esq.length&&!(v.walls||[]).length&&!(v.rooms||[]).length)});
   return c.length?c:L;
 }
-function drawEsq(g){
-  (S.esq||[]).forEach(function(e){
+function drawEsq(g,lista){
+  (lista||S.esq||[]).forEach(function(e){
     srand(hashStr(e.id));
     esqTrazos(e).forEach(function(q){
       if(q.k==="p"){
@@ -218,7 +239,7 @@ function esqPick(p,any){
   var tl=Math.max(6,11/view.k),best=null,bd=tl,rank=9;
   var RK={simbolo:0,pieza:0,texto:0,linea:1,rect:2,modulo:2};
   for(var i=S.esq.length-1;i>=0;i--){
-    var e=S.esq[i];if(!grpOn(e,any))continue;
+    var e=S.esq[i];if(e.t==="marco"||!grpOn(e,any))continue;
     var d=esqDist(e,p),r=RK[e.t];
     if(d<=tl&&(r<rank||(r===rank&&d<bd))){rank=r;bd=d;best={kind:"esq",id:e.id}}
   }
@@ -235,9 +256,10 @@ function esqShift(o,s0,dx,dy){
   o.x=r1(s0.x+dx);o.y=r1(s0.y+dy);
   if(o.t==="modulo")o.canales=s0.canales.map(function(c){var q=JSON.parse(JSON.stringify(c));q.x=r1(c.x+dx);return q});
 }
-function esqMoveStart(o,p){return{kind:"esqmove",o:o,p0:p,s:JSON.parse(JSON.stringify(o))}}
-function esqMoveTo(d,p){esqShift(d.o,d.s,snapTo(p.x-d.p0.x,5),snapTo(p.y-d.p0.y,5))}
+function esqMoveStart(o,p){return indMoveStart(o,p)}
+function esqMoveTo(d,p){indMoveTo(d,p)}
 function esqPtTo(d,p){
+  if(indPuntaTo(d,p))return;
   var o=d.o,i=d.i;if(!o.p[i])return;
   var x=snapTo(p.x,5),y=snapTo(p.y,5),nb=o.p[i-1]||o.p[i+1];
   /* recto si casi lo está (los cables de un esquema van en escuadra) */
@@ -246,8 +268,8 @@ function esqPtTo(d,p){
 }
 function esqDel(o){S.esq=S.esq.filter(function(x){return x!==o});if(!S.esq.length)delete S.esq}
 function esqDup(o){
-  var c=JSON.parse(JSON.stringify(o));c.id=newId("q");delete c.g;
-  esqShift(c,JSON.parse(JSON.stringify(c)),25,25);
+  var c=JSON.parse(JSON.stringify(o)),m=indMarco()&&o.t==="simbolo";c.id=newId("q");delete c.g;lyrCopy(o,c);
+  esqShift(c,JSON.parse(JSON.stringify(c)),m?(o.x+IND_G.cw<IND_G.x+IND_G.cw*IND_G.nc?IND_G.cw:-IND_G.cw):25,m?0:25);
   S.esq.push(c);commit();selectObj({kind:"esq",id:c.id});
 }
 function esqTitle(o){
@@ -289,9 +311,10 @@ function esqInsp(box,o){
     box.appendChild(h("label",{class:"f"},["Símbolo",sl]));
   }
   if(t==="texto")esqField(box,"Texto","s",o);
-  if(t==="simbolo"||t==="pieza")esqField(box,"Etiqueta","etiqueta",o);
+  if(t==="simbolo")indInspSim(box,o);
+  if(t==="pieza")esqField(box,"Etiqueta","etiqueta",o);
   if(t==="modulo"){esqField(box,"Nombre","titulo",o);esqField(box,"Detalle","subtitulo",o)}
-  if(t==="linea")esqField(box,"Cable","cable",o);
+  if(t==="linea"){esqField(box,"Número","cable",o);indInspCable(box,o)}
   if(t!=="rect"&&t!=="modulo")esqField(box,"Señal","senal",o,esqDatalist());
   if(t==="simbolo"||t==="pieza")esqField(box,"Va a la hoja","ref",o);
   if(t==="simbolo"||t==="pieza"||t==="texto")box.appendChild(mkBtn("Girar 90°","",function(){var c=selObj();if(c){c.rot=(((c.rot||0)+90)%360)||0;if(!c.rot)delete c.rot;commit()}},"Girar el elemento un cuarto de vuelta"));
@@ -329,11 +352,8 @@ function esqAdd(kind){
   return null;
 }
 function esqHojaNueva(){
-  addHoja(false);
-  S.txts=[];   // la hoja de un esquema no lleva el título de croquis de casa
-  if(S.hojas)S.hojas[S.cur].n=("Esquema "+(S.cur+1)).slice(0,40);
-  commit();$("dlg").hidden=true;showTab("plan");fitBox({x0:0,y0:0,x1:PW,y1:PH},10);
-  toast("Hoja de esquema nueva. Pon símbolos y cables desde «Máquinas y gabinetes».");
+  indHojaNueva();
+  toast("Hoja de esquema nueva. Pon símbolos y cables desde «Industrial».");
 }
 
 /* ---------- hojas automáticas desde los datos de la máquina (una por módulo de E/S) ---------- */
@@ -570,7 +590,7 @@ function maqPlanos(){
   hojaViews().forEach(function(v,i){
     if(!v.esq||!v.esq.length)return;
     var ks=Object.keys(pl),hid=v.id||"h0",m=pl[hid]||(!v.id&&ks.length===1?pl[ks[0]]:{});
-    var els=v.esq.map(function(e){var c=JSON.parse(JSON.stringify(e));delete c.id;delete c.g;return c});
+    var els=indAlVisor(v);
     var p={id:m.id||("esquema-"+hid),titulo:v.n||m.titulo||("Esquema "+(i+1)),tipo:"esquema"};
     if(m.modulos&&m.modulos.length)p.modulos=m.modulos.slice();
     p.dibujo={ancho:v.pw,alto:v.ph,estilo:"mano",papel:pp,elementos:els};
@@ -580,6 +600,7 @@ function maqPlanos(){
 }
 function maqMezclar(M,planos){
   M.planos=Array.isArray(M.planos)?M.planos:[];
+  indSimbolos(M,planos);
   planos.forEach(function(p){
     var i=-1;M.planos.forEach(function(q,j){if(q&&q.id===p.id)i=j});
     if(i>=0)M.planos[i]=p;else M.planos.push(p);
@@ -593,7 +614,7 @@ function maqMezclar(M,planos){
 function maqSoloHojas(planos){
   var m=S.maq||{},sen={};
   Object.keys(m.sen||{}).forEach(function(k){var v=m.sen[k];sen[k]={tipo:v[0]||"interna",nombre:v[1]||""}});
-  return{formato:"visor-maquinas",version:1,maquina:{id:m.id||"maquina",nombre:m.nombre||"Máquina"},modulos:[],senales:sen,logica:[],planos:planos,fallas:[]};
+  return indSimbolos({formato:"visor-maquinas",version:1,maquina:{id:m.id||"maquina",nombre:m.nombre||"Máquina"},modulos:[],senales:sen,logica:[],planos:planos,fallas:[]},planos);
 }
 function maqGuardar(conOriginal){
   var planos=maqPlanos();
@@ -615,7 +636,8 @@ function openMaquinas(){
   var d=$("dlg");d.textContent="";
   var m=S.maq,n=0;hojaViews().forEach(function(v){if(v.esq&&v.esq.length)n++});
   var put=h("div",{class:"acts l"});
-  Object.keys(ESQ_SIM).forEach(function(k){put.appendChild(mkBtn(ESQ_SIM[k].n,"",function(){esqAdd(k)}))});
+  put.appendChild(mkBtn("Todos los símbolos…","on",function(){d.hidden=true;indOpen()},"Buscar y poner símbolos industriales"));
+  Object.keys(ESQ_SIM).forEach(function(k){if(!ESQ_SIM[k].nuevo)put.appendChild(mkBtn(ESQ_SIM[k].n,"",function(){esqAdd(k)}))});
   [["rect","Recuadro"],["modulo","Módulo de E/S"],["texto","Texto"],["cable","Cable"]].forEach(function(q){put.insertBefore(mkBtn(q[1],"on",function(){esqAdd(q[0])}),put.firstChild)});
   /* la versión pública se arma sin máquinas de ejemplo: ahí la sección no sale */
   var ejemplos=typeof MAQ_EJEMPLOS==="undefined"?null:h("div",{},[
