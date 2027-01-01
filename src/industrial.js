@@ -85,7 +85,7 @@ var IND_RIEL={riel3:{n:"Líneas L1, L2 y L3",s:"L1 L2 L3",r:[["L1",-14],["L2",0]
 function indDef(e){return e&&e.t==="simbolo"?ESQ_SIM[e.s]||{}:{}}
 function indKey(){return String(TOOL).indexOf("i:")===0?String(TOOL).slice(2):""}
 function indOk(k){return k==="cable"||!!IND_RIEL[k]||!!ESQ_SIM[k]}
-function indNombre(k,corto){if(k==="cable")return"Cable";var d=IND_RIEL[k]||ESQ_SIM[k];return d?(corto&&d.s?d.s:d.n):k}
+function indNombre(k,corto){if(k==="cable")return"Cable";if(k==="sim")return"Simular";var d=IND_RIEL[k]||ESQ_SIM[k];return d?(corto&&d.s?d.s:d.n):k}
 Object.keys(ESQ_SIM).concat(Object.keys(IND_RIEL),["cable"]).forEach(function(k){
   TOOLLAYER["i:"+k]="esq";
   HINTS["i:"+k]=k==="cable"?"Arrastra de un borne a otro: el cable se pega solo y va en escuadra":(IND_RIEL[k]?"Toca la fila donde va: ":"Toca el cuadro donde va: ")+indNombre(k).toLowerCase();
@@ -144,10 +144,11 @@ function indCuadros(g){
 /* hoja nueva de esquema con su cuadrícula */
 function indHojaNueva(){
   /* desde una hoja de la casa va al final; desde un esquema, justo después de él */
+  var am0=ambiHoja();
   makeMulti();if(!esqAny()&&S.cur<S.hojas.length-1){swapTo(S,S.hojas.length-1);syncSheet()}
   addHoja(false);
   S.txts=[];putSize(S,1100,800);
-  S.esq=[{t:"marco",id:newId("q")}];
+  S.esq=[{t:"marco",id:newId("q")}];if(am0)S.esq[0].am=am0;
   syncSheet();
   S.hojas[S.cur].n="Esquema "+indNumHoja().t;
   commit();resetObjHist();$("dlg").hidden=true;showTab("plan");fitBox({x0:0,y0:0,x1:PW,y1:PH},10);
@@ -452,7 +453,7 @@ function indPreview(d){
 /* todos los símbolos de las hojas con cuadrícula: [{e, n (número de hoja), i (hoja)}] */
 function indTodos(){
   var out=[],n=0;
-  hojaViews().forEach(function(v){if(!indMarco(v.esq))return;n++;v.esq.forEach(function(e){if(e.t==="simbolo")out.push({e:e,n:n,i:v.i})})});
+  hojaViews().forEach(function(v){var m=indMarco(v.esq);if(!m)return;n++;v.esq.forEach(function(e){if(e.t==="simbolo")out.push({e:e,n:n,i:v.i,am:m.am||""})})});
   return out;
 }
 function indDuenos(letra){
@@ -564,7 +565,7 @@ function indInspVarios(box){
 }
 /* mientras se pone: qué se está poniendo y cómo */
 function indInspTool(box){
-  var k=indKey();
+  var k=indKey();if(k==="sim"){simiPanel(box);return}
   box.hidden=false;box.classList.add("tool");
   box.appendChild(h("div",{class:"ti"},[h("span",{text:indNombre(k)}),h("i",{text:k==="cable"?"arrastra de un borne a otro":(IND_RIEL[k]?"toca la fila":"toca el cuadro")})]));
   indSelColor(box,IND.col,function(v){IND.col=v;indSave()});
@@ -627,7 +628,7 @@ function indAlVisor(v){
         indMarcoTrazos(e).forEach(function(q,i){
           if(q.k==="c"){var cp=[];for(var z=0;z<=16;z++)cp.push([r1(q.x+q.r*Math.cos(z*Math.PI/8)),r1(q.y+q.r*Math.sin(z*Math.PI/8))]);out.push({t:"linea",p:cp,grosor:q.w,mk:1});return}
           if(q.k==="t"){var t={t:"texto",x:q.x,y:q.y,s:q.s,tam:q.size,mk:1};if(q.an!=="start")t.ancla=q.an;if(q.mano)t.letra="mano";if(q.rot)t.rot=q.rot;out.push(t)}
-          else if(!i){var mr={t:"rect",x:q.pts[0][0],y:q.pts[0][1],w:q.pts[2][0]-q.pts[0][0],h:q.pts[2][1]-q.pts[0][1],marco:1};if(e.v){mr.v=e.v;if(e.pg)mr.pg=e.pg}out.push(mr)}
+          else if(!i){var mr={t:"rect",x:q.pts[0][0],y:q.pts[0][1],w:q.pts[2][0]-q.pts[0][0],h:q.pts[2][1]-q.pts[0][1],marco:1};if(e.am)mr.am=e.am;if(e.v){mr.v=e.v;if(e.pg)mr.pg=e.pg}out.push(mr)}
           else out.push({t:"linea",p:q.cerrado?q.pts.concat([q.pts[0]]):q.pts,grosor:q.w,mk:1});
         });
         return;

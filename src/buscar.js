@@ -78,6 +78,10 @@ function bqItems(){
   a("Circuitos preparados","arranque directo inversion estrella triangulo variador conveyor bomba granja ejemplo machote",function(){gabOpen()});
   a("Gabinete eléctrico","tablero placa riel canaleta puerta tamaño armar",function(){gabVer("gab")});
   a("Lista de materiales del gabinete","partes compra contactores riel canaleta",function(){gabVer("lista")});
+  a("Simular el diagrama","probar accionar marcha paro motor gira funcionamiento",function(){simiAbre()});
+  a("Mantenimiento de máquinas","revision historial cambio falla plan preventivo fecha",function(){gabVer("mant")});
+  a("Causas de fallo de los aparatos","averia problema no arranca",function(){gabVer("fallas")});
+  a("Documentos por ambiente","pdf gabinete materiales borneras ambiente maquina",function(){ambiDocs()});
   a("Borneras","bornes terminales campo regleta clemas",function(){gabVer("bornes")});
   a("Numerar cables","numero etiqueta alambre",function(){gabNumera()});
   a("Hoja de esquema nueva","cuadricula diagrama maquina gabinete plano electrico industrial",function(){esqHojaNueva()});

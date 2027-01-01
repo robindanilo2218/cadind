@@ -290,6 +290,7 @@ function renderOverlay(){
     var Lm=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
     if(Lm>8||LG.on)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lgTxt(lenText(Lm)));
   }
+  simiCapa(gOv);
   if(drag&&drag.kind==="newcab")indPreview(drag);
   if(drag&&drag.kind==="newdim"){
     if(drag.b&&drag.ar){
@@ -505,6 +506,7 @@ function toolPick(p){
   if(TOOL==="win"||TOOL==="door")return o.kind==="win"?o:null;
   if(TOOL==="txt")return o.kind==="txt"?o:null;
   if(String(TOOL).indexOf("o:")===0)return o.kind==="obj"?o:null;
+  if(simiOn())return null;
   if(indKey()){var eo=o.kind==="esq"&&objOf("esq",o.id);return eo&&eo.t==="simbolo"?o:null}
   return o.kind==="sym"?o:null;
 }
@@ -661,6 +663,7 @@ function tapTool(p){
   var o;
   if(String(TOOL).indexOf("o:")===0){objAdd(TOOL.slice(2),p);return}
   if(TOOL==="qc"){qcOpen(p);return}
+  if(simiOn()){simiTap(p);return}
   if(indKey()){indPoner(indKey(),p);return}
   if(SYMX[TOOL]){
     sel=null;o=addSym(TOOL,snapTo(p.x,5),snapTo(p.y,5));commit();lgFreshSym(o);

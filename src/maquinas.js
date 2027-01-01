@@ -35,7 +35,7 @@ function esqCleanEl(e,st){
   if(!e||typeof e!=="object"||Array.isArray(e)||!ESQ_TIPO_N[e.t])return null;
   if(e.mk)return null;                                           // lo que se dibujó solo para el visor (referencias, cajetín)
   var o={t:e.t,id:okId(e.id)?e.id:"q"+(st.seq++)};
-  if(e.t==="marco"||(e.t==="rect"&&e.marco)){o.t="marco";if(e.v==="gab"||e.v==="lista"||e.v==="bornes"){o.v=e.v;if(e.pg>1&&e.pg<40)o.pg=Math.round(e.pg)}return o}     // la hoja con cuadrícula (industrial.js)
+  if(e.t==="marco"||(e.t==="rect"&&e.marco)){o.t="marco";esqOpt(o,"am",esqS(e.am,30));if(/^(gab|lista|bornes|mant|fallas)$/.test(e.v)){o.v=e.v;if(e.pg>1&&e.pg<40)o.pg=Math.round(e.pg)}return o}     // la hoja con cuadrícula (industrial.js)
   if(e.t==="pieza"&&ESQ_SIM[e.s]&&ESQ_SIM[e.s].nuevo){e=Object.assign({},e,{t:"simbolo"});o.t="simbolo"}
   if(okId(e.g))o.g=e.g;
   if(typeof e.ly==="string"&&e.ly)o.ly=e.ly;
@@ -86,6 +86,9 @@ function esqCleanEl(e,st){
   esqOpt(o,"eq",esqS(e.eq,40));esqOpt(o,"esp",esqS(e.esp,40));           // equipo, dato, lugar y ancho (gabinete.js)
   if(e.va==="r"||e.va==="p"||e.va==="c")o.va=e.va;
   if(e.seg)o.seg=1;
+  if(e.hi){var hh=mantHist(e.hi);if(hh.length)o.hi=hh}
+  if(esqN(e.mm)&&e.mm>=1&&e.mm<=120)o.mm=Math.round(e.mm);
+  if(esqN(e.vu)&&e.vu>=1&&e.vu<=50)o.vu=Math.round(e.vu);
   if(esqN(e.an)&&e.an>=5&&e.an<=800)o.an=Math.round(e.an);
   return o;
 }
