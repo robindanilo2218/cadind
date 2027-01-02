@@ -56,7 +56,7 @@ function murInsp(box,o){
 var NAVE={n:"Nave",w:30,l:60,h:8,sep:6,int:0,lados:["bajo","bajo","bajo","bajo"],hb:1.5};
 /* la escala redonda y el papel para que quepa; primero el papel de ahora */
 function naveCabe(w,l,pw,ph){
-  var E=[50,75,100,125,150,200,250,300,400,500,750,1000],i;
+  var E=[50,75,100,125,200,250,300,400,500,750,1000],i;
   for(i=0;i<E.length;i++){var p=ESC_PX/E[i];if(w*p<=pw-170&&l*p<=ph-150-LEG_H)return E[i]}
   return 0;
 }
