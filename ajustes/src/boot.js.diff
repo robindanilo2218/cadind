@@ -1,0 +1,19 @@
+--- a/src/boot.js
++++ b/src/boot.js
+@@ -344,4 +344,16 @@
+     facil:function(t){var r=planDesdeTexto(t);return r.st?{ok:1,plano:JSON.stringify(r.st),avisos:r.avisos,resumen:r.resumen}:{ok:0,err:r.err,errores:r.errores}},
+     facilTexto:facilTexto,
++    maqAbrir:function(t,ids,auto){var r=maqParse(typeof t==="string"?t:JSON.stringify(t));if(r.err)return{ok:0,err:r.err};var c=maqCandidatas(r.M,!!auto),sel2=ids?c.filter(function(p){return ids.indexOf(p.id)>=0}):c.slice(0,ESQ_HOJAS_MAX);if(!sel2.length)return{ok:0,err:"sin hojas"};var st=maqEstado(r.M,sel2);replacePlan(st,"máquina","todo");return{ok:1,hojas:sel2.length,candidatas:c.length}},
++    maqPlanos:function(){return JSON.parse(JSON.stringify(maqPlanos()))},maqMezclar:function(M){return maqMezclar(typeof M==="string"?JSON.parse(M):M,maqPlanos())},maqSoloHojas:function(){return maqSoloHojas(maqPlanos())},
++    nave:{pon:navePon,abre:naveOpen,partes:function(id,h){return murPartes(wallOf(id),h)}},
++    maq:{pon:maqBloquePon,abre:maqBloqueOpen,bloques:maqBloques},
++    calor:calCalc,
++    lgPon:lgPon,
++    partes:{zip:ptZip,lee:ptLee,de:ptDivide,quita:ptQuitaMaquina},
++    simi:{abre:simiAbre,toca:simiToca,r:function(){var r=SIMI.r;return r&&{mot:r.mot,on:Object.keys(r.on),corto:r.corto,vibra:r.vibra}},reset:function(){simiReset();simiCalc();simiPinta()}},
++    mant:{lista:function(am){return mantLista(am).map(function(q){return Object.assign({n:q.o.n,q:q.o.q,id:q.o.e&&q.o.e.id},q.p)})},abre:mantAbre,docs:ambiDocs,hojas:ambiHojas,todos:gabTodos},
++    gab:{pon:function(id,o){return gabPon(id,o||{})},ver:gabVer,arma:function(am){return JSON.parse(JSON.stringify(gabArma(am)))},lista:gabMateriales,bornes:gabBorneLista,numera:gabNumera,granja:gabGranjaPlano,open:gabOpen,redes:function(){return gabRedes(S.esq).map(function(r){return r.length})}},
++    ind:{arm:function(k){indArm(k)},hoja:indHojaNueva,poner:function(k,x,y){var e=indPoner(k,{x:x,y:y});return e&&e.id||e},traza:function(a,b){return indTraza(indIman({x:a[0],y:a[1]}),indIman({x:b[0],y:b[1]}))},refs:function(){return indRefs()},open:indOpen,auto:function(v){IND.auto=v?1:0}},
++    esqAdd:function(k){var e=esqAdd(k);return e?e.id:null},esqPick:function(x,y){return esqPick({x:x,y:y},true)},esqMid:function(id){var o=objOf("esq",id);return o?esqMid(o):null},openMaquinas:openMaquinas,openDiag:openDiag,md:MD,mdVal:mdVal,mdEv:mdEv,mdFija:mdFija,mdAbrir:function(t){mdAbrirM(JSON.parse(t))},mdAtras:mdAtras,openArchivo:openArchivo,maqEjemplo:maqEjemplo,maqCompleto:function(t){var r=maqParse(t);return r.err?{ok:0,err:r.err}:{ok:1,hojas:maqAbrirCompleto(r.M)}},maqlRuta:maqlRuta,maqElegir:function(t){var r=maqParse(t);if(!r.err)maqElegir(r.M);return r.err||""},
+     iaTexto:iaArchivoTexto,
+     iaProbar:function(t){var x=iaLeer(t);if(!x)return{ok:0,no:1};var r=iaCambios(x);return r.st?{ok:1,plano:JSON.stringify(r.st),lineas:r.lineas,avisos:r.avisos,notas:r.notas,items:r.items}:{ok:0,err:r.err,avisos:r.avisos,notas:r.notas}},

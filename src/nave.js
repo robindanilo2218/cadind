@@ -49,6 +49,7 @@ function murDibuja(g,L,corte){
 function murInsp(box,o){
   var mt=murTipo(o),nor=mt==="yeso"||mt==="madera"?mt:"block";
   indSel(box,"Tipo",[[nor,"Normal"]].concat(MUR_T.filter(function(q){return!/^(block|yeso|madera)$/.test(q[0])})),mt,function(v){var c=selObj();if(!c)return;murPon(c,v);commit();render();renderInsp()});
+  var f=box.lastChild;f.style.cssText="flex:1 1 130px;min-width:0";f.querySelector("select").style.cssText="flex:1 1 0;min-width:0;width:100%";   // cabe al lado de «Calibrar»: la tarjeta no crece en el celular
   if(murTipo(o)==="bajo")box.appendChild(h("label",{class:"f"},["Alto del block ("+unAb()+")",mkNum(lenNumM(murHb(o)),function(n){var c=selObj();if(!c)return;c.hb=Math.round(clamp(n,.2,6)*1000)/1000;commit();render();renderInsp()},"Alto del muro de block en "+unName(),"len")]));
 }
 

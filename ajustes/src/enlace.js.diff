@@ -1,0 +1,31 @@
+--- a/src/enlace.js
++++ b/src/enlace.js
+@@ -2,5 +2,5 @@
+ /* Un .json a veces no se puede abrir en el teléfono (no sabe con qué). El .zip sí lo reconoce, y el enlace ni siquiera es un
+    archivo: al tocarlo se abre la app con el plano adentro. Va después del «#», así que no sube a ningún servidor. */
+-var ENL_BASE="https://plano.crgm.systems/",ENL_MAX=60000;   // un mensaje de WhatsApp admite unas 65 000 letras
++var ENL_BASE="https://planopro.crgm.systems/",ENL_MAX=60000;   // un mensaje de WhatsApp admite unas 65 000 letras
+ var ENL_ACCEPT=".json,.zip,.cadx,.txt,application/json,application/zip,application/x-zip-compressed,application/octet-stream,text/plain";
+ function enlPuede(){return typeof CompressionStream==="function"&&typeof DecompressionStream==="function"&&typeof Response==="function"}
+@@ -43,14 +43,18 @@
+ /* lee un archivo elegido (.json, .txt, .zip, .cadx o .gz) y entrega su texto */
+ function leerPlanArchivo(f,ok,mal){
+-  if(f.size>8e6){mal("Ese archivo es muy grande para ser un plano.");return}
++  if(f.size>80e6){mal("Ese archivo es demasiado grande.");return}
+   var rd=new FileReader();
+   rd.onload=function(){
+     var u=new Uint8Array(rd.result),p;
+     try{
+-      if(u[0]===80&&u[1]===75)p=enlDeZip(u);
++      if(u[0]===80&&u[1]===75){var Z=catZip(rd.result);if(Z&&Z["proyecto.json"]){ptAbre(rd.result,mal);return}p=enlDeZip(u)}      // un proyecto por partes pregunta qué máquinas traer
+       else if(u[0]===31&&u[1]===139&&enlPuede())p=enlSuelta(u,"gzip");
+       else p=Promise.resolve(u);
+     }catch(e){p=Promise.reject(e)}
+-    p.then(function(b){ok(enlTextoDe(b))},function(e){mal(e&&e.es?e.es:"No se pudo abrir ese archivo: pide que te lo manden otra vez.")});
++    p.then(function(b){
++      var t=enlTextoDe(b);
++      if(f.size>8e6&&!maqEsTexto(t)){mal("Ese archivo es muy grande para ser un plano.");return}      // el .json de una máquina sí puede pesar más
++      ok(t);
++    },function(e){mal(e&&e.es?e.es:"No se pudo abrir ese archivo: pide que te lo manden otra vez.")});
+   };
+   rd.onerror=function(){mal("No se pudo leer el archivo. Prueba pegando el texto.")};

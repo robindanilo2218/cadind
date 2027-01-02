@@ -1,0 +1,12 @@
+--- a/src/pestanas.js
++++ b/src/pestanas.js
+@@ -91,7 +91,7 @@
+   try{return blankState()}finally{S=prev}
+ }
+-/* el nombre de la pestaña del navegador: «Casa Pérez · Editor de plano eléctrico (2)» */
++/* el nombre de la pestaña del navegador: «Casa Pérez · CADx (2)» */
+ function slotTitle(){
+-  var ob=(S&&S.cj&&S.cj.ob)||"",t=(ob?ob+" · ":"")+"Editor de plano eléctrico"+(SLOT>1?" ("+SLOT+")":"");
++  var ob=(S&&S.cj&&S.cj.ob)||"",t=(ob?ob+" · ":"")+"CADx"+(SLOT>1?" ("+SLOT+")":"");
+   if(document.title!==t)document.title=t;
+   dkPlan();                       // el botón «Plano 1» de la barra mínima

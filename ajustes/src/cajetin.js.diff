@@ -1,0 +1,9 @@
+--- a/src/cajetin.js
++++ b/src/cajetin.js
+@@ -28,5 +28,5 @@
+ /* ---------- dibujo ---------- */
+ function drawMarks(g){
+-  var c=S.cj;if(!c)return;
++  var c=S.cj;if(!c||indMarco())return;      // la hoja de esquema con cuadrícula lleva su propio cajetín
+   var x1=PW-36,x0=x1-CJ_W,y=PH-24;
+   srand(5151);

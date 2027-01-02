@@ -1,0 +1,9 @@
+--- a/tests/t_enlace.py
++++ b/tests/t_enlace.py
+@@ -38,5 +38,5 @@
+     pg.click('#dlg .cpo[data-o="enlace"]'); pg.wait_for_timeout(1500)
+     link = pg.input_value('textarea.cpl')
+-    ok('arma el enlace del sitio con el plano adentro', link.startswith('https://plano.crgm.systems/#p=') and link.endswith('&fin=1'), link[:60])
++    ok('arma el enlace del sitio con el plano adentro', link.startswith('https://planopro.crgm.systems/#p=') and link.endswith('&fin=1'), link[:60])
+     ok('cabe de sobra en un mensaje de WhatsApp', 500 < len(link) < 60000, len(link))
+     print('  largo del enlace de la casa de ejemplo:', len(link))

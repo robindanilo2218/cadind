@@ -1,0 +1,52 @@
+--- a/src/corte.js
++++ b/src/corte.js
+@@ -67,7 +67,11 @@
+ }
+ /* todos los niveles de abajo arriba, con la altura de su piso (z, en metros; 0 = primer nivel) */
++/* las plantas con máquinas y paredes: la nave o la granja, que «⌂ Casa» no cuenta como piso */
++function navePisos(){return hojaViews().filter(function(v){return(v.walls||[]).length&&(v.objs||[]).some(function(o){return o.t===MAQ_T})})}
++function naveHay(){return navePisos().some(function(v){return!nivViews().some(function(q){return q.i===v.i})})}   // solo si va aparte de la casa
++function openNave(){openCasa(true)}
+ function casaData(){
+   var niv=[],i,g=0;
+-  grPisos().forEach(function(v){var d=detEn(v.i,function(){return casaNivel(v)});if(d&&d.walls.length)niv.push(d)});
++  (CASA.nave?navePisos():grPisos(CASA.cs)).forEach(function(v){var d=detEn(v.i,function(){return casaNivel(v)});if(d&&d.walls.length)niv.push(d)});
+   if(!niv.length)return null;
+   while(g<niv.length-1&&CASA_SOT.test(niv[g].n))g++;
+@@ -382,4 +386,8 @@
+     for(j=0;j+1<ys.length;j++)for(i=0;i+1<xs.length;i++)
+       cara([[xs[i],ys[j]],[xs[i+1],ys[j]],[xs[i+1],ys[j+1]],[xs[i],ys[j+1]]].map(function(q){return[q[0],q[1],casaZCuarto(r,q[0],q[1])-n.ht]}),r.tk?CASA_C.techo:"#d9dce6",r.tk?CASA_C.techoF:CASA_C.filo);
++    if(r.tk===2){   // la punta triangular del techo a dos aguas: la de adelante o la de la derecha, que son las que se ven
++      var al=casaZCuarto(r,b.x0,b.y0)-n.ht,cu=Math.max(r.ht,r.hb)-n.ht,mx=(b.x0+b.x1)/2,my=(b.y0+b.y1)/2;
++      cara(r.td===1?[[b.x0,b.y1,al],[mx,b.y1,cu],[b.x1,b.y1,al]]:[[b.x1,b.y1,al],[b.x1,my,cu],[b.x1,b.y0,al]],CASA_C.cara,CASA_C.filo);
++    }
+   }
+   if(R.f==="r"){n.rooms.filter(function(r){return!r.ex}).sort(orden).forEach(cuarto);return out}
+@@ -456,5 +464,5 @@
+   });
+   return{w:CASA_W,h:Math.round(y+30),draw:function(g){
+-    casaTx(g,CASA_W/2,54,"Casa completa, piso por piso",{size:34,anchor:"middle",cls:"hand"});
++    casaTx(g,CASA_W/2,54,(CASA.nave?"Nave completa":"Casa completa, piso por piso"),{size:34,anchor:"middle",cls:"hand"});
+     bloques.forEach(function(b){
+       casaLin(g,30,b.y,CASA_W-30,b.y,RULE,1.4);
+@@ -996,6 +1004,7 @@
+   var D=CASA.d,v=CASA.v;
+   var sub=SDG.stack.length>1;      // se llegó desde un ambiente o desde las gradas: «←» regresa allí
+-  box.appendChild(sdHead("Casa completa",{back:sub?sdBack:sdClose,backLabel:sub?"Volver":"Volver al plano",right:[mkBtn(DL?"PDF":"Imprimir","on",casaPDF,DL?"Guardar todas las hojas de la casa en PDF":"Imprimir todas las hojas de la casa")]}));
+-  var bar=h("div",{class:"casabar"});
++  box.appendChild(sdHead(CASA.nave?"Nave completa":(casaLista().length>1?casaNom(CASA.cs):"Casa completa"),{back:sub?sdBack:sdClose,backLabel:sub?"Volver":"Volver al plano",right:[mkBtn(DL?"PDF":"Imprimir","on",casaPDF,DL?"Guardar todas las hojas de la casa en PDF":"Imprimir todas las hojas de la casa")]}));
++  var bar=h("div",{class:"casabar"}),CL=CASA.nave?[]:casaLista();
++  if(CL.length>1)bar.appendChild(casaChips(CL.map(function(c){return[casaNom(c),CASA.cs===c,function(){var antes=CASA.cs;CASA.cs=c;var D2=casaData();if(!D2){CASA.cs=antes;sdSay("Esa casa todavía no tiene paredes.",true);return}CASA.d=D2;CASA.cx=CASA.cy=null;casaRepinta()},"Ver "+casaNom(c)]})));
+   bar.appendChild(mkSeg("",[["pisos","Pisos"],["torre","Torre"],["fach","Fachadas"],["corte","Cortes"]],v,function(x){CASA.v=x;casaRepinta()},"casaseg"));
+   if(v==="fach")bar.appendChild(casaChips(CASA_LADOS.map(function(q){return[q[1],CASA.fl===q[0],function(){CASA.fl=q[0];casaRepinta()},"Fachada: "+q[1]]})));
+@@ -1031,6 +1040,8 @@
+ }
+ /* «Casa completa» directo en una de sus vistas (desde el buscador) */
+-function casaIr(v){CASA.v=v;if(v==="torre")TORRE.q="casa";openCasa()}
+-function openCasa(){
++function casaIr(v){CASA.nave=false;CASA.v=v;if(v==="torre")TORRE.q="casa";openCasa()}
++function openCasa(nave){
++  CASA.nave=nave===true;
++  var L=casaLista();CASA.cs=L.indexOf(S.cs||"")>=0?(S.cs||""):(L[0]||"");
+   var D=casaData();
+   if(!D){toast("Primero dibuja paredes o arma un ambiente: con eso se arma la casa");return}

@@ -2,15 +2,24 @@
 
 Todo lo de `cad` y lo de Plano Pro en una sola app: https://planopro.crgm.systems
 
-- **Editar:** abre un archivo de `src/`, toca el lápiz, cambia y guarda con «Commit changes». `index.html` y `sw.js` no se editan a mano: los arma `python3 build.py`. Claude lo hace en su entorno una vez al día, o cuando se lo pidas, y entonces el cambio sale en el enlace.
-- **Lo nuevo de cad:** Claude lo trae en esa misma revisión con `bash tools/traer_cad.sh`. Tus cambios se conservan. Aquí no se usan tareas de GitHub Actions.
+- **Dónde está cada cosa.** Lo que CADx y Plano tienen en común está en un solo lugar, el repo `cad`. Aquí solo está lo propio de CADx:
+  - `src/`: los archivos que solo tiene CADx (máquinas, industrial, gabinete, naves…). `modulos.json` dice en qué orden van: cada archivo y después de cuál.
+  - `ajustes/`: lo que CADx cambia en archivos de `cad`, un `.diff` por archivo. No se editan a mano.
+  - `comun.json`: qué versión de `cad` se está usando.
+  - `index.html`, `sw.js`, `manifest.webmanifest`, `icons/` y `catalogos/`: los pone `python3 build.py`, no se editan.
+- **¿Dónde hago un cambio?**
+  - Sirve para las dos apps (un arreglo de paredes, de medidas, del PDF): en `cad`, en su `src/`.
+  - Es de una parte que solo tiene CADx: aquí, en `src/`. Abre el archivo, toca el lápiz, cambia y guarda con «Commit changes».
+  - CADx necesita algo distinto en un archivo de `cad`: corre `python3 build.py`, edita el archivo en la carpeta `armado/` y vuelve a correr `python3 build.py`. El cambio queda guardado en `ajustes/`.
+  - El cambio sale en el enlace cuando Claude arma la app, una vez al día o cuando se lo pidas.
+- **Pruebas:** `bash armado/tests/run_all.sh`, después de armar.
+- **Lo nuevo de cad:** Claude lo trae en la revisión diaria con `bash tools/traer_cad.sh`, que cambia la versión en `comun.json`. Aquí no se usan tareas de GitHub Actions.
 - **Lo que CADx agrega sobre cad:** «Máquinas y gabinetes» (`src/maquinas.js`, `src/maqplano.js`, `src/maqlista.js`). Carga el `.json` de una máquina o un plano guardado, también desde «Guardar y abrir».
 - **Industrial** (`src/industrial.js`): botón «Industrial» de la barra de abajo. Hoja de 10 columnas (0 a 9) y 8 filas (A a H); cada símbolo cae centrado en su cuadro y toma su nombre solo (K6.3 = hoja 6, columna 3). Los contactos dicen de qué bobina son y en qué hoja está (/6.3C). Los cables se pegan a los bornes, siguen al símbolo al moverlo y llevan color, calibre y número. Pruebas: `tests/t_industrial.py`.
 - **Circuitos y gabinete** (`src/gabinete.js`): Industrial › «Circuitos» trae 10 circuitos listos (arranque directo, inversión, estrella-triángulo, variador, paro de emergencia…) y una granja de ejemplo. «Gabinete» dibuja la placa y la puerta con su medida, «Materiales» hace la lista de compra y «Borneras» dice qué llega a cada borne: las tres hojas se calculan solas con lo que haya en los diagramas. «Numerar» pone los números de cable. Las medidas de los aparatos son las usuales; el ancho se cambia en la tarjeta de cada símbolo. Pruebas: `tests/t_gabinete.py`.
 - **Simular** (`src/simula.js`): Industrial › «Simular». Tocas Marcha, Paro, selector o breaker y se ve qué cables tienen tensión y qué motores giran; avisa los cortocircuitos. No cambia el plano.
 - **Mantenimiento y ambientes** (`src/mantto.js`): la tarjeta de cada aparato trae «Mantenimiento» (qué se revisa, causas de fallo, historial, próxima revisión y próximo cambio estimado). Industrial › «Docs» hace gabinete, materiales, borneras, mantenimiento y causas de fallo, de todo el plano o de un solo ambiente, y los guarda en PDF. Los plazos son los usuales y se cambian por aparato. Pruebas: `tests/t_simula.py`.
 - **Nave industrial** (`src/nave.js`): Obra civil › «Nave». Pones ancho, largo y alto, y de qué es cada lado: block, block bajo con lámina encima, solo lámina o abierto. Pone las columnas y la escala. Cada pared trae «Tipo» en su tarjeta.
-- **Máquina en la planta** (`src/maqbloque.js`): Industrial › «Máquina». Un bloque con su largo y ancho reales. Al tocarlo abre su diagrama, gabinete, mantenimiento y documentos; su nombre es el ambiente de sus hojas.
 - **Máquina en la planta** (`src/maqbloque.js`): Industrial › «Máquina». Un bloque con su largo y ancho reales. Al tocarlo abre su diagrama, gabinete, mantenimiento y documentos; su nombre es el ambiente de sus hojas.
 - **Calor del gabinete** (`src/calor.js`): Industrial › «Docs» › «Calor y aire». Watts de cada aparato de adentro, temperatura que alcanza con 30, 35, 40 y 45 °C afuera y el aire acondicionado que pide.
 - **Proyecto por partes** (`src/partes.js`): «Guardar y abrir» › «Por partes (.zip)». La planta y cada máquina van en su carpeta; al abrir se elige qué máquinas traer. La tarjeta de la máquina trae «Quitar máquina».
@@ -25,7 +34,7 @@ Todo lo de `cad` y lo de Plano Pro en una sola app: https://planopro.crgm.system
 
 ## Qué hace
 
-- La primera vez que abres la app sale una casa de ejemplo de cuatro niveles, con luminarias, tomas, 240 V, tableros, medidor y recorrido ya armados, para ver cómo queda un plano terminado. Para volver a ella, menú ⋯ › «Volver al plano de ejemplo»; el aparato que ya tiene un plano guardado lo conserva
+- La primera vez que abres la app sale una casa de ejemplo de tres pisos, con luminarias, tomas, 240 V, tableros, medidor y recorrido ya armados, para ver cómo queda un plano terminado. Para volver a ella, menú ⋯ › «Volver al plano de ejemplo»; el aparato que ya tiene un plano guardado lo conserva
 - Pones tomas, luces, interruptores, tablero, AC y más símbolos sobre el plano
 - Cuartos ya armados (baño, cocina, dormitorio, sala-comedor, lavandería) y tablero con medidor, según la norma
 - Armas un ambiente tocando puertas y ventanas, y lo ves uno por uno en planta, 3D y pared por pared, con su piso, cielo y block
@@ -214,6 +223,7 @@ Los niveles se ordenan de abajo arriba: primero los que se llaman «Sótano» y 
 ## Puertas y ventanas
 
 - «Ventana» o «Puerta» abajo, y toca una pared
+- Columnas: en las paredes de block se dibujan en cada esquina y cada 3 m o menos (si ahí cae una puerta o ventana, a su orilla). Son las mismas que cuenta la cotización de albañilería. El lado se cambia en la tarjeta de la pared, «Columnas» (0 = no dibujarlas)
 - Cinco tipos: ventana, ventana fija, puerta (con su hoja y su arco), puerta corrediza y hueco sin puerta
 - Cada una lleva ancho y alto; las ventanas, además, el antepecho (del piso al borde de abajo del vidrio)
 - En una puerta, «Abre al otro lado» y «Bisagra al otro lado» le cambian el giro
@@ -1390,21 +1400,22 @@ El orden de los módulos está en `build.py`.
 
 ## Plano de ejemplo
 
-El plano que sale al abrir por primera vez (la casa de cuatro niveles) se arma con un script y queda dentro de la página como `src/ejemplo.js`:
+El plano que sale al abrir por primera vez (la casa de tres pisos) se arma con un script y queda dentro de la página como `src/ejemplo.js`:
 
 ```
 python3 tools/casa_ejemplo.py
 ```
 
-Parte de `tools/casa_base.json` (paredes, puertas, ventanas, cuartos y muebles de los cuatro niveles), le pone la instalación eléctrica, los muebles con despiece (`tools/ejemplo_muebles.py`, con los diseños de `tools/ejemplo_defs.json`), la tubería, los motores, las flechas y el terreno, y escribe `src/ejemplo.js` y `out/casa_ejemplo.json`. Después hay que volver a correr `python3 build.py`. Las pruebas viejas piden el croquis chico con `window.__planoDefault="croquis"` (ya lo hace `tests/common.py`).
+Parte de `tools/casa_base.json` (paredes, puertas, ventanas, cuartos y muebles de la casa), le pone la instalación eléctrica, los muebles con despiece (`tools/ejemplo_muebles.py`, con los diseños de `tools/ejemplo_defs.json`), la tubería, los motores, las flechas y el terreno, quita el sótano (pone un baño abajo, el taller arriba y el piso a 30 cm del terreno), pone azulejo en baños y cocina, y escribe `src/ejemplo.js` y `out/casa_ejemplo.json`. Después hay que volver a correr `python3 build.py`. Las pruebas viejas piden el croquis chico con `window.__planoDefault="croquis"` (ya lo hace `tests/common.py`).
 
 ---
 
 ## Qué trae el plano de ejemplo
 
-- Muebles con despiece en las cuatro plantas (52 muebles de 32 tipos: cocina con esquinero en L y su aéreo en L, panel de TV, baño, dormitorio con cama con cajones y mesas de noche, estudio y taller), con materiales de la biblioteca
+- Tres pisos sin sótano (en la zona se inunda), baño en la planta baja y piso 30 cm sobre el terreno; azulejo en los baños y en la pared de la cocina
+- Muebles con despiece en las tres plantas (46 muebles de 28 tipos: cocina con esquinero en L y su aéreo en L, panel de TV, baño, dormitorio con cama con cajones y mesas de noche, estudio y taller), con materiales de la biblioteca
 - Instalación eléctrica con circuitos, tablero con su medida (para «¿Cabe?»), medidor y dos motores, uno trifásico de 3 hp con variador
-- La acometida va en aluminio hasta el tablero principal (20 m del transformador al medidor): sale cable #2/0 de aluminio con tubo de 2"; en Lista › Cargas › «Acometida y medidor» se pasa a cobre y el calibre y el tubo se recalculan solos (se cambia en `tools/casa_ejemplo.py`, línea de `par['am']`)
+- La acometida va en aluminio hasta el tablero principal (20 m del transformador al medidor): sale cable #1 de aluminio con tubo de 1½"; en Lista › Cargas › «Acometida y medidor» se pasa a cobre y el calibre y el tubo se recalculan solos (se cambia en `tools/casa_ejemplo.py`, línea de `par['am']`)
 - Tubería de agua fría y caliente, drenaje, pluvial y ventilación, con cisterna, bomba y símbolos de agua
 - Flechas con nota a mano (esquinero en L, cisterna, cama y motor) y el terreno con linderos en la planta baja
 - Si cambias las plantillas de los módulos: `python3 tools/ejemplo_defs.py`, luego `python3 tools/casa_ejemplo.py` y `python3 build.py`

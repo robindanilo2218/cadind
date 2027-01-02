@@ -1,0 +1,31 @@
+--- a/src/escala.js
++++ b/src/escala.js
+@@ -193,4 +193,7 @@
+   return ESC_CAL.concat(ESC_PIES).some(function(v){return Math.abs(n-v)<v*.004});
+ }
++/* Pro: hojas que se quedan con su escala: las de esquema de máquina (no tienen medidas), las de una máquina sola, sin paredes (sus rótulos son
++   textos de la hoja y no se mueven con el dibujo) y los dibujos más grandes que 1:10 (la placa de un gabinete) */
++function escSuelta(v){return!!(v.esq&&v.esq.length)||3937/v.ppm<ESC_MIN||(!(v.walls||[]).length&&!!(v.objs&&v.objs.length))}
+ function escCerca(ppm){
+   var n=3937/ppm,best=50,d=1e9;
+@@ -203,5 +206,5 @@
+ function escFalta(st){
+   if(!st||st.escv||escViejo())return false;
+-  return hojaViews(st).some(function(v){return!(st.hojas&&st.hojas[v.i].det)&&v.ppm>0&&!escEsCal(v.ppm)});
++  return hojaViews(st).some(function(v){return!(st.hojas&&st.hojas[v.i].det)&&v.ppm>0&&!escEsCal(v.ppm)&&!escSuelta(v)});
+ }
+ /* pasa las hojas de st a escala de escalímetro; true si cambió algo. Todos los niveles se mueven igual (gradas y vanos siguen
+@@ -214,5 +217,5 @@
+   /* las paredes conservan su grueso real (dibujadas medían 11 px a la escala de antes), así los m² de cada ambiente no cambian */
+   if(!(st.par&&st.par.gw>0))hojaViews(st).some(function(v){
+-    if((st.hojas&&st.hojas[v.i].det)||!(v.ppm>0)||escEsCal(v.ppm))return false;
++    if((st.hojas&&st.hojas[v.i].det)||!(v.ppm>0)||escEsCal(v.ppm)||escSuelta(v))return false;
+     st.par=st.par||{};st.par.gw=Math.round(clamp(WT/v.ppm*100,4,80)*10)/10;return true;
+   });
+@@ -225,5 +228,5 @@
+   try{
+     for(i=0;i<n;i++)en(i,function(){
+-      if(!(S.ppm>0)||escEsCal(S.ppm))return;
++      if(!(S.ppm>0)||escEsCal(S.ppm)||escSuelta(S))return;
+       if(st.hojas&&st.hojas[i].det){S.ppm=3937/escCerca(S.ppm);return}     // un detalle se arma solo desde su nivel
+       var c=hjCaja();L.push({i:i,c:c,ok:dentro(c)});if(c)U=hjUne(U,c);

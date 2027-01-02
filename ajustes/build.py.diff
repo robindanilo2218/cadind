@@ -1,0 +1,21 @@
+--- a/build.py
++++ b/build.py
+@@ -6,6 +6,5 @@
+                                    para pegarla como artefacto dentro de Claude
+ """
+-import re
+-import base64, hashlib, json, pathlib, sys
++import base64, hashlib, json, pathlib, re, sys
+ 
+ root = pathlib.Path(__file__).resolve().parent
+@@ -39,4 +38,10 @@
+     return json.dumps({'f': fecha, 't': tiendas, 'i': filas}, ensure_ascii=False, separators=(',', ':'))
+ 
++
++# Lo que CADx agrega sobre cad: (archivo nuevo, después de cuál va). Va aparte para que la lista
++# de arriba quede igual a la de cad y sus cambios entren sin chocar.
++PRO = json.loads((root / 'modulos.json').read_text(encoding='utf-8'))
++for nuevo, antes in PRO:
++    ORDEN.insert(ORDEN.index(antes) + 1, nuevo)
+ 
+ pwa_head = '' if ARTIFACT else '\n' + (src / 'pwa-head.html').read_text(encoding='utf-8').strip('\n')

@@ -1,0 +1,9 @@
+--- a/src/enderezar.js
++++ b/src/enderezar.js
+@@ -146,5 +146,5 @@
+     if(!o){seen[key]=w;return}
+     fuera[w.id]=1;
+-    if(w.mat&&!o.mat)o.mat=w.mat;
++    if(w.mat&&!o.mat)murCopia(w,o);
+     if(w.lk)o.lk=1;
+     var rev=w.a!==o.a,g=wallGeom(o);

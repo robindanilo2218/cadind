@@ -27,9 +27,9 @@ with sync_playwright() as p:
     pg.evaluate("window.__plano.goHoja(%d)" % n.index('Alimento · Portada')); pg.wait_for_timeout(500); t = textos(pg)
     ok('la portada trae el índice', all(x in t for x in ['Electrical diagrams', 'Sheet index', 'Feed · Power 1', 'Cover']), t[:40])
     ir('Alimento · Fuerza 1')
-    pg.click('#dtSig'); pg.wait_for_timeout(500)
+    pg.click('#dtHs'); pg.wait_for_timeout(500)
     ok('la flecha pasa a la siguiente', pg.evaluate("window.__plano.hv().filter(function(v){return v.act})[0].n") == n[n.index('Alimento · Fuerza 1') + 1])
-    pg.click('#dtAnt'); pg.wait_for_timeout(500)
+    pg.click('#dtHa'); pg.wait_for_timeout(500)
     ok('y la otra regresa', pg.evaluate("window.__plano.hv().filter(function(v){return v.act})[0].n") == 'Alimento · Fuerza 1')
     def docs():
         pg.click('#dtB'); pg.wait_for_timeout(300); pg.keyboard.type('documentos por ambiente'); pg.wait_for_timeout(300); pg.keyboard.press('Enter'); pg.wait_for_timeout(400)

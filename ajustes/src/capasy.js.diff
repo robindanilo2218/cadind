@@ -1,0 +1,9 @@
+--- a/src/capasy.js
++++ b/src/capasy.js
+@@ -7,5 +7,5 @@
+    La capa activa es donde se pone lo nuevo que se dibuja; no puede estar oculta ni bloqueada. Vale para lo que se puede agrupar:
+    símbolos, textos, medidas, paredes y ventanas. */
+-var LYRMAX=24,LYR_SEQ=0,LYR_KEYS=["syms","txts","dims","walls","wins","objs"],LYRC={v:-1,a:null,any:false},LYRV=0;
++var LYRMAX=24,LYR_SEQ=0,LYR_KEYS=["syms","txts","dims","walls","wins","esq","objs"],LYRC={v:-1,a:null,any:false},LYRV=0;
+ 
+ function lyrList(){return S.lyr||[]}

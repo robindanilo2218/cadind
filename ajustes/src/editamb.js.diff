@@ -1,0 +1,14 @@
+--- a/src/editamb.js
++++ b/src/editamb.js
+@@ -196,4 +196,5 @@
+       quitar[w.id]=1;
+       if(w.mat)C.mat[k]=w.mat;
++      if(w.hb)C.mat[k+"hb"]=w.hb;
+       if(w.mv)C.mv[k]=w.mv;
+       if(w.ac){var ai=edAdentro(g,rc);C.ac[k]={i:w.ac[ai],e:w.ac[ai==="p"?"m":"p"]}}      // el acabado de adentro y el de afuera
+@@ -282,4 +283,5 @@
+   var E1=edEje(rc1);
+   S.walls.forEach(function(w){var g=wallGeom(w),k=g&&edLado(g,E1);if(!k)return;if(C.mat[k]&&!w.mat)w.mat=C.mat[k];if(C.mv[k]&&!w.mv)w.mv=C.mv[k];if(C.ac[k]&&!w.ac){var ai=edAdentro(g,rc1),nu={};if(C.ac[k].i)nu[ai]=C.ac[k].i;if(C.ac[k].e)nu[ai==="p"?"m":"p"]=C.ac[k].e;w.ac=nu}});
++  S.walls.forEach(function(w){var g=wallGeom(w),k=g&&edLado(g,E1);if(k&&w.mat==="bajo"&&C.mat[k+"hb"]&&!w.hb)w.hb=C.mat[k+"hb"]});   // alto del muro bajo
+   C.objs.forEach(function(o){
+     var cs=obCorners(o,0),xs=cs.map(function(c){return c[0]}),ys=cs.map(function(c){return c[1]});

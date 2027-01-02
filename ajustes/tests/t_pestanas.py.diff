@@ -1,0 +1,46 @@
+--- a/tests/t_pestanas.py
++++ b/tests/t_pestanas.py
+@@ -41,5 +41,5 @@
+     obra(p1, 'Casa Uno')                       # un cambio de verdad → se guarda en el aparato
+     ok('pestaña 1: guardó su plano en la llave de siempre', json.loads(ls(p1, K1) or 'null') and (json.loads(ls(p1, K1)).get('cj') or {}).get('ob') == 'Casa Uno')
+-    ok('pestaña 1: el título lleva el nombre del proyecto', title(p1) == 'Casa Uno · Editor de plano eléctrico', title(p1))
++    ok('pestaña 1: el título lleva el nombre del proyecto', title(p1) == 'Casa Uno · CADx', title(p1))
+     saved1 = ls(p1, K1)
+ 
+@@ -51,5 +51,5 @@
+     ok('pestaña 2: arranca en blanco (sin paredes ni símbolos)', len(st2['walls']) == 0 and len(st2['syms']) == 0 and len(st2['txts']) == 2, (len(st2['walls']), len(st2['syms']), len(st2['txts'])))
+     ok('pestaña 2: no trae el nombre del proyecto de la 1', not (st2.get('cj') or {}).get('ob'), st2.get('cj'))
+-    ok('pestaña 2: el título lleva (2)', title(p2) == 'Editor de plano eléctrico (2)', title(p2))
++    ok('pestaña 2: el título lleva (2)', title(p2) == 'CADx (2)', title(p2))
+     dl2 = p2.evaluate("(function(){var d=document.getElementById('dlg');return d.hidden?'':d.innerText})()")
+     ok('pestaña 2: en blanco y con un plano guardado, pregunta cuál abrir', 'Este plano está en blanco' in dl2 and 'Plano 1 · Casa Uno' in dl2 and 'Abierto en otra pestaña' in dl2 and 'Seguir en blanco' in dl2, dl2[:400])
+@@ -64,5 +64,5 @@
+     ok('pestaña 2: guarda en su llave', (json.loads(ls(p2, K1 + '-p2') or '{}').get('cj') or {}).get('ob') == 'Casa Dos')
+     ok('pestaña 2: el plano 1 sigue igual en el aparato', ls(p1, K1) == saved1)
+-    ok('pestaña 2: el título cambia con el proyecto', title(p2) == 'Casa Dos · Editor de plano eléctrico (2)', title(p2))
++    ok('pestaña 2: el título cambia con el proyecto', title(p2) == 'Casa Dos · CADx (2)', title(p2))
+     obra(p1, 'Casa Uno B')
+     ok('pestaña 1: guarda en la suya', (json.loads(ls(p1, K1)).get('cj') or {}).get('ob') == 'Casa Uno B')
+@@ -97,6 +97,6 @@
+     # escribir el nombre aquí cambia el título de esta pestaña y no el de la otra
+     p2.fill('#dlg input.arobra', 'Taller Norte'); p2.evaluate("document.querySelector('#dlg input.arobra').blur()"); p2.wait_for_timeout(200)
+-    ok('el nombre escrito en Guardar y abrir llega al título de la pestaña', title(p2) == 'Taller Norte · Editor de plano eléctrico (2)', title(p2))
+-    ok('…y la pestaña 1 sigue con el suyo', title(p1) == 'Casa Uno B · Editor de plano eléctrico', title(p1))
++    ok('el nombre escrito en Guardar y abrir llega al título de la pestaña', title(p2) == 'Taller Norte · CADx (2)', title(p2))
++    ok('…y la pestaña 1 sigue con el suyo', title(p1) == 'Casa Uno B · CADx', title(p1))
+     p2.click('#dlg .arseg button[data-t=a]'); p2.wait_for_timeout(500)
+     txt = p2.evaluate("(document.getElementById('dlg').innerText)||''")
+@@ -142,5 +142,5 @@
+     s3b = slot(p3)
+     ok('«Abrir»: esta pestaña pasa al plano 2 y trae su plano', s3b['n'] == 2 and plan(p3)['cj']['ob'] == 'Taller Norte' and len(plan(p3)['walls']) == 1, (s3b, plan(p3).get('cj')))
+-    ok('…y el título lo dice', title(p3) == 'Taller Norte · Editor de plano eléctrico (2)', title(p3))
++    ok('…y el título lo dice', title(p3) == 'Taller Norte · CADx (2)', title(p3))
+     ok('…y el plano 1 quedó guardado como estaba', (json.loads(ls(p3, K1)).get('cj') or {}).get('ob') == 'Casa Uno B' and len(json.loads(ls(p3, K1))['walls']) == n_w1)
+     abrir(p3, 'a')
+@@ -255,5 +255,5 @@
+     b.locator('#dlg .vi.pl[data-n="1"] button:has-text("Toca otra vez")').click(); b.wait_for_timeout(2400)
+     ok('13: segundo toque: esta pestaña pasa al plano 1 con su plano', slot(b)['n'] == 1 and plan(b)['cj']['ob'] == 'Casa Zombi' and len(plan(b)['walls']) == len(zs['walls']), (slot(b), plan(b).get('cj')))
+-    ok('13: …y el título lo dice', title(b) == 'Casa Zombi · Editor de plano eléctrico', title(b))
++    ok('13: …y el título lo dice', title(b) == 'Casa Zombi · CADx', title(b))
+     ok('13: la pestaña vieja se entera de que perdió el plano 1', z.evaluate("window.__plano.slotLost()") is True)
+     dz = dlg_txt(z)
