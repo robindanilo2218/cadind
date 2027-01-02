@@ -300,7 +300,9 @@ function dockBuild(){
   }
   tb("dtU","Atrás: deshace lo último",dkSvg(dkDom("bUndo")),function(){$("bUndo").click()},"Atrás");
   tb("dtR","Adelante: vuelve a poner lo que deshiciste",dkSvg(dkDom("bRedo")),function(){$("bRedo").click()},"Adelante");
+  tb("dtAnt","Hoja anterior",dkSvg('<path d="M15 5l-7 7 7 7"/>'),function(){goHoja(S.cur-1);dockSync()});
   tb("dtH","Hojas del plano",dkSvg(dkHojaIc(dkHojaN())),function(){dkTop(!DK.top)},"Hojas");
+  tb("dtSig","Hoja siguiente",dkSvg('<path d="M9 5l7 7-7 7"/>'),function(){goHoja(S.cur+1);dockSync()});
   tb("dtC","Capas: ocultar o bloquear tipos de piezas",dkSvg(DKI.cap)+'<b hidden></b>',function(ev){
     ev.stopPropagation();           // igual que el botón «Capas» de siempre: el toque no debe cerrar el panel que abre
     dkTop(false);toggleLayers();
@@ -407,6 +409,7 @@ function dockSync(){
   if(r)$("dtR").disabled=r.disabled;
   if(bd)$("dtL").querySelector("b").textContent=bd.textContent;
   $("dtH").classList.toggle("on",on&&!!DK.top);
+  var nh=hojaCount();$("dtAnt").hidden=$("dtSig").hidden=nh<2;$("dtAnt").disabled=!S.cur;$("dtSig").disabled=!S.hojas||S.cur>=nh-1;
   dkCapas();dkPlan();
   if(on){if(DKQ.dirty||DKQ.w!==DKEL.wrap.clientWidth)dkqRender();else dkqMark()}
   else if(DKQ.cap||DKEL.q.firstChild){DKEL.q.textContent="";DKEL.qs.hidden=true;DKQ.cap=0;DKQ.dirty=1}     // con otras barras no hay atajos

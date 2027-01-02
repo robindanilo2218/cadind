@@ -82,6 +82,7 @@ class Ed:
         if mobile: kw.update(has_touch=True, is_mobile=True)
         self.ctx = self.b.new_context(**kw)
         if w > 600 and full: self.ctx.add_init_script(FULL_JS)      # el ordenador ahora sale con la barra mínima: las pruebas de las barras de siempre piden «Completa» (full=False la deja como sale de fábrica)
+        self.ctx.add_init_script('window.__langDefault="es"; window.__centroDefault=1')      # las pruebas leen en español y ponen los símbolos al centro (t_orden prueba lo normal)
         if not tour: self.ctx.add_init_script(TOUR_JS)
         if not tienda: self.ctx.add_init_script(PRECIOS_JS)
         if croquis: self.ctx.add_init_script(CROQUIS_JS)      # en todo el contexto: también para las páginas que la prueba abra aparte

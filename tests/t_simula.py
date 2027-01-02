@@ -81,7 +81,7 @@ with sync_playwright() as p:
     n0 = len(api("window.__plano.gab.arma()")['L'])
     pon('directo', 'Banda A', 'Empaque'); pon('paro', 'Seguridad', 'Empaque'); pon('variador', 'Pegadora', 'Empaque')
     H = dict(hojas()); em = [n for n, L in H.items() if any(x['t'] == 'marco' and x.get('am') == 'Empaque' for x in L)]
-    ok('el ambiente tiene sus propias hojas y su propio paro', sorted(em) == ['Empaque · Fuerza 1', 'Empaque · Mando 1', 'Empaque · Seguridad 1'], em)
+    ok('el ambiente tiene sus propias hojas y su propio paro', sorted(em) == ['Empaque · Fuerza 1', 'Empaque · Mando 1', 'Empaque · Portada', 'Empaque · Seguridad 1'], em)
     A = api("window.__plano.gab.arma('Empaque')"); T = api("window.__plano.gab.arma()")
     eq = {x['id']: x.get('eq') for _, L in hojas() for x in L}
     ok('su gabinete lleva solo lo suyo', {a['e']['eq'] for a in A['L']} == {'Banda A', 'Pegadora', 'Seguridad'} and len(T['L']) == n0 + len(A['L']), {a['e'].get('eq') for a in A['L']})

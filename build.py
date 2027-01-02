@@ -40,7 +40,7 @@ def proveedores():
 
 # Lo que CADx agrega sobre cad: (archivo nuevo, después de cuál va). Va aparte para que la lista
 # de arriba quede igual a la de cad y sus cambios entren sin chocar.
-PRO = [('maquinas.js', 'tuberia.js'), ('industrial.js', 'maquinas.js'), ('gabinete.js', 'industrial.js'), ('simula.js', 'gabinete.js'), ('mantto.js', 'simula.js'), ('nave.js', 'mantto.js'), ('maqbloque.js', 'nave.js'), ('calor.js', 'maqbloque.js'), ('partes.js', 'calor.js'), ('maqplano.js', 'maquinas.js'), ('maqlista.js', 'maqplano.js'), ('maqdiag.js', 'maqlista.js')]
+PRO = [('maquinas.js', 'tuberia.js'), ('industrial.js', 'maquinas.js'), ('gabinete.js', 'industrial.js'), ('simula.js', 'gabinete.js'), ('mantto.js', 'simula.js'), ('nave.js', 'mantto.js'), ('maqbloque.js', 'nave.js'), ('calor.js', 'maqbloque.js'), ('partes.js', 'calor.js'), ('idioma.js', 'partes.js'), ('maqplano.js', 'maquinas.js'), ('maqlista.js', 'maqplano.js'), ('maqdiag.js', 'maqlista.js')]
 for nuevo, antes in PRO:
     ORDEN.insert(ORDEN.index(antes) + 1, nuevo)
 

@@ -23,15 +23,15 @@
 /* ---------- circuitos preparados ---------- */
 /* s: [símbolo, columna, fila, clave, de quién es] · r: columnas que llegan a la línea de arriba (a) y a la de abajo (b) · l: cables que no van derecho, con la x medida desde la primera columna */
 function gabSello(c,f,y1,y2,hasta){var x=c*100,z=(hasta==null?c-1:hasta)*100;return[[[x,IND_G.y+40+IND_G.ch*f-20],[x,y1],[z,y1]],[[x,IND_G.y+40+IND_G.ch*f+20],[x,y2],[z,y2]]]}
-var GAB_ARR={w:3,s:[["contacto_na",0,1,"qa","Q"],["pulsador_nc",0,2,"S0"],["pulsador_na",0,3,"S1"],["bobina",0,4,"K"],["contacto_na",1,3,"k1","K"],["contacto_na",2,3,"k2","K"],["lampara",2,4,"P"]],a:[0,2],b:[0,2],l:gabSello(1,3,300,380)};
-var GAB_RUN={w:3,s:[["pulsador_nc",0,2,"S0"],["pulsador_na",0,3,"S1"],["bobina",0,4,"K"],["contacto_na",1,3,"k1","K"],["contacto_na",2,3,"k2","K"],["ent_var",2,4,"e1","T"]],a:[0,2],b:[0,2],l:gabSello(1,3,300,380)};
+var GAB_ARR={w:3,s:[["contacto_na",0,1,"qa","Q"],["pulsador_nc",0,2,"S0"],["pulsador_na",0,3,"S1"],["bobina",0,6,"K"],["contacto_na",1,3,"k1","K"],["contacto_na",2,3,"k2","K"],["lampara",2,6,"P"]],a:[0,2],b:[0,2],l:gabSello(1,3,300,380)};
+var GAB_RUN={w:3,s:[["pulsador_nc",0,2,"S0"],["pulsador_na",0,3,"S1"],["bobina",0,6,"K"],["contacto_na",1,3,"k1","K"],["contacto_na",2,3,"k2","K"],["ent_var",2,6,"e1","T"]],a:[0,2],b:[0,2],l:gabSello(1,3,300,380)};
 var GAB_CIRC=[
   {id:"entrada",n:"Entrada principal",d:"Interruptor principal del gabinete",pre:"Entrada",ic:"seccionador3",k:"acometida alimentacion seccionador general",uno:1,
    F:{w:1,s:[["seccionador3",0,1,"Q"]],a:[0],t:[[0,216,"De la acometida"]]}},
   {id:"control",n:"Fuente de control 24 V",d:"Breaker, transformador y fuente de 24 VDC",pre:"Control 24 V",ic:"fuente",k:"alimentacion transformador fuente dc",uno:1,
    F:{w:1,s:[["breaker2",0,1,"Q"],["trafo",0,2,"T1"],["fuente",0,3,"T2"]],a:[0],l:[[[-20,360],[-20,390]],[[20,360],[20,390]]],t:[[-24,404,"+24V"],[24,404,"0V"]]}},
   {id:"paro",n:"Paro de emergencia con rearme",d:"Corta el mando de todos los motores",pre:"Seguridad",ic:"paro",k:"seguridad guarda puerta reset e-stop",uno:1,
-   M:{seg:1,w:3,s:[["paro",0,1,"S0"],["final_nc",0,2,"B"],["pulsador_na",0,3,"S1"],["bobina",0,4,"K"],["contacto_na",1,3,"k1","K"],["contacto_nc",2,3,"k2","K"],["lampara",2,4,"P"]],a:[0,2],b:[0,2],l:gabSello(1,3,300,380)}},
+   M:{seg:1,w:3,s:[["paro",0,1,"S0"],["final_nc",0,2,"B"],["pulsador_na",0,3,"S1"],["bobina",0,6,"K"],["contacto_na",1,3,"k1","K"],["contacto_nc",2,3,"k2","K"],["lampara",2,6,"P"]],a:[0,2],b:[0,2],l:gabSello(1,3,300,380)}},
   {id:"directo",n:"Arranque directo",d:"Conveyor, bomba, ventilador o banda con un solo giro",pre:"Conveyor",ic:"contactor3",k:"motor banda transportador ventilador bomba mezclador molino sinfin",mot:1,
    F:{w:1,s:[["guardamotor3",0,1,"Q"],["contactor3",0,2,"kf","K"],["motor3",0,4,"M"]],a:[0]},M:GAB_ARR},
   {id:"mono",n:"Motor monofásico",d:"Ventilador o bomba pequeña de dos líneas",pre:"Ventilador",ic:"motor1m",k:"extractor bomba casa 120 240",mot:1,
@@ -40,11 +40,15 @@ var GAB_CIRC=[
   {id:"inversion",n:"Inversión de giro",d:"Adelante y atrás, o subir y bajar",pre:"Elevador",ic:"motor3",k:"reversa porton conveyor subir bajar doble sentido",mot:1,
    F:{w:2,s:[["guardamotor3",0,1,"Q"],["contactor3",0,2,"kf","K"],["contactor3",1,2,"kg","K2"],["motor3",0,4,"M"]],a:[0],
       l:[[[-20,210],[80,210],[80,240]],[[0,220],[100,220],[100,240]],[[20,230],[120,230],[120,240]],[[80,280],[80,310],[20,310]],[[100,280],[100,300],[0,300]],[[120,280],[120,290],[-20,290]]]},
-   M:{w:4,s:[["contacto_na",0,1,"qa","Q"],["pulsador_nc",0,2,"S0"],["pulsador_na",0,3,"S1"],["contacto_nc",0,4,"c2","K2"],["bobina",0,5,"K"],["contacto_na",1,3,"k1","K"],["pulsador_na",2,3,"S2"],["contacto_nc",2,4,"c1","K"],["bobina",2,5,"K2"],["contacto_na",3,3,"k2","K2"]],
+   M:{w:4,s:[["contacto_na",0,1,"qa","Q"],["pulsador_nc",0,2,"S0"],["pulsador_na",0,3,"S1"],["contacto_nc",0,4,"c2","K2"],["bobina",0,6,"K"],["contacto_na",1,3,"k1","K"],["pulsador_na",2,3,"S2"],["contacto_nc",2,4,"c1","K"],["bobina",2,6,"K2"],["contacto_na",3,3,"k2","K2"]],
       a:[0],b:[0,2],l:gabSello(1,3,300,380).concat(gabSello(3,3,300,380),[[[200,320],[200,300],[100,300]]])}},
   {id:"estrella",n:"Estrella-triángulo",d:"Motor grande de 6 puntas: mezcladora, molino, compresor",pre:"Mezcladora",ic:"motor6",k:"mezclador compresor molino arranque reducido",mot:1,
-   F:{w:3,s:[["guardamotor3",0,1,"Q"],["contactor3",0,2,"kf","K"],["contactor3",2,2,"kd","K3"],["motor6",0,3,"M"],["contactor3",2,5,"ks","K2"]],a:[0],
-      l:[[[-20,210],[180,210],[180,240]],[[0,220],[200,220],[200,240]],[[20,230],[220,230],[220,240]],[[-20,360],[-20,410],[180,410]],[[0,360],[0,400],[200,400]],[[20,360],[20,390],[220,390]],[[180,520],[180,540],[220,540],[220,520]],[[200,520],[200,540]]]},
+   F:{w:3,s:[["guardamotor3",0,1,"Q"],["contactor3",0,2,"kf","K"],["contactor3",1,2,"kd","K3"],["contactor3",2,2,"ks","K2"],["motor6",0,4,"M"]],a:[0],
+      /* las puntas de abajo del motor son W2 U2 V2; la de estrella va al lado de las otras dos, con su puente arriba */
+      l:[[[-20,210],[80,210],[80,240]],[[0,220],[100,220],[100,240]],[[20,230],[120,230],[120,240]],
+        [[-20,440],[-20,490],[180,490],[180,280]],[[0,440],[0,480],[200,480],[200,280]],[[20,440],[20,470],[220,470],[220,280]],
+        [[80,280],[80,490]],[[100,280],[100,480]],[[120,280],[120,470]],
+        [[180,240],[180,225],[220,225],[220,240]],[[200,240],[200,225]]]},
    M:{w:5,s:[["contacto_na",0,1,"qa","Q"],["pulsador_nc",0,2,"S0"],["pulsador_na",0,3,"S1"],["bobina",0,6,"K"],["contacto_na",1,3,"k1","K"],["bobina_t",2,6,"KT"],["tempo_nc",3,4,"t1","KT"],["contacto_nc",3,5,"c3","K3"],["bobina",3,6,"K2"],["tempo_na",4,4,"t2","KT"],["contacto_nc",4,5,"c2","K2"],["bobina",4,6,"K3"]],
       a:[0],b:[0,2,3,4],l:gabSello(1,3,300,380).concat([[[200,560],[200,380],[100,380]],[[300,400],[300,380],[200,380]],[[400,400],[400,380],[300,380]]])}},
   {id:"variador",n:"Motor con variador",d:"Velocidad variable: ventilador, mezclador, pegadora, conveyor",pre:"Ventilador",ic:"variador3",k:"drive vfd pegadora cajas velocidad frecuencia",mot:1,
@@ -53,7 +57,7 @@ var GAB_CIRC=[
    F:{w:1,s:[["breaker3",0,1,"Q"],["suave3",0,3,"T"],["motor3",0,4,"M"]],a:[0]},M:GAB_RUN},
   {id:"nivel",n:"Bomba con flotador",d:"Arranca y para sola según el nivel del tanque",pre:"Bomba de agua",ic:"flotador",k:"cisterna tanque nivel agua pozo",mot:1,
    F:{w:1,s:[["guardamotor3",0,1,"Q"],["contactor3",0,2,"kf","K"],["motor3",0,4,"M"]],a:[0]},
-   M:{w:2,s:[["contacto_na",0,1,"qa","Q"],["selector",0,2,"S"],["flotador",0,3,"B"],["bobina",0,4,"K"],["contacto_na",1,3,"k2","K"],["lampara",1,4,"P"]],a:[0,1],b:[0,1]}}
+   M:{w:2,s:[["contacto_na",0,1,"qa","Q"],["selector",0,2,"S"],["flotador",0,3,"B"],["bobina",0,6,"K"],["contacto_na",1,3,"k2","K"],["lampara",1,6,"P"]],a:[0,1],b:[0,1]}}
 ];
 function gabCirc(id){return GAB_CIRC.filter(function(c){return c.id===id})[0]}
 function gabRiel(esq,nom){return(esq||[]).some(function(e){return e.t==="linea"&&e.cable===nom&&Math.abs(e.p[0][1]-e.p[1][1])<.6&&Math.abs(e.p[0][0]-e.p[1][0])>=870})}
@@ -84,7 +88,7 @@ function gabBorne(de,s){
   return s==="contacto_nc"?[i+"1",i+"2"]:[i+"3",i+"4"];
 }
 function gabPaso24(esq,de){
-  var X=IND_G.x+IND_G.cw/2,r=esq.filter(function(e){return e.t==="linea"&&e.cable==="+24V"})[0],der=IND_G.x+IND_G.cw*IND_G.nc-10;
+  var X=IND_G.x+indOx(),r=esq.filter(function(e){return e.t==="linea"&&e.cable==="+24V"})[0],der=IND_G.x+IND_G.cw*IND_G.nc-10;
   r.p=[[IND_G.x+10,100],[X,100]];
   esq.push({t:"linea",id:newId("q"),p:[[165,100],[der,100]],cable:"+24S",grosor:2.4});
   [[[X,100],[X,160]],[[X,200],[X,215],[165,215],[165,100]]].forEach(function(p){esq.push({t:"linea",id:newId("q"),p:p,col:"az"})});
@@ -109,7 +113,7 @@ function gabLugar(w,fza,seg,am){
     var oc={},c,k,x0=IND_G.x;
     v.esq.forEach(function(e){if(e.t==="simbolo"||e.t==="modulo")oc[indCelda(e.x,e.y).c]=1;else if(e.t==="linea"&&Math.abs(e.p[0][0]-e.p[e.p.length-1][0])<870){
       var xs=e.p.map(function(q){return q[0]}),a=indCelda(Math.min.apply(null,xs),0).c,b=indCelda(Math.max.apply(null,xs),0).c;for(;a<=b;a++)oc[a]=1}});       // un cable que cruza también ocupa sus columnas
-    for(c=0;c+w<=IND_G.nc&&!out;c++){for(k=0;k<w&&!oc[c+k];k++);if(k===w)out={i:v.i,c:c}}
+    for(c=0;c+w<=IND_G.nc-1&&!out;c++){for(k=0;k<w&&!oc[c+k];k++);if(k===w)out={i:v.i,c:c}}
   });
   if(out){if(S.hojas&&out.i!==S.cur){swapTo(S,out.i);syncSheet()}return out.c}
   gabHoja(gabNombreHoja((am?am+" · ":"")+(fza?"Fuerza":(seg?"Seguridad":"Mando"))),"",1,am);
@@ -119,7 +123,7 @@ function gabLugar(w,fza,seg,am){
   return 0;
 }
 function gabParte(P,fza,o,ids){
-  var c0=gabLugar(P.w,fza,P.seg,o.am),X=IND_G.x+IND_G.cw/2+IND_G.cw*c0,nuevos=[],col=fza?"ne":"az";
+  var c0=gabLugar(P.w,fza,P.seg,o.am),X=IND_G.x+indOx()+IND_G.cw*c0,nuevos=[],col=fza?"ne":"az";
   function cab(p){p=indLimpia(p);if(p.length>1)S.esq.push({t:"linea",id:newId("q"),p:p,col:col})}
   P.s.forEach(function(q){
     var d=ESQ_SIM[q[0]],e={t:"simbolo",id:newId("q"),s:q[0],x:X+IND_G.cw*q[1],y:IND_G.y+IND_G.ch*(q[2]+.5)};
@@ -159,7 +163,8 @@ function gabPon(id,o){
   if(C.M&&C.M.seg&&gabRele(o.am)){toast(o.am?"Ese ambiente ya tiene su paro de emergencia":"El plano ya tiene su paro de emergencia");return null}
   if(C.uno&&indTodos().some(function(q){return q.e.eq===o.eq&&q.am===(o.am||"")})){toast("«"+o.eq+"» ya está en el plano. Ponle otro nombre.");return null}
   setTool("select");dropSel();
-  var r=gabMete(id,o);
+  var r=gabMete(id,o),yo=S.hojas?S.hojas[S.cur].id:"";
+  if(gabFaltan("port",o.am))S.hojas.some(function(q,i){if(q.id!==yo)return false;swapTo(S,i);syncSheet();return true});
   commit();resetObjHist();$("dlg").hidden=true;showTab("plan");fitBox({x0:0,y0:0,x1:PW,y1:PH},10);
   toast((o.eq||C.n)+" puesto: "+[r.f&&"«"+r.f.n+"»",r.m&&"«"+r.m.n+"»"].filter(Boolean).join(" y ")+(r.no&&r.no.length?". Sin lugar para pasar por el paro: «"+r.no.join("», «")+"»":""),"Deshacer",undo);
   return{f:r.f&&r.f.n,m:r.m&&r.m.n};
@@ -287,7 +292,7 @@ function gabTrazos(m){
   function B(x,y,w,hh,col,g){o.push({k:"p",pts:[[x,y],[x+w,y],[x+w,y+hh],[x,y+hh]],cerrado:1,col:col||INK,w:g||1.3})}
   function T(x,y,s,z,an,rot,mano){o.push({k:"t",x:x,y:y,s:String(s),size:z,col:INK,an:an||"middle",rot:rot||0,mano:mano})}
   function L(a,b,c,d,w,dash){o.push({k:"p",pts:[[a,b],[c,d]],col:INK,w:w||1,dash:dash})}
-  if(m.v==="lista")gabTabla(T,L,m.pg||1,m.am);else if(m.v==="bornes")gabBornes(T,L,m.pg||1,m.am);else if(m.v==="mant")mantTabla(T,L,m);else if(m.v==="fallas")mantFallas(T,L,m);else if(m.v==="calor")calTabla(T,L,m);else gabDibujo(B,T,L,o,m.am);
+  if(m.v==="port")gabPortTrazos(T,L,m);else if(m.v==="lista")gabTabla(T,L,m.pg||1,m.am);else if(m.v==="bornes")gabBornes(T,L,m.pg||1,m.am);else if(m.v==="mant")mantTabla(T,L,m);else if(m.v==="fallas")mantFallas(T,L,m);else if(m.v==="calor")calTabla(T,L,m);else gabDibujo(B,T,L,o,m.am);
   return o;
 }
 function gabCabe(s,w,hh,max){                                // letra que cabe en la caja, acostada o parada
@@ -420,7 +425,7 @@ function gabHojasV(v,am){return hojaViews().filter(function(q){var m=indMarco(q.
 function gabCuantas(v,am){return v==="lista"?gabListaPag(am).length:(v==="mant"?mantPag(am).length:(v==="fallas"?mantFPag(am).length:(v==="bornes"?Math.max(1,Math.ceil(gabBorneLista(am).length/70)):1)))}
 function gabNom(v,am){return(am?am+" · ":"")+GAB_DOCS.filter(function(q){return q[0]===v})[0][1]}
 /* hace las hojas calculadas que falten, sin guardar: ¿hizo alguna? */
-function gabFaltan(v,am){var n=gabHojasV(v,am).length,k=gabCuantas(v,am),i;for(i=n;i<k;i++)gabHoja(gabNom(v,am)+(i?" "+(i+1):""),v,i+1,am);return k>n}
+function gabFaltan(v,am){var n=gabHojasV(v,am).length,k=gabCuantas(v,am),i;for(i=n;i<k;i++)gabHoja(gabNom(v,am)+(i?" "+(i+1):""),v,i+1,am);if(v==="port"&&k>n)gabPortMueve(am);return k>n}
 function gabTodos(am){var c=S.hojas?S.hojas[S.cur].id:"",a=false;GAB_DOCS.forEach(function(q){a=gabFaltan(q[0],am)||a});if(a){if(c)S.hojas.some(function(q,i){if(q.id!==c)return false;swapTo(S,i);syncSheet();return true});commit();resetObjHist()}return a}
 /* abre la hoja calculada; si no está, la hace. La lista y las borneras hacen las páginas que falten */
 function gabVer(v,am){
@@ -445,7 +450,7 @@ function gabRedes(esq){
 function gabNumera(){
   var n=0,tot=0;
   hojaViews().forEach(function(v){
-    var m=indMarco(v.esq);if(!m)return;n++;if(m.v)return;
+    var m=indMarco(v.esq);if(!m||m.v==="port")return;n++;if(m.v)return;
     var R=gabRedes(v.esq).map(function(L){var y=1e9,x=1e9;L.forEach(function(c){c.p.forEach(function(z){if(z[1]<y-.5||(Math.abs(z[1]-y)<.6&&z[0]<x)){y=z[1];x=z[0]}})});return{L:L,x:x,y:y,col:indCelda(x,y).c}}),k=0;
     R.sort(function(a,b){return a.col-b.col||a.y-b.y||a.x-b.x}).forEach(function(q){
       var fijo=q.L.filter(function(c){return c.cable&&!/^\d+\.\d+$/.test(c.cable)})[0];
@@ -497,10 +502,11 @@ function ampTexto(e,am){
 /* en la hoja: bajo el motor y al pie de cada bobina */
 function gabLetreros(e){
   var o=[],d=indDef(e);
-  if(e.s==="motor6"){if(e.eq)o.push([e.x+30,e.y+15,e.eq,"start"]);if(e.esp)o.push([e.x+30,e.y+28,e.esp,"start"])}
-  else if(d.l==="M"){if(e.eq)o.push([e.x,e.y+34,e.eq]);if(e.esp)o.push([e.x,e.y+(e.eq?47:34),e.esp])}
-  else if((e.s==="bobina"||e.s==="bobina_t")&&e.eq)o.push([e.x,690,e.eq]);
-  if(d.l==="M"&&e.que&&e.que!=="-"){var m6=e.s==="motor6";o.push(m6?[e.x+30,e.y+41,e.que,"start"]:[e.x,e.y+34+(e.eq?13:0)+(e.esp?13:0),e.que])}
+  var eq=e.eq?trP(e.eq):"";
+  if(e.s==="motor6"){if(e.eq)o.push([e.x+36,e.y+14,eq,"start"]);if(e.esp)o.push([e.x+36,e.y+27,e.esp,"start"])}
+  else if(d.l==="M"){if(e.eq)o.push([e.x,e.y+34,eq]);if(e.esp)o.push([e.x,e.y+(e.eq?47:34),e.esp])}
+  else if((e.s==="bobina"||e.s==="bobina_t")&&e.eq)o.push([e.x,690,eq]);
+  if(d.l==="M"&&e.que&&e.que!=="-"){var m6=e.s==="motor6";o.push(m6?[e.x+36,e.y+40,e.que,"start"]:[e.x,e.y+34+(e.eq?13:0)+(e.esp?13:0),e.que])}
   return o;
 }
 function gabInsp(box,o){
@@ -534,7 +540,7 @@ function gabGranjaPlano(){
     /* en orden: fuerza, seguridad, mando y las calculadas */
     var o=function(q){return/^(Gab|Mat|Bor|Mant|Cau|Cal)/.test(q.n)?8:["F","S","M"].indexOf(q.n.charAt(0))};
     swapTo(S,0);S.hojas=S.hojas.slice(0,1).concat(S.hojas.slice(1).map(function(q,i){return{q:q,i:i}}).sort(function(x,y){return o(x.q)-o(y.q)||x.i-y.i}).map(function(x){return x.q}));
-    indNombres();S.cj=Object.assign({},S.cj,{ob:"Granja de ejemplo"});st=S;
+    gabPortMueve("");indNombres();S.cj=Object.assign({},S.cj,{ob:"Granja de ejemplo"});st=S;
   }finally{S=antes;syncSheet()}
   return st;
 }
@@ -562,7 +568,7 @@ function ejGranja(casa){
     EJ_GRANJA.forEach(function(m){
       swapTo(S,S.hojas.length-1);syncSheet();
       m.c.forEach(function(q){gabMete(q[0],{eq:q[1],esp:q[2],am:m.am})});
-      if(m.docs)GAB_DOCS.forEach(function(q){gabFaltan(q[0],m.am)});
+      if(m.docs)GAB_DOCS.forEach(function(q){gabFaltan(q[0],m.am)});else gabFaltan("port",m.am);
     });
     swapTo(S,0);syncSheet();indNombres();
     return st;

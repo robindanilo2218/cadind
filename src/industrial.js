@@ -108,11 +108,11 @@ function indIcono(k){
 function indMarco(L){if(!arguments.length)L=S&&S.esq;if(L)for(var i=0;i<L.length;i++)if(L[i].t==="marco")return L[i];return null}
 function indNumHoja(){
   var n=0,tot=0;
-  hojaViews().forEach(function(v){if(!indMarco(v.esq))return;tot++;if(v.i<=S.cur||!S.hojas)n++});
+  hojaViews().forEach(function(v){var q=indMarco(v.esq);if(!q||q.v==="port")return;tot++;if(v.i<=S.cur||!S.hojas)n++});
   return{n:n,t:tot};
 }
 function indCelda(x,y){return{c:clamp(Math.floor((x-IND_G.x)/IND_G.cw),0,IND_G.nc-1),f:clamp(Math.floor((y-IND_G.y)/IND_G.ch),0,IND_G.nr-1)}}
-function indCentro(x,y){var q=indCelda(x,y);return{x:IND_G.x+IND_G.cw*(q.c+.5),y:IND_G.y+IND_G.ch*(q.f+.5)}}
+function indCentro(x,y){var q=indCelda(x,y);return{x:IND_G.x+IND_G.cw*q.c+indOx(),y:IND_G.y+IND_G.ch*(q.f+.5)}}
 function indLugar(n,e){var q=indCelda(e.x,e.y);return n+"."+q.c+"ABCDEFGH".charAt(q.f)}
 function indMarcoTrazos(m){
   var G=IND_G,x1=G.x+G.cw*G.nc,y1=G.y+G.ch*G.nr,o=[],i,N=indNumHoja(),hj=S.hojas&&S.hojas[S.cur],cj=S.cj||{};
@@ -128,10 +128,10 @@ function indMarcoTrazos(m){
   }
   /* cajetín */
   [400,720,900].forEach(function(x){L(x,y1,x,780)});
-  T(G.x-8,y1+18,"Proyecto",11,"start");T(G.x-8,y1+52,mpCorta(cj.ob||(S.maq&&S.maq.nombre)||"Esquema eléctrico",24,340,1),24,"start",1);
-  T(412,y1+18,"Contenido",11,"start");T(412,y1+52,mpCorta(hj?hj.n:"Esquema 1",24,296,1),24,"start",1);
-  T(732,y1+18,"Fecha · Revisión",11,"start");T(732,y1+50,mpCorta([cj.fe,cj.rv].filter(Boolean).join(" · ")||"—",18,156,1),18,"start",1);
-  T(912,y1+18,"Hoja",11,"start");T(975,y1+54,N.n+" de "+N.t,28,"middle",1);
+  T(G.x-8,y1+18,trP("Proyecto"),11,"start");T(G.x-8,y1+52,mpCorta(trP(cj.ob||(S.maq&&S.maq.nombre)||"Esquema eléctrico"),24,340,1),24,"start",1);
+  T(412,y1+18,trP("Contenido"),11,"start");T(412,y1+52,mpCorta(trP(hj?hj.n:"Esquema 1"),24,296,1),24,"start",1);
+  T(732,y1+18,trP("Fecha · Revisión"),11,"start");T(732,y1+50,mpCorta([cj.fe,cj.rv].filter(Boolean).join(" · ")||"—",18,156,1),18,"start",1);
+  T(912,y1+18,trP("Hoja"),11,"start");T(975,y1+54,m&&m.v==="port"?trP("Portada"):N.n+(lgModo()==="es"?" de ":" / ")+N.t,28,"middle",1);
   return o;
 }
 /* los cuadros imaginarios: solo en pantalla, muy suaves */
@@ -454,7 +454,7 @@ function indPreview(d){
 /* todos los símbolos de las hojas con cuadrícula: [{e, n (número de hoja), i (hoja)}] */
 function indTodos(){
   var out=[],n=0;
-  hojaViews().forEach(function(v){var m=indMarco(v.esq);if(!m)return;n++;v.esq.forEach(function(e){if(e.t==="simbolo")out.push({e:e,n:n,i:v.i,am:m.am||""})})});
+  hojaViews().forEach(function(v){var m=indMarco(v.esq);if(!m||m.v==="port")return;n++;v.esq.forEach(function(e){if(e.t==="simbolo")out.push({e:e,n:n,i:v.i,am:m.am||""})})});
   return out;
 }
 function indDuenos(letra){
@@ -489,8 +489,8 @@ function indRefs(){
     var d=indDef(e),t=e.etiqueta,L;
     if(d.hijo&&D[t])R[e.id]=["/"+indLugar(D[t].n,D[t].e)];
     else if(d.own&&H[t]){
-      L=H[t].map(function(q){return(/_nc$/.test(q.e.s)?"NC":(q.e.s==="contactor3"?"3P":(q.e.s==="contactor2"?"2P":"NA")))+" /"+indLugar(q.n,q.e)});
-      R[e.id]=L.length>4?L.slice(0,3).concat("y "+(L.length-3)+" más"):L;
+      L=H[t].map(function(q){return(/_nc$/.test(q.e.s)?trP("NC"):(q.e.s==="contactor3"?"3P":(q.e.s==="contactor2"?"2P":trP("NA"))))+" /"+indLugar(q.n,q.e)});
+      R[e.id]=L.length>4?L.slice(0,3).concat("+ "+(L.length-3)+" "+trP("más")):L;
     }else if(e.s==="ref_va"&&Z[t])R[e.id]=Z[t].slice(0,3).map(function(q){return"→ /"+indLugar(q.n,q.e)});
     else if(e.s==="ref_viene"&&V[t])R[e.id]=V[t].slice(0,3).map(function(q){return"← /"+indLugar(q.n,q.e)});
   });
@@ -504,13 +504,13 @@ function indQueNormal(e){
   if(d.hijo||d.l==="M"||d.l===""||/^(contacto_|bobina|borne$|tierra$|referencia$|ref_|motor)/.test(e.s))return"";
   return IND_QUE[e.s]||d.s||"";
 }
-function indQue(e){return e.que?(e.que==="-"?"":e.que):indQueNormal(e)}
+function indQue(e){return e.que?(e.que==="-"?"":e.que):trP(indQueNormal(e))}
 /* en renglones de hasta 12 letras, para que no se meta en la columna de al lado */
 function indQueRenglones(e){
   var m=indMarco(),a=ampTexto(e,m&&m.am||""),t=indQue(e),L=[];if(/^motor/.test(e.s))return L;
   t=(t+(a?" "+a.replace(" A","\u00a0A"):"")).trim();if(!t)return L;
   t.split(/ +/).forEach(function(w){var u=L.length?L[L.length-1]+" "+w:w;if(L.length&&u.length<=12)L[L.length-1]=u;else L.push(w)});
-  return L.slice(0,3);
+  return L.slice(0,lgModo().length>2?5:3);
 }
 function indMedio(e){var w=indDef(e).w||0;return Math.max(15,w+6)}
 /* lo que va encima del esquema: referencias y el punto donde un cable se une a otro */

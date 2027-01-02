@@ -84,7 +84,7 @@ function bqItems(){
   a("Calor del gabinete y aire acondicionado","temperatura btu enfriar ventilador clima",function(){gabVer("calor")});
   a("Causas de fallo de los aparatos","averia problema no arranca",function(){gabVer("fallas")});
   a("Máquina en la planta","bloque maquina corrugadora imprenta equipo planta nave",function(){maqBloqueOpen()});
-  a("Documentos por ambiente","pdf gabinete materiales borneras ambiente maquina",function(){ambiDocs()});
+  a("Documentos por ambiente","pdf gabinete materiales borneras ambiente maquina idioma ingles english frances portada columna centrar",function(){ambiDocs()});
   a("Borneras","bornes terminales campo regleta clemas",function(){gabVer("bornes")});
   a("Numerar cables","numero etiqueta alambre",function(){gabNumera()});
   a("Hoja de esquema nueva","cuadricula diagrama maquina gabinete plano electrico industrial",function(){esqHojaNueva()});

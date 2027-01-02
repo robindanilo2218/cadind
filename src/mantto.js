@@ -117,7 +117,7 @@ function ambiCampo(val){
 /* las hojas de un ambiente ("" = todas las de esquema) para el PDF */
 function ambiHojas(am){return hojaViews().filter(function(v){var m=indMarco(v.esq);return m&&(!am||m.am===am)}).map(function(v){return v.i})}
 function ambiSrc(am){var I=ambiHojas(am),T=ptPlano(),P=I.map(function(i){return T[i]});return{total:P.length,size:function(i){return P[i].size()},draw:function(i,g){P[i].draw(g)},k:1.6,q:.84}}
-var GAB_DOCS=[["gab","Gabinete"],["lista","Materiales"],["bornes","Borneras"],["mant","Mantenimiento"],["fallas","Causas de fallo"],["calor","Calor y aire"]];
+var GAB_DOCS=[["port","Portada"],["gab","Gabinete"],["lista","Materiales"],["bornes","Borneras"],["mant","Mantenimiento"],["fallas","Causas de fallo"],["calor","Calor y aire"]];
 function ambiDocs(am){
   var d=$("dlg"),U=ambiUsados(),m=indMarco();if(am==null)am=ambiHoja();d.textContent="";
   var msg=h("p",{class:"msg"});function say(t,bad){msg.textContent=t||"";msg.className="msg"+(bad?" bad":"")}
@@ -130,6 +130,11 @@ function ambiDocs(am){
     gabTodos(am);ptGuardar(ambiSrc(am),say);
   },"Diagramas, gabinete, materiales, borneras, mantenimiento y causas de fallo en un PDF")]));
   if(am&&maqBloques().some(function(b){return b.n===am}))cont.push(h("div",{class:"acts l"},[mkBtn("Ver en la planta","",function(){maqEnPlanta(am)},"Ir al bloque de «"+am+"»")]));
+  cont.push(h("div",{class:"acts l"},[mkBtn("Datos de la portada","",function(){portDatos(am)},"Cliente, ubicación, voltaje, fecha y demás datos de la primera hoja")]));
+  var lg=h("select",{class:"wide","aria-label":"Idioma del plano"},LG_LISTA.map(function(q){return h("option",{value:q[0],text:q[1]})}));lg.value=lgModo();
+  lg.addEventListener("change",function(){lgPon(lg.value);ambiDocs(am)});
+  cont.push(h("div",{class:"acts l"},[h("label",{class:"f"},["Idioma del plano",lg])]));
+  cont.push(h("div",{class:"acts l"},[mkTog("Símbolos al centro de la columna",!!(S.par&&S.par.ctr),function(){indAlinea(!(S.par&&S.par.ctr));ambiDocs(am)},"Sin marcar van pegados a la izquierda de cada columna")]));
   cont.push(h("div",{class:"acts l"},[mkTog("Gabinete hasta 40 °C por dentro",calTmax()===40,function(){if(!S.par)S.par={};if(S.par.tg===40)delete S.par.tg;else S.par.tg=40;commit();render();ambiDocs(am)},"Para calcular el aire: sin marcar, 35 °C por dentro")]));
   cont.push(h("div",{class:"acts l"},[mkTog("Bornes en el diagrama",!(S.par&&S.par.bo===0),function(){if(!S.par)S.par={};if(S.par.bo===0)delete S.par.bo;else S.par.bo=0;commit();render();ambiDocs(am)},"Dibujar en cada cable de campo el borne por donde pasa")]));
   if(m&&!m.v){
