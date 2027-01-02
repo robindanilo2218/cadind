@@ -320,7 +320,7 @@ function gabArma(am){
 function gabTrazos(m){
   var o=[];
   function B(x,y,w,hh,col,g){o.push({k:"p",pts:[[x,y],[x+w,y],[x+w,y+hh],[x,y+hh]],cerrado:1,col:col||INK,w:g||1.3})}
-  function T(x,y,s,z,an,rot,mano){o.push({k:"t",x:x,y:y,s:String(s),size:z,col:INK,an:an||"middle",rot:rot||0,mano:mano})}
+  function T(x,y,s,z,an,rot,mano){o.push({k:"t",x:x,y:y,s:lgC(String(s)),size:z,col:INK,an:an||"middle",rot:rot||0,mano:mano})}
   function L(a,b,c,d,w,dash){o.push({k:"p",pts:[[a,b],[c,d]],col:INK,w:w||1,dash:dash})}
   if(m.v==="port")gabPortTrazos(T,L,m);else if(m.v==="gab"&&m.pg>1)gabRotulos(T,L,B,o,m.pg-1,m.am);else if(m.v==="lista")gabTabla(T,L,m.pg||1,m.am);else if(m.v==="bornes")gabBornes(T,L,m.pg||1,m.am);else if(m.v==="mant")mantTabla(T,L,m);else if(m.v==="fallas")mantFallas(T,L,m);else if(m.v==="calor")calTabla(T,L,m);else gabDibujo(B,T,L,o,m.am);
   return o;
@@ -452,7 +452,7 @@ function gabTabla(T,L,pg,am){
   T(44,78,"Cant.",12,"start");T(110,78,"Material",12,"start");T(385,78,"Dato",12,"start");T(530,78,"Va en",12,"start");T(590,78,"Nombres en el diagrama",12,"start");L(40,86,1040,86,1.4);
   p.forEach(function(q){
     var y=86+q.y+17,N=gabRenglones(q.r.N.join(", "),12,440);
-    T(44,y,q.r.c+(q.r.u==="m"?" m":""),13,"start");T(110,y,mpCorta(q.r.q,13,268),13,"start");T(385,y,mpCorta(q.r.esp,13,138),13,"start");T(530,y,q.r.va,13,"start");
+    T(44,y,q.r.c+(q.r.u==="m"?" m":""),13,"start");T(110,y,mpCorta(lgC(q.r.q),13,268),13,"start");T(385,y,mpCorta(q.r.esp,13,138),13,"start");T(530,y,q.r.va,13,"start");
     N.forEach(function(s,i){T(590,y+i*14,s,12,"start")});
     L(40,y+N.length*14-7,1040,y+N.length*14-7,.4);
   });
@@ -500,7 +500,7 @@ function gabBornes(T,L,pg,am){
   for(c=0;c<Math.ceil(B.length/35);c++){
     var x=44+c*510;
     T(x,78,"Borne",12,"start");T(x+75,78,"Aparato",12,"start");T(x+160,78,"Punta",12,"start");T(x+225,78,"Tipo",12,"start");T(x+330,78,"Equipo",12,"start");L(x-4,86,x+485,86,1.4);
-    for(i=0;i<35;i++){var q=B[c*35+i];if(!q)break;var y=102+i*17;T(x,y,q.n?q.x+":"+q.n:q.x,12,"start");T(x+75,y,q.a,12,"start");T(x+160,y,q.p,12,"start");T(x+225,y,mpCorta(q.q,12,100),12,"start");T(x+330,y,mpCorta(q.eq,12,150),12,"start");L(x-4,y+4,x+485,y+4,.4)}
+    for(i=0;i<35;i++){var q=B[c*35+i];if(!q)break;var y=102+i*17;T(x,y,q.n?q.x+":"+q.n:q.x,12,"start");T(x+75,y,q.a,12,"start");T(x+160,y,q.p,12,"start");T(x+225,y,mpCorta(lgIng()?(LG_C[q.q]||trP(q.q)):q.q,12,100),12,"start");T(x+330,y,mpCorta(q.eq,12,150),12,"start");L(x-4,y+4,x+485,y+4,.4)}
   }
 }
 function gabHojasV(v,am){return hojaViews().filter(function(q){var m=indMarco(q.esq);return m&&m.v===v&&(m.am||"")===(am||"")})}

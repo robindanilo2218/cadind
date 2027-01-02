@@ -37,7 +37,7 @@ function mantClase(o){return!o.e?MANT.plc:(o.e.s==="bobina"&&/^Contactor/.test(o
 function mantSuma(f,meses){var p=f.split("-"),d=new Date(Date.UTC(+p[0],+p[1]-1+meses,1)),u=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(+p[2],u));return d.toISOString().slice(0,10)}
 function mantHoy(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
 function mantFecha(f){return f?f.split("-").reverse().join("/"):""}
-function mantMeses(n){return n===1?"1 mes":(n%12===0?(n===12?"1 año":n/12+" años"):n+" meses")}
+function mantMeses(n){var e=lgIng();return n===1?(e?"1 month":"1 mes"):(n%12===0?(n===12?(e?"1 year":"1 año"):n/12+(e?" years":" años")):n+(e?" months":" meses"))}
 /* el plan de un aparato de gabCosas: {m, v, t, f, ult, prox, cam} */
 function mantPlan(o){
   var c=mantClase(o);if(!c)return null;
@@ -58,26 +58,26 @@ function mantFilas(am){
   });
   return R;
 }
-function mantPag(am){return gabPaginas(mantFilas(am),function(r){return 10+13*Math.max(gabRenglones(r.N.join(", "),11,250).length,gabRenglones(r.p.t,11,225).length)})}
+function mantPag(am){return gabPaginas(mantFilas(am),function(r){return 10+13*Math.max(gabRenglones(r.N.join(", "),11,250).length,gabRenglones(lgC(r.p.t),11,225).length)})}
 function mantTabla(T,L,m){
   var P=mantPag(m.am),p=P[(m.pg||1)-1]||[],X=[[44,"Aparato"],[200,"Nombres"],[460,"Qué se hace"],[695,"Cada"],[755,"Última"],[835,"Próxima"],[915,"Próximo cambio"]];
   X.forEach(function(q){T(q[0],78,q[1],12,"start")});L(40,86,1040,86,1.4);
   p.forEach(function(q){
-    var y=86+q.y+15,N=gabRenglones(q.r.N.join(", "),11,250),Q=gabRenglones(q.r.p.t,11,225),n=Math.max(N.length,Q.length);
-    T(44,y,mpCorta(q.r.q,12,150),12,"start");N.forEach(function(s,i){T(200,y+i*13,s,11,"start")});Q.forEach(function(s,i){T(460,y+i*13,s,11,"start")});
-    T(695,y,mantMeses(q.r.p.m),11,"start");T(755,y,mantFecha(q.r.p.ult)||"—",11,"start");T(835,y,mantFecha(q.r.p.prox)||"—",11,"start");T(915,y,mantFecha(q.r.p.cam)||"a los "+q.r.p.v+" años",11,"start");
+    var y=86+q.y+15,N=gabRenglones(q.r.N.join(", "),11,250),Q=gabRenglones(lgC(q.r.p.t),11,225),n=Math.max(N.length,Q.length);
+    T(44,y,mpCorta(lgC(q.r.q),12,150),12,"start");N.forEach(function(s,i){T(200,y+i*13,s,11,"start")});Q.forEach(function(s,i){T(460,y+i*13,s,11,"start")});
+    T(695,y,mantMeses(q.r.p.m),11,"start");T(755,y,mantFecha(q.r.p.ult)||"—",11,"start");T(835,y,mantFecha(q.r.p.prox)||"—",11,"start");T(915,y,mantFecha(q.r.p.cam)||(lgIng()?"after "+q.r.p.v+" years":"a los "+q.r.p.v+" años"),11,"start");
     L(40,y+n*13-6,1040,y+n*13-6,.4);
   });
   if(!p.length)T(550,360,"Aquí sale el plan de mantenimiento del diagrama",22,"middle",0,1);
 }
 function mantTipos(am){var R=[],por={};gabCosas(am).L.forEach(function(o){var c=mantClase(o);if(!c)return;if(!por[o.q]){por[o.q]={q:o.q,f:c.f,N:[]};R.push(por[o.q])}por[o.q].N.push(o.n)});R.forEach(function(r){r.N.sort(function(a,b){return String(a).localeCompare(String(b),"es",{numeric:true})})});return R}
-function mantFPag(am){return gabPaginas(mantTipos(am),function(r){return 10+13*Math.max(gabRenglones(r.N.join(", "),11,260).length,gabRenglones(r.f.join(" · "),12,470).length)})}
+function mantFPag(am){return gabPaginas(mantTipos(am),function(r){return 10+13*Math.max(gabRenglones(r.N.join(", "),11,260).length,gabRenglones(r.f.map(lgC).join(" · "),12,470).length)})}
 function mantFallas(T,L,m){
   var p=mantFPag(m.am)[(m.pg||1)-1]||[];
   T(44,78,"Aparato",12,"start");T(275,78,"Nombres",12,"start");T(550,78,"De qué puede fallar",12,"start");L(40,86,1040,86,1.4);
   p.forEach(function(q){
-    var y=86+q.y+15,N=gabRenglones(q.r.N.join(", "),11,260),Q=gabRenglones(q.r.f.join(" · "),12,470),n=Math.max(N.length,Q.length);
-    T(44,y,mpCorta(q.r.q,12,222),12,"start");N.forEach(function(s,i){T(275,y+i*13,s,11,"start")});Q.forEach(function(s,i){T(550,y+i*13,s,12,"start")});L(40,y+n*13-6,1040,y+n*13-6,.4);
+    var y=86+q.y+15,N=gabRenglones(q.r.N.join(", "),11,260),Q=gabRenglones(q.r.f.map(lgC).join(" · "),12,470),n=Math.max(N.length,Q.length);
+    T(44,y,mpCorta(lgC(q.r.q),12,222),12,"start");N.forEach(function(s,i){T(275,y+i*13,s,11,"start")});Q.forEach(function(s,i){T(550,y+i*13,s,12,"start")});L(40,y+n*13-6,1040,y+n*13-6,.4);
   });
   if(!p.length)T(550,360,"Aquí salen las causas de fallo de cada aparato",22,"middle",0,1);
 }

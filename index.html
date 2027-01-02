@@ -18335,7 +18335,7 @@ function gabArma(am){
 function gabTrazos(m){
   var o=[];
   function B(x,y,w,hh,col,g){o.push({k:"p",pts:[[x,y],[x+w,y],[x+w,y+hh],[x,y+hh]],cerrado:1,col:col||INK,w:g||1.3})}
-  function T(x,y,s,z,an,rot,mano){o.push({k:"t",x:x,y:y,s:String(s),size:z,col:INK,an:an||"middle",rot:rot||0,mano:mano})}
+  function T(x,y,s,z,an,rot,mano){o.push({k:"t",x:x,y:y,s:lgC(String(s)),size:z,col:INK,an:an||"middle",rot:rot||0,mano:mano})}
   function L(a,b,c,d,w,dash){o.push({k:"p",pts:[[a,b],[c,d]],col:INK,w:w||1,dash:dash})}
   if(m.v==="port")gabPortTrazos(T,L,m);else if(m.v==="gab"&&m.pg>1)gabRotulos(T,L,B,o,m.pg-1,m.am);else if(m.v==="lista")gabTabla(T,L,m.pg||1,m.am);else if(m.v==="bornes")gabBornes(T,L,m.pg||1,m.am);else if(m.v==="mant")mantTabla(T,L,m);else if(m.v==="fallas")mantFallas(T,L,m);else if(m.v==="calor")calTabla(T,L,m);else gabDibujo(B,T,L,o,m.am);
   return o;
@@ -18467,7 +18467,7 @@ function gabTabla(T,L,pg,am){
   T(44,78,"Cant.",12,"start");T(110,78,"Material",12,"start");T(385,78,"Dato",12,"start");T(530,78,"Va en",12,"start");T(590,78,"Nombres en el diagrama",12,"start");L(40,86,1040,86,1.4);
   p.forEach(function(q){
     var y=86+q.y+17,N=gabRenglones(q.r.N.join(", "),12,440);
-    T(44,y,q.r.c+(q.r.u==="m"?" m":""),13,"start");T(110,y,mpCorta(q.r.q,13,268),13,"start");T(385,y,mpCorta(q.r.esp,13,138),13,"start");T(530,y,q.r.va,13,"start");
+    T(44,y,q.r.c+(q.r.u==="m"?" m":""),13,"start");T(110,y,mpCorta(lgC(q.r.q),13,268),13,"start");T(385,y,mpCorta(q.r.esp,13,138),13,"start");T(530,y,q.r.va,13,"start");
     N.forEach(function(s,i){T(590,y+i*14,s,12,"start")});
     L(40,y+N.length*14-7,1040,y+N.length*14-7,.4);
   });
@@ -18515,7 +18515,7 @@ function gabBornes(T,L,pg,am){
   for(c=0;c<Math.ceil(B.length/35);c++){
     var x=44+c*510;
     T(x,78,"Borne",12,"start");T(x+75,78,"Aparato",12,"start");T(x+160,78,"Punta",12,"start");T(x+225,78,"Tipo",12,"start");T(x+330,78,"Equipo",12,"start");L(x-4,86,x+485,86,1.4);
-    for(i=0;i<35;i++){var q=B[c*35+i];if(!q)break;var y=102+i*17;T(x,y,q.n?q.x+":"+q.n:q.x,12,"start");T(x+75,y,q.a,12,"start");T(x+160,y,q.p,12,"start");T(x+225,y,mpCorta(q.q,12,100),12,"start");T(x+330,y,mpCorta(q.eq,12,150),12,"start");L(x-4,y+4,x+485,y+4,.4)}
+    for(i=0;i<35;i++){var q=B[c*35+i];if(!q)break;var y=102+i*17;T(x,y,q.n?q.x+":"+q.n:q.x,12,"start");T(x+75,y,q.a,12,"start");T(x+160,y,q.p,12,"start");T(x+225,y,mpCorta(lgIng()?(LG_C[q.q]||trP(q.q)):q.q,12,100),12,"start");T(x+330,y,mpCorta(q.eq,12,150),12,"start");L(x-4,y+4,x+485,y+4,.4)}
   }
 }
 function gabHojasV(v,am){return hojaViews().filter(function(q){var m=indMarco(q.esq);return m&&m.v===v&&(m.am||"")===(am||"")})}
@@ -18928,7 +18928,7 @@ function mantClase(o){return!o.e?MANT.plc:(o.e.s==="bobina"&&/^Contactor/.test(o
 function mantSuma(f,meses){var p=f.split("-"),d=new Date(Date.UTC(+p[0],+p[1]-1+meses,1)),u=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(+p[2],u));return d.toISOString().slice(0,10)}
 function mantHoy(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
 function mantFecha(f){return f?f.split("-").reverse().join("/"):""}
-function mantMeses(n){return n===1?"1 mes":(n%12===0?(n===12?"1 año":n/12+" años"):n+" meses")}
+function mantMeses(n){var e=lgIng();return n===1?(e?"1 month":"1 mes"):(n%12===0?(n===12?(e?"1 year":"1 año"):n/12+(e?" years":" años")):n+(e?" months":" meses"))}
 /* el plan de un aparato de gabCosas: {m, v, t, f, ult, prox, cam} */
 function mantPlan(o){
   var c=mantClase(o);if(!c)return null;
@@ -18949,26 +18949,26 @@ function mantFilas(am){
   });
   return R;
 }
-function mantPag(am){return gabPaginas(mantFilas(am),function(r){return 10+13*Math.max(gabRenglones(r.N.join(", "),11,250).length,gabRenglones(r.p.t,11,225).length)})}
+function mantPag(am){return gabPaginas(mantFilas(am),function(r){return 10+13*Math.max(gabRenglones(r.N.join(", "),11,250).length,gabRenglones(lgC(r.p.t),11,225).length)})}
 function mantTabla(T,L,m){
   var P=mantPag(m.am),p=P[(m.pg||1)-1]||[],X=[[44,"Aparato"],[200,"Nombres"],[460,"Qué se hace"],[695,"Cada"],[755,"Última"],[835,"Próxima"],[915,"Próximo cambio"]];
   X.forEach(function(q){T(q[0],78,q[1],12,"start")});L(40,86,1040,86,1.4);
   p.forEach(function(q){
-    var y=86+q.y+15,N=gabRenglones(q.r.N.join(", "),11,250),Q=gabRenglones(q.r.p.t,11,225),n=Math.max(N.length,Q.length);
-    T(44,y,mpCorta(q.r.q,12,150),12,"start");N.forEach(function(s,i){T(200,y+i*13,s,11,"start")});Q.forEach(function(s,i){T(460,y+i*13,s,11,"start")});
-    T(695,y,mantMeses(q.r.p.m),11,"start");T(755,y,mantFecha(q.r.p.ult)||"—",11,"start");T(835,y,mantFecha(q.r.p.prox)||"—",11,"start");T(915,y,mantFecha(q.r.p.cam)||"a los "+q.r.p.v+" años",11,"start");
+    var y=86+q.y+15,N=gabRenglones(q.r.N.join(", "),11,250),Q=gabRenglones(lgC(q.r.p.t),11,225),n=Math.max(N.length,Q.length);
+    T(44,y,mpCorta(lgC(q.r.q),12,150),12,"start");N.forEach(function(s,i){T(200,y+i*13,s,11,"start")});Q.forEach(function(s,i){T(460,y+i*13,s,11,"start")});
+    T(695,y,mantMeses(q.r.p.m),11,"start");T(755,y,mantFecha(q.r.p.ult)||"—",11,"start");T(835,y,mantFecha(q.r.p.prox)||"—",11,"start");T(915,y,mantFecha(q.r.p.cam)||(lgIng()?"after "+q.r.p.v+" years":"a los "+q.r.p.v+" años"),11,"start");
     L(40,y+n*13-6,1040,y+n*13-6,.4);
   });
   if(!p.length)T(550,360,"Aquí sale el plan de mantenimiento del diagrama",22,"middle",0,1);
 }
 function mantTipos(am){var R=[],por={};gabCosas(am).L.forEach(function(o){var c=mantClase(o);if(!c)return;if(!por[o.q]){por[o.q]={q:o.q,f:c.f,N:[]};R.push(por[o.q])}por[o.q].N.push(o.n)});R.forEach(function(r){r.N.sort(function(a,b){return String(a).localeCompare(String(b),"es",{numeric:true})})});return R}
-function mantFPag(am){return gabPaginas(mantTipos(am),function(r){return 10+13*Math.max(gabRenglones(r.N.join(", "),11,260).length,gabRenglones(r.f.join(" · "),12,470).length)})}
+function mantFPag(am){return gabPaginas(mantTipos(am),function(r){return 10+13*Math.max(gabRenglones(r.N.join(", "),11,260).length,gabRenglones(r.f.map(lgC).join(" · "),12,470).length)})}
 function mantFallas(T,L,m){
   var p=mantFPag(m.am)[(m.pg||1)-1]||[];
   T(44,78,"Aparato",12,"start");T(275,78,"Nombres",12,"start");T(550,78,"De qué puede fallar",12,"start");L(40,86,1040,86,1.4);
   p.forEach(function(q){
-    var y=86+q.y+15,N=gabRenglones(q.r.N.join(", "),11,260),Q=gabRenglones(q.r.f.join(" · "),12,470),n=Math.max(N.length,Q.length);
-    T(44,y,mpCorta(q.r.q,12,222),12,"start");N.forEach(function(s,i){T(275,y+i*13,s,11,"start")});Q.forEach(function(s,i){T(550,y+i*13,s,12,"start")});L(40,y+n*13-6,1040,y+n*13-6,.4);
+    var y=86+q.y+15,N=gabRenglones(q.r.N.join(", "),11,260),Q=gabRenglones(q.r.f.map(lgC).join(" · "),12,470),n=Math.max(N.length,Q.length);
+    T(44,y,mpCorta(lgC(q.r.q),12,222),12,"start");N.forEach(function(s,i){T(275,y+i*13,s,11,"start")});Q.forEach(function(s,i){T(550,y+i*13,s,12,"start")});L(40,y+n*13-6,1040,y+n*13-6,.4);
   });
   if(!p.length)T(550,360,"Aquí salen las causas de fallo de cada aparato",22,"middle",0,1);
 }
@@ -19512,6 +19512,38 @@ function trP(s){
   if(l==="en")return lgPasa(s,0);if(l==="fr")return lgPasa(s,1);
   var a=l==="es-en"?s:lgPasa(s,0),b=lgPasa(s,l==="es-en"?0:1);return a===b?a:a+" / "+b;
 }
+/* ---------- las hojas calculadas (materiales, borneras, mantenimiento y fallas) en inglés ----------
+   Sale en inglés en los modos con inglés; en «Español» y «Français» quedan en español. Lo que no está aquí sale igual. */
+var LG_C={
+"Cant.":"Qty","Material":"Item","Dato":"Data","Va en":"Location","Nombres en el diagrama":"Tags in the diagram","Borne":"Terminal","Aparato":"Device","Punta":"Lead","Tipo":"Type","Equipo":"Equipment",
+"Nombres":"Tags","Qué se hace":"Task","Cada":"Every","Última":"Last","Próxima":"Next","Próximo cambio":"Replace by","De qué puede fallar":"Possible failures",
+"Aquí sale la lista de materiales del plano":"The parts list of the drawing shows here","Aquí salen los bornes de lo que va en campo":"Field terminals show here",
+"Aquí sale el plan de mantenimiento del diagrama":"The maintenance plan shows here","Aquí salen las causas de fallo de cada aparato":"Failure causes of each device show here","Sigue: toca Industrial › Docs":"More: tap Industrial › Docs",
+"Placa":"Plate","Puerta":"Door","Consola":"Console","Campo":"Field","Señal":"Signal",
+"Gabinete con placa de montaje":"Enclosure with mounting plate","Riel DIN 35 mm":"DIN rail 35 mm","Canaleta ranurada":"Slotted wire duct","Borne de paso para riel":"Feed-through terminal","Borne de tierra para riel":"Ground terminal","Contacto auxiliar para guardamotor":"Auxiliary contact for MPCB",
+"Contactor de 2 polos":"2-pole contactor","Contactor de 3 polos":"3-pole contactor","Relé de control con base":"Control relay with socket","Relé temporizador":"Timer relay","Botón de paro de emergencia":"E-stop push button","Lámpara piloto":"Pilot light","PLC o módulo de 16 entradas y salidas":"PLC or 16 I/O module",
+"Interruptor principal o seccionador, 3 polos":"Main disconnect, 3-pole","Breaker o disyuntor, 1 polo":"Circuit breaker, 1-pole","Breaker o disyuntor, 2 polos":"Circuit breaker, 2-pole","Breaker o disyuntor, 3 polos":"Circuit breaker, 3-pole","Breaker o disyuntor, 4 polos":"Circuit breaker, 4-pole",
+"Guardamotor, 3 polos":"Motor protection breaker, 3-pole","Relé térmico, 3 polos":"Overload relay, 3-pole","Fusibles, 3 polos":"Fuses, 3-pole","Fusible":"Fuse","Guardamotor":"Motor protection breaker",
+"Motor trifásico":"Three-phase motor","Motor monofásico":"Single-phase motor","Motor trifásico de 6 puntas":"Three-phase motor, 6-lead","Motor":"Motor","Variador de frecuencia, trifásico":"Variable frequency drive, 3-phase","Variador con bornes de mando (tipo PowerFlex 525)":"VFD with control terminals (PowerFlex 525 type)",
+"Arrancador suave, trifásico":"Soft starter, 3-phase","Transformador de control":"Control transformer","Fuente de 24 VDC":"24 VDC power supply","Paro de emergencia (hongo, NC)":"E-stop (mushroom, NC)","Selector de 2 posiciones (NA)":"2-position selector (NO)",
+"Pulsador NA (marcha)":"Push button NO (start)","Pulsador de marcha (NA)":"Start push button (NO)","Pulsador de paro (NC)":"Stop push button (NC)","Pulsador NC (paro)":"Push button NC (stop)","Final de carrera (NA)":"Limit switch (NO)","Final de carrera (NC)":"Limit switch (NC)","Presostato (NA)":"Pressure switch (NO)","Flotador o nivel (NA)":"Float switch (NO)","Termostato (NA)":"Thermostat (NO)",
+"Sensor de 3 hilos (+, señal, −)":"3-wire sensor (+, signal, −)","Fotocelda (+, señal, −)":"Photocell (+, signal, −)","Bobina de temporizador":"Timer coil","Electroválvula":"Solenoid valve","Freno de motor (bobina)":"Motor brake (coil)","Bocina o sirena":"Horn or siren","HMI (pantalla de operación)":"HMI (operator screen)",
+"Limpiar, apretar bornes y ver los contactos":"Clean, tighten terminals and check contacts","Ver que entre y suelte, y que asiente en su base":"Check it pulls in, drops out and sits in its socket","Medir el tiempo y apretar bornes":"Measure the time and tighten terminals",
+"Comparar el ajuste con la placa del motor y apretar bornes":"Compare setting with motor nameplate and tighten terminals","Apretar bornes, ver si calienta y accionarlo":"Tighten terminals, check for heat and operate it","Ver el portafusible y que sea del valor correcto":"Check holder and correct rating",
+"Comparar el ajuste con la placa del motor":"Compare setting with motor nameplate","Limpiar filtros y ventilador, apretar bornes y anotar fallas":"Clean filters and fan, tighten terminals, log faults","Limpiar ventilación y apretar bornes":"Clean ventilation and tighten terminals","Medir la salida y apretar bornes":"Measure output and tighten terminals",
+"Medir los 24 V con carga y limpiar":"Measure the 24 V under load and clean","Limpiar, guardar copia del programa y ver la batería":"Clean, back up the program and check battery","Accionarlo y ver que todo pare":"Operate it and check everything stops","Accionarlo y apretar sus bornes":"Operate it and tighten its terminals","Ver que encienda":"Check it lights",
+"Medir corriente, aislamiento y vibración; engrasar y limpiar":"Measure current, insulation and vibration; grease and clean","Limpiar la cara, ver distancia y cable":"Clean the face, check distance and cable","Ver la palanca, el ajuste y el cable":"Check lever, setting and cable","Limpiar y moverlo a mano para ver que cambie":"Clean and move by hand to see it switch",
+"Ver fugas, limpiar y oír que cambie":"Check leaks, clean and hear it switch","Medir la separación y el gasto del disco":"Measure air gap and disc wear","Ver que suene":"Check it sounds",
+"Bobina quemada o sin tensión":"Coil burnt or no voltage","Contactos gastados o pegados":"Contacts worn or welded","Tornillos flojos que calientan":"Loose screws heating up","Polvo que no deja cerrar":"Dust keeps it from closing","Bobina abierta":"Open coil","Contactos sucios":"Dirty contacts","Flojo en la base":"Loose in socket",
+"Tiempo mal ajustado":"Wrong time setting","Sin alimentación":"No power","Salida dañada":"Damaged output","Motor trabado o sobrecargado":"Motor jammed or overloaded","Ajuste más bajo que la corriente del motor":"Setting below motor current","Falta una fase":"Phase missing","Corto en el cable o en el motor":"Short in cable or motor",
+"Corto o sobrecarga":"Short or overload","Bornes flojos":"Loose terminals","Mecanismo gastado":"Worn mechanism","Contactos gastados":"Worn contacts","Manija desajustada":"Handle out of adjustment","Fusible de otro valor":"Wrong fuse rating","Contacto flojo":"Loose contact","Motor sobrecargado":"Motor overloaded","Ajuste bajo":"Setting too low",
+"Calor o ventilador tapado":"Heat or blocked fan","Sobrecorriente o motor trabado":"Overcurrent or jammed motor","Tensión de entrada baja o alta":"Input voltage low or high","Capacitores gastados por los años":"Capacitors aged","Cable del motor a tierra":"Motor cable to ground","Calor":"Heat","Arranques muy seguidos":"Too many starts","Tiristor dañado":"Damaged thyristor",
+"Sobrecarga en el mando":"Control circuit overload","Fusible abierto":"Blown fuse","Aislamiento dañado por calor":"Insulation damaged by heat","Corto en un sensor o cable":"Short in a sensor or cable","Sobrecarga":"Overload","Sin 24 V":"No 24 V","Batería gastada":"Flat battery","Entrada o salida dañada":"Damaged input or output","Ruido o tierra mala":"Noise or bad ground",
+"Cable suelto":"Loose wire","Bloque de contacto flojo":"Loose contact block","Hongo trabado":"Mushroom head stuck","Bloque de contacto flojo o sucio":"Contact block loose or dirty","Botón trabado":"Button stuck","LED o foco quemado":"Burnt LED or lamp",
+"Rodamientos gastados":"Worn bearings","Sobrecarga o máquina trabada":"Overload or jammed machine","Aislamiento bajo por humedad":"Low insulation from moisture","Ventilación tapada":"Blocked ventilation","Sucio o desalineado":"Dirty or misaligned","Cable roto por movimiento":"Cable broken by movement","Golpeado":"Hit or damaged",
+"Palanca floja o doblada":"Lever loose or bent","Contacto gastado":"Worn contact","Entró agua o polvo":"Water or dust got in","Trabado o sucio":"Stuck or dirty","Cable roto":"Broken cable","Contacto pegado":"Welded contact","Bobina quemada":"Burnt coil","Aire sucio que la traba":"Dirty air jams it","Sellos gastados":"Worn seals","Baja presión":"Low pressure","Disco gastado":"Worn disc","Separación mal ajustada":"Air gap out of adjustment"};
+function lgIng(){var l=lgModo();return l!=="es"&&l!=="fr"}
+function lgC(s){return lgIng()?(Object.prototype.hasOwnProperty.call(LG_C,s)?LG_C[s]:s):s}
 function lgPon(v){if(!S.par)S.par={};S.par.lg=v;commit();render()}
 
 /* ---------- el lugar de los símbolos en la columna: a la izquierda (normal) o al centro ---------- */
@@ -49004,6 +49036,7 @@ function boot(){
     nave:{pon:navePon,abre:naveOpen,partes:function(id,h){return murPartes(wallOf(id),h)}},
     maq:{pon:maqBloquePon,abre:maqBloqueOpen,bloques:maqBloques},
     calor:calCalc,
+    lgPon:lgPon,
     partes:{zip:ptZip,lee:ptLee,de:ptDivide,quita:ptQuitaMaquina},
     simi:{abre:simiAbre,toca:simiToca,r:function(){var r=SIMI.r;return r&&{mot:r.mot,on:Object.keys(r.on),corto:r.corto,vibra:r.vibra}},reset:function(){simiReset();simiCalc();simiPinta()}},
     mant:{lista:function(am){return mantLista(am).map(function(q){return Object.assign({n:q.o.n,q:q.o.q,id:q.o.e&&q.o.e.id},q.p)})},abre:mantAbre,docs:ambiDocs,hojas:ambiHojas,todos:gabTodos},
