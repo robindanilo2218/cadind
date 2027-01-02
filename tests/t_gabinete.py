@@ -166,7 +166,7 @@ with sync_playwright() as p:
     ok('por el archivo de máquina también vuelven gabinete, materiales y borneras', rr.get('hojas') and {'gab', 'lista', 'bornes'} <= set(mv), (rr, mv))
     # ---- 9) la granja
     g = api("window.__plano.gab.granja()")
-    ok('la granja trae sus hojas', [h['n'] for h in g['hojas']] == ['Fuerza 1', 'Fuerza 2', 'Seguridad 1', 'Mando 1', 'Mando 2', 'Mando 3', 'Gabinete', 'Materiales', 'Borneras', 'Mantenimiento', 'Causas de fallo', 'Calor y aire'], [h['n'] for h in g['hojas']])
+    ok('la granja trae sus hojas', [h['n'] for h in g['hojas']] == ['Fuerza 1', 'Fuerza 2', 'Seguridad 1', 'Mando 1', 'Mando 2', 'Mando 3', 'Gabinete', 'Materiales', 'Materiales 2', 'Borneras', 'Mantenimiento', 'Causas de fallo', 'Calor y aire'], [h['n'] for h in g['hojas']])
     ok('sin errores de JavaScript', not err, err)
     e.close()
 print('== t_gabinete  FAIL=%d' % bad)

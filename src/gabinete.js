@@ -9,6 +9,7 @@
   function x2(fn){return fn(-20).concat(fn(20))}
   var N={
     breaker2:{n:"Breaker o disyuntor, 2 polos",s:"Breaker 2P",l:"Q",w:24,pt:IND_PF,k:"termomagnetico flipon pastilla bifasico 240",f:x2(function(x){return indNA(x).concat(indCruz(x))}).concat([["d",-25,0,15,0]])},
+    breaker4:{n:"Breaker o disyuntor, 4 polos",s:"Breaker 4P",l:"Q",w:34,pt:[[-30,-20],[-10,-20],[10,-20],[30,-20],[-30,20],[-10,20],[10,20],[30,20]],k:"termomagnetico flipon pastilla tetrapolar neutro",f:[-30,-10,10,30].reduce(function(a,x){return a.concat(indNA(x),indCruz(x))},[]).concat([["d",-35,0,25,0]])},
     contactor2:{n:"Contactor: contactos de fuerza, 2 polos",s:"Contactor 2P",hijo:"K",w:24,pt:IND_PF,k:"arrancador monofasico",f:x2(function(x){return indNA(x).concat(indLazo(x))}).concat([["d",-25,0,15,0]])},
     motor6:{n:"Motor trifásico de 6 puntas",s:"Motor 6 puntas",l:"M",w:24,pt:IND_P3,k:"estrella triangulo bomba ventilador",f:[["l",-20,-20,-12,-10],["l",0,-20,0,-15],["l",20,-20,12,-10],["l",-20,20,-12,10],["l",0,20,0,15],["l",20,20,12,10],["c",0,0,15],["t",0,1,"M",13],["t",0,10,"3~",8]]},
     ent_var:{n:"Entrada de un equipo (variador o arrancador suave)",s:"Entrada equipo",hijo:"T",w:22,pt:[[0,-20],[0,20]],k:"di marcha run borne variador",f:[["l",0,-20,0,-10],["l",0,10,0,20]].concat(indCaja("RUN",20,10,12))}
@@ -16,7 +17,7 @@
   Object.keys(N).forEach(function(k){
     N[k].nuevo=1;ESQ_SIM[k]=N[k];TOOLLAYER["i:"+k]="esq";HINTS["i:"+k]="Toca el cuadro donde va: "+N[k].n.toLowerCase();
   });
-  var F=IND_GRUPOS[0][1];F.splice(F.indexOf("breaker3")+1,0,"breaker2");F.splice(F.indexOf("contactor3")+1,0,"contactor2");F.splice(F.indexOf("motor3")+1,0,"motor6");IND_GRUPOS[1][1].push("ent_var");
+  var F=IND_GRUPOS[0][1];F.splice(F.indexOf("breaker3")+1,0,"breaker2","breaker4");F.splice(F.indexOf("contactor3")+1,0,"contactor2");F.splice(F.indexOf("motor3")+1,0,"motor6");IND_GRUPOS[1][1].push("ent_var");
 })();
 
 /* ---------- circuitos preparados ---------- */
@@ -211,7 +212,7 @@ function gabOpen(){SDG.stack=[];sdGo(gabPick)}
 /* ---------- qué aparato es cada símbolo ---------- */
 /* [ancho, alto en mm, dónde va (r placa, p puerta, c campo), grupo de la placa, puntas que llegan a borneras] */
 var GAB_MM={
-  seccionador3:[90,100,"r",0],breaker1:[18,85,"r",0],breaker2:[36,85,"r",0],breaker3:[54,85,"r",0],guardamotor3:[45,90,"r",0],guardamotor:[45,90,"r",0],fusible:[18,80,"r",0],fusible3:[54,80,"r",0],
+  seccionador3:[90,100,"r",0],breaker1:[18,85,"r",0],breaker2:[36,85,"r",0],breaker3:[54,85,"r",0],breaker4:[72,85,"r",0],guardamotor3:[45,90,"r",0],guardamotor:[45,90,"r",0],fusible:[18,80,"r",0],fusible3:[54,80,"r",0],
   bobina:[18,80,"r",1],bobina_t:[18,80,"r",1],termico3:[45,80,"r",1],variador3:[90,180,"r",2],variador:[90,180,"r",2],suave3:[55,160,"r",2],
   trafo:[100,90,"r",3],fuente:[50,125,"r",3],plc:[110,90,"r",3],borne:[6,50,"r",4],
   paro:[40,40,"p"],pulsador_na:[30,30,"p"],pulsador_nc:[30,30,"p"],selector:[30,30,"p"],lampara:[30,30,"p"],
@@ -339,7 +340,7 @@ function gabDibujo(B,T,L,o,am){
 function gabMateriales(am){
   var G=gabArma(am),por={},out=[];if(G.nada)return out;
   G.L.forEach(function(a){
-    var esp=a.e&&a.e.esp||"",k=a.q+"|"+esp+"|"+a.va;
+    var esp=a.e&&(a.e.esp||ampTexto(a.e,a.am))||"",k=a.q+"|"+esp+"|"+a.va;
     if(!por[k]){por[k]={c:0,q:a.q,esp:esp,va:GAB_VA[a.va],N:[],o:"rpc".indexOf(a.va)*10+(a.g||0),u:"pza"};out.push(por[k])}
     por[k].c++;por[k].N.push(a.n+(a.va==="c"&&a.e&&a.e.eq?" ("+a.e.eq+")":""));
   });
@@ -455,6 +456,41 @@ function gabNumera(){
   if(!tot){toast("No hay cables para numerar. Pon primero un circuito.");return 0}
   if(commit())toast(tot+" números de cable puestos","Deshacer",undo);else toast("Los cables ya están numerados");
   return tot;
+}
+
+/* ---------- los amperios de breakers, guardamotores, térmicos y fusibles ----------
+   Lo escrito (e.amp) manda; «-» no pone nada. Si no hay nada escrito se sugiere con el motor del mismo equipo (o el que está debajo, en la misma columna),
+   a partir de su dato «3 HP 460 V» y las corrientes de las tablas NEC 430.248 y 430.250:
+   guardamotor y térmico, la corriente del motor; breaker, hasta 250 % (430.52); antes de un variador o arrancador suave, 125 %; fusible, 175 %.
+   El seccionador principal: 115 % de la suma de todos los motores (430.110). */
+var AMP_SIM=/^(seccionador3|breaker[1-4]|guardamotor3?|termico3|fusible3?)$/;
+var AMP_T3={230:[[.5,2.2],[.75,3.2],[1,4.2],[1.5,6],[2,6.8],[3,9.6],[5,15.2],[7.5,22],[10,28],[15,42],[20,54],[25,68],[30,80],[40,104],[50,130],[60,154],[75,192],[100,248]],
+  460:[[.5,1.1],[.75,1.6],[1,2.1],[1.5,3],[2,3.4],[3,4.8],[5,7.6],[7.5,11],[10,14],[15,21],[20,27],[25,34],[30,40],[40,52],[50,65],[60,77],[75,96],[100,124]]};
+function ampMotor(m){
+  var t=String(m.esp||"").replace("½"," 1/2").replace("¼"," 1/4").replace("¾"," 3/4"),h=/(?:(\d+)[ -])??(\d+\/\d+|\d+(?:\.\d+)?)\s*HP/i.exec(t),v=/(\d{3})\s*V/i.exec(t),i;
+  if(!h||!v)return 0;
+  var f=h[2].split("/"),hp=(+h[1]||0)+(f[1]?f[0]/f[1]:+f[0]),V=+v[1];
+  V=V>=440&&V<=480?460:(V>=200&&V<=240?230:(V>=110&&V<=127?115:0));
+  var T=m.s==="motor1m"?(V===115||V===230?MOT_T1.map(function(q){return[q[0],V===115?q[1]:q[2]]}):null):AMP_T3[V];
+  if(!T)return 0;
+  for(i=0;i<T.length;i++)if(Math.abs(T[i][0]-hp)<.02)return T[i][1];
+  return 0;
+}
+function ampSugiere(e,am){
+  if(!AMP_SIM.test(e.s))return 0;
+  var T=indTodos().filter(function(q){return q.am===(am||"")}),motores=T.filter(function(q){return/^motor/.test(q.e.s)});
+  if(e.s==="seccionador3"){var sum=0;motores.forEach(function(q){sum+=ampMotor(q.e)});return sum?motSw(1.15*sum):0}
+  var m=e.eq?motores.filter(function(q){return q.e.eq===e.eq})[0]:null;
+  if(!m&&!e.eq){var abajo=(S.esq||[]).filter(function(q){return q.t==="simbolo"&&/^motor/.test(q.s)&&Math.abs(q.x-e.x)<1&&q.y>e.y});if(abajo.length===1)m={e:abajo[0]}}
+  var fla=m?ampMotor(m.e):0;if(!fla)return 0;
+  if(/^(guardamotor|termico)/.test(e.s))return fla;
+  var conv=e.eq&&T.some(function(q){return q.e.eq===e.eq&&/^(variador3|suave3)$/.test(q.e.s)});
+  return motStd((conv?1.25:(/^fusible/.test(e.s)?1.75:2.5))*fla);
+}
+function ampTexto(e,am){
+  if(!AMP_SIM.test(e.s)||e.amp==="-")return"";
+  var v=e.amp||ampSugiere(e,am);if(!v)return"";
+  return/[a-z]/i.test(String(v))?String(v):v+" A";
 }
 
 /* ---------- el equipo de cada símbolo ---------- */

@@ -5,7 +5,7 @@
    · Pérdidas: valores usuales por tipo de aparato; variador, 3 % de la potencia de su motor.
    Hoja calculada v:"calor", como las demás del gabinete. Solo guarda S.par.tg cuando se elige 40 °C por dentro. */
 var CAL_K=5.5,CAL_TU=[30,35,40,45];
-var CAL_W={seccionador3:8,breaker1:3,breaker2:6,breaker3:9,guardamotor3:6,guardamotor:6,fusible:3,fusible3:9,bobina:2,bobina_t:2,termico3:6,suave3:25,fuente:20,lampara:1,plc:10};
+var CAL_W={seccionador3:8,breaker1:3,breaker2:6,breaker3:9,breaker4:12,guardamotor3:6,guardamotor:6,fusible:3,fusible3:9,bobina:2,bobina_t:2,termico3:6,suave3:25,fuente:20,lampara:1,plc:10};
 function calTmax(){return S.par&&S.par.tg===40?40:35}
 function calKW(t){
   var m=/(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?\s*(hp|cv|kw)/i.exec(t||"");if(!m)return 0;

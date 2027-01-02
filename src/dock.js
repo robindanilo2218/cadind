@@ -147,7 +147,7 @@ function dkData(cat){
     case"ind":return[
       [dkA("Buscar",DKI.bus,function(){indOpen()},{tk:"industrial"}),dkA("Máquina",DKI.maq,function(){maqBloqueOpen()}),dkA("Circuitos",DKI.cir,function(){gabOpen()}),dkA("Gabinete",DKI.maq,function(){gabVer("gab")}),dkA("Simular",DKI.play,function(){simiAbre()}),dkA("Docs",DKI.lisg,function(){ambiDocs()})],
       [{kind:"i",k:"cable"},{kind:"i",k:"riel3"},{kind:"i",k:"riel24"},{kind:"i",k:"riel0"}],
-      ["guardamotor3","breaker3","breaker1","contactor3","termico3","variador3","motor3"].map(function(k){return{kind:"i",k:k}}),
+      ["guardamotor3","breaker3","breaker2","breaker4","breaker1","contactor3","termico3","variador3","motor3"].map(function(k){return{kind:"i",k:k}}),
       ["paro","pulsador_nc","pulsador_na","selector","contacto_na","contacto_nc","bobina","lampara","sensor3","fuente","borne"].map(function(k){return{kind:"i",k:k}}),
       [dkA("Hoja nueva",DKI.hoj,function(){esqHojaNueva()}),dkA("Numerar",DKI.num,function(){gabNumera()}),
        dkA("Máquinas",DKI.maq,function(){openMaquinas()}),

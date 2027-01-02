@@ -42,7 +42,7 @@ function simiPasa(q,act){
   if(s==="pulsador_nc")return!SIMI.pres[e.id];
   if(s==="paro"||s==="final_nc")return!SIMI.tog[e.id];
   if(/^(selector|final_na|presostato|flotador|termostato|sensor|sensor3|fotocelda)$/.test(s))return!!SIMI.tog[e.id];
-  if(/^(seccionador3|breaker[123]|guardamotor3?|fusible3?|termico3)$/.test(s))return!SIMI.tog[e.id];
+  if(/^(seccionador3|breaker[1-4]|guardamotor3?|fusible3?|termico3)$/.test(s))return!SIMI.tog[e.id];
   if(s==="termico_nc")return!(o&&SIMI.tog[o.e.id]);
   if(/^(contacto_na|contacto_nc|contactor[23]|tempo_na|tempo_nc)$/.test(s)){
     if(!o)on=false;
@@ -142,7 +142,7 @@ function simiToca(id){
     setTimeout(function(){delete SIMI.pres[id];if(simiOn()){simiCalc();simiPinta()}},350);
     return true;
   }
-  if(!SIMI_MANDO[s]&&!/^(seccionador3|breaker[123]|guardamotor3?|fusible3?|termico3)$/.test(s))return false;
+  if(!SIMI_MANDO[s]&&!/^(seccionador3|breaker[1-4]|guardamotor3?|fusible3?|termico3)$/.test(s))return false;
   if(SIMI.tog[id])delete SIMI.tog[id];else SIMI.tog[id]=1;
   simiCalc();simiPinta();return true;
 }
@@ -173,7 +173,7 @@ function simiFalta(eq,am){
   var o=[];SIMI.red.el.forEach(function(q){
     if(q.am!==am)return;
     var e=q.e;
-    if(SIMI.tog[e.id]&&/^(seccionador3|breaker[123]|guardamotor3?|fusible3?|termico3|paro|final_nc)$/.test(e.s)&&(e.eq===eq||e.s==="seccionador3"||e.s==="paro"||e.s==="final_nc"||SIMI.red.el.some(function(z){return z.e.s==="fuente"&&z.e.eq===e.eq&&z.am===am})))o.push(e.etiqueta+(/^(paro|final_nc)$/.test(e.s)?" accionado":" abierto"));
+    if(SIMI.tog[e.id]&&/^(seccionador3|breaker[1-4]|guardamotor3?|fusible3?|termico3|paro|final_nc)$/.test(e.s)&&(e.eq===eq||e.s==="seccionador3"||e.s==="paro"||e.s==="final_nc"||SIMI.red.el.some(function(z){return z.e.s==="fuente"&&z.e.eq===e.eq&&z.am===am})))o.push(e.etiqueta+(/^(paro|final_nc)$/.test(e.s)?" accionado":" abierto"));
     if(e.seg&&!SIMI.act[e.id]&&e.eq!==eq)o.push("falta rearmar "+e.etiqueta);
   });
   return o;

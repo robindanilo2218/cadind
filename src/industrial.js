@@ -506,8 +506,9 @@ function indQueNormal(e){
 function indQue(e){return e.que?(e.que==="-"?"":e.que):indQueNormal(e)}
 /* en renglones de hasta 12 letras, para que no se meta en la columna de al lado */
 function indQueRenglones(e){
-  var t=indQue(e),L=[];if(!t||/^motor/.test(e.s))return L;
-  t.split(/\s+/).forEach(function(w){var u=L.length?L[L.length-1]+" "+w:w;if(L.length&&u.length<=12)L[L.length-1]=u;else L.push(w)});
+  var m=indMarco(),a=ampTexto(e,m&&m.am||""),t=indQue(e),L=[];if(/^motor/.test(e.s))return L;
+  t=(t+(a?" "+a.replace(" A","\u00a0A"):"")).trim();if(!t)return L;
+  t.split(/ +/).forEach(function(w){var u=L.length?L[L.length-1]+" "+w:w;if(L.length&&u.length<=12)L[L.length-1]=u;else L.push(w)});
   return L.slice(0,3);
 }
 function indMedio(e){var w=indDef(e).w||0;return Math.max(15,w+6)}
@@ -574,6 +575,14 @@ function indInspSim(box,o){
     commit();
   });
   box.appendChild(h("label",{class:"f"},["Qué es (etiqueta)",q]));
+  if(!AMP_SIM.test(o.s))return;
+  var sug=ampSugiere(o,indMarco().am||""),am=h("input",{type:"text",class:"wide","aria-label":"Amperios",maxlength:"16",placeholder:sug?"sugerido: "+sug+" A":"ej. 20"});am.value=o.amp||"";
+  am.addEventListener("change",function(){
+    var c=selObj();if(!c)return;var v=am.value.trim().replace(/\s*A$/i,"");if(v===(c.amp||""))return;
+    if(v)c.amp=v;else delete c.amp;
+    commit();
+  });
+  box.appendChild(h("label",{class:"f"},["Amperios",am]));
 }
 function indInspCable(box,o){
   indSelColor(box,o.col,function(v){var c=selObj();if(c){indPon(c,"col",v);IND.col=v;indSave();commit()}});

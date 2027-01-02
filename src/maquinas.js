@@ -83,7 +83,7 @@ function esqCleanEl(e,st){
   if(Array.isArray(e.bornes)){var b=[esqS(e.bornes[0],10),esqS(e.bornes[1],10)];if(b[0]||b[1])o.bornes=b}
   if(e.au)o.au=1;
   if(okId(e.de))o.de=e.de;
-  esqOpt(o,"que",esqS(e.que,30));esqOpt(o,"eq",esqS(e.eq,40));esqOpt(o,"esp",esqS(e.esp,40));           // equipo, dato, lugar y ancho (gabinete.js)
+  esqOpt(o,"que",esqS(e.que,30));esqOpt(o,"amp",esqS(e.amp,16));esqOpt(o,"eq",esqS(e.eq,40));esqOpt(o,"esp",esqS(e.esp,40));           // equipo, dato, lugar y ancho (gabinete.js)
   if(e.va==="r"||e.va==="p"||e.va==="c")o.va=e.va;
   if(e.seg)o.seg=1;
   if(e.hi){var hh=mantHist(e.hi);if(hh.length)o.hi=hh}
