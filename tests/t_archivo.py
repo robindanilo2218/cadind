@@ -46,7 +46,7 @@ with sync_playwright() as p:
     ok('abre una sola ventana «Guardar y abrir»', dlg_open() and title() == 'Guardar y abrir', title())
     tabs = api("[].map.call(document.querySelectorAll('#dlg .arseg button'),b=>b.textContent+':'+b.getAttribute('aria-selected')).join()")
     ok('con dos pestañas: Guardar (la primera, elegida) y Abrir', tabs == 'Guardar:true,Abrir:false', tabs)
-    ok('Guardar trae versión con nombre, archivo .json y PDF/imprimir/mandar', secs() == ['Una versión con nombre', 'Un archivo (.json)', 'PDF, imprimir y mandar'], secs())
+    ok('Guardar trae versión con nombre, archivo .json y PDF/imprimir/mandar', secs() == ['Una versión con nombre', 'Un archivo (.json o .zip)', 'PDF, imprimir y mandar'], secs())
     e.shot('archivo_guardar')
     r = R('#dlg .box'); ok('cabe en la pantalla del celular', r['t'] >= 0 and r['b'] <= 844 and r['l'] >= 0 and r['r'] <= 390, r)
 

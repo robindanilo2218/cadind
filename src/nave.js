@@ -4,26 +4,27 @@
    · "lam"  lámina de piso a techo
    · "abi"  abierto: no hay pared, solo el límite (así el área se mide y se puede nombrar)
    «Nave» pone de una vez el rectángulo con esos lados, las columnas y la escala que hace falta. */
-var MUR_T=[["block","Block"],["bajo","Block bajo y lámina"],["lam","Lámina"],["abi","Abierto"],["yeso","Tabla yeso"],["no","No contar"]];
+var MUR_T=[["block","Block"],["bajo","Block bajo y lámina"],["lam","Lámina"],["abi","Abierto"],["yeso","Tabla yeso"],["madera","Madera"],["no","No contar"]];
 var MUR_HB=1.5;
-function murTipo(w){return w&&/^(bajo|lam|abi|yeso|no)$/.test(w.mat)?w.mat:"block"}
+function murTipo(w){return w&&/^(bajo|lam|abi|yeso|madera|no)$/.test(w.mat)?w.mat:"block"}
 function murHb(w){return w.hb>0?w.hb:MUR_HB}
 function murLimpia(w){
-  if(!/^(bajo|lam|abi|yeso|no)$/.test(w.mat))delete w.mat;
+  if(!/^(bajo|lam|abi|yeso|madera|no)$/.test(w.mat))delete w.mat;
   if(w.mat!=="bajo"||!(typeof w.hb==="number"&&w.hb>=.2&&w.hb<=6))delete w.hb;
+  if(w.mx!==0&&w.mx!==1&&w.mx!==2)delete w.mx;               // pared de madera: exterior, de carga o liviana
 }
-function murCopia(o,c){if(o.mat)c.mat=o.mat;if(o.hb)c.hb=o.hb;return c}
+function murCopia(o,c){if(o.mat)c.mat=o.mat;if(o.mx!=null)c.mx=o.mx;if(o.hb)c.hb=o.hb;return c}
 function murPon(w,t){if(t==="block")delete w.mat;else w.mat=t;if(t!=="bajo")delete w.hb}
 /* los m² de una pared (o de un tramo de a hasta b metros) repartidos: {block, lam, yeso, no}; se descuentan puertas y ventanas */
 function murPartes(w,ht,a,b){
-  var g=wallGeom(w),t=murTipo(w),o={block:0,lam:0,yeso:0,no:0},ppm=S.ppm,hb=t==="bajo"?Math.min(murHb(w),ht):0;if(!g||t==="abi")return o;
+  var g=wallGeom(w),t=murTipo(w),o={block:0,lam:0,yeso:0,madera:0,no:0},ppm=S.ppm,hb=t==="bajo"?Math.min(murHb(w),ht):0;if(!g||t==="abi")return o;
   if(a==null){a=0;b=g.L/ppm}
   function area(z0,z1){
     var m=(b-a)*(z1-z0);
     S.wins.forEach(function(v){
       if(v.w!==w.id)return;var s=winSpan(v);if(!s)return;
       var k=winKind(v),zb=k==="v"||k==="f"?winAn(v):0;
-      m-=Math.max(0,Math.min(b,(s.off+s.len)/ppm)-Math.max(a,s.off/ppm))*Math.max(0,Math.min(z1,zb+winAl(v))-Math.max(z0,zb));
+      m-=Math.max(0,Math.min(b,(s.off+s.len)/ppm)-Math.max(a,s.off/ppm))*Math.max(0,Math.min(z1,zb+winAl(v))-Math.max(z0,zb))*winLleno(v);
     });
     return Math.max(0,m);
   }
@@ -33,7 +34,7 @@ function murPartes(w,ht,a,b){
 /* en el plano: la lámina es una línea delgada con rayitas, lo abierto una raya cortada y el muro bajo lleva una raya al centro */
 function murDibuja(g,L,corte){
   L.forEach(function(w){
-    var t=murTipo(w),q=wallGeom(w);if(!q||t==="block"||t==="yeso"||t==="no")return;
+    var t=murTipo(w),q=wallGeom(w);if(!q||t==="block"||t==="yeso"||t==="madera"||t==="no")return;
     var a={x1:q.A.x,y1:q.A.y,x2:q.B.x,y2:q.B.y,stroke:INK,fill:"none"};
     if(t==="abi"){a["stroke-width"]=1.6;a["stroke-dasharray"]="14 7 2 7";a.opacity=.75;el(g,"line",a);return}
     var s=el(g,"g",{mask:"url(#"+corte+")","data-muro":t});
@@ -44,9 +45,10 @@ function murDibuja(g,L,corte){
     if(d)el(s,"path",{d:d,stroke:INK,"stroke-width":1.1,fill:"none"});
   });
 }
-/* en la tarjeta de la pared */
+/* en la tarjeta de la pared: «Material» ya dice block, tabla yeso o madera; aquí van los tipos de nave */
 function murInsp(box,o){
-  indSel(box,"Tipo",MUR_T,murTipo(o),function(v){var c=selObj();if(!c)return;murPon(c,v);commit();render();renderInsp()});
+  var mt=murTipo(o),nor=mt==="yeso"||mt==="madera"?mt:"block";
+  indSel(box,"Tipo",[[nor,"Normal"]].concat(MUR_T.filter(function(q){return!/^(block|yeso|madera)$/.test(q[0])})),mt,function(v){var c=selObj();if(!c)return;murPon(c,v);commit();render();renderInsp()});
   if(murTipo(o)==="bajo")box.appendChild(h("label",{class:"f"},["Alto del block ("+unAb()+")",mkNum(lenNumM(murHb(o)),function(n){var c=selObj();if(!c)return;c.hb=Math.round(clamp(n,.2,6)*1000)/1000;commit();render();renderInsp()},"Alto del muro de block en "+unName(),"len")]));
 }
 
@@ -54,7 +56,7 @@ function murInsp(box,o){
 var NAVE={n:"Nave",w:30,l:60,h:8,sep:6,int:0,lados:["bajo","bajo","bajo","bajo"],hb:1.5};
 /* la escala redonda y el papel para que quepa; primero el papel de ahora */
 function naveCabe(w,l,pw,ph){
-  var E=[50,75,100,125,150,200,250,300,400,500,750,1000],i;
+  var E=[50,75,100,125,200,250,300,400,500,750,1000],i;
   for(i=0;i<E.length;i++){var p=ESC_PX/E[i];if(w*p<=pw-170&&l*p<=ph-150-LEG_H)return E[i]}
   return 0;
 }

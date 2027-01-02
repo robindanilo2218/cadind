@@ -4,7 +4,7 @@
    Agrupar: el conjunto queda unido (cada pieza guarda el mismo campo g). Al tocar una pieza del grupo
    se elige todo el grupo. Las ventanas van pegadas a su pared: se mueven con ella. */
 var ms=null;   // {items:[{kind,id}], g: el grupo, si lo elegido es justo un grupo entero}
-var MKINDS=["sym","txt","dim","win","wall","esq"];
+var MKINDS=["sym","txt","dim","win","wall","esq","obj"];
 var MNAME={sym:["símbolo","símbolos"],txt:["texto","textos"],dim:["medida","medidas"],win:["ventana","ventanas"],wall:["pared","paredes"],room:["cuarto","cuartos"],obj:["mueble o grada","muebles o gradas"],esq:["pieza del esquema","piezas del esquema"]};
 function mkey(k,id){return k+":"+id}
 function msHas(o){
@@ -44,8 +44,10 @@ function fixMs(){
   if(!ms.items.length)ms=null;else msSyncG();
 }
 function selectMulti(items,noScroll){
+  TOQ=null;
   cancelAlign();sel=null;calib=false;
-  ms=items&&items.length?{items:items.slice(),g:null}:null;
+  items=(items||[]).filter(function(it){var o=objOf(it.kind,it.id);return!o||!o.lk});      // lo bloqueado no entra en lo elegido
+  ms=items.length?{items:items.slice(),g:null}:null;
   msSyncG();
   renderOverlay();renderInsp();
   if(ms&&!noScroll)ensureVisible();
@@ -67,6 +69,7 @@ function anchorPts(){
     if(x.kind==="sym"||x.kind==="txt")pts.push({x:o.x,y:o.y});
     else if(x.kind==="esq")pts=pts.concat(extentPts("esq",o));
     else if(x.kind==="dim"){pts.push({x:o.x1,y:o.y1});pts.push({x:o.x2,y:o.y2})}
+    else if(x.kind==="obj")pts.push({x:o.x,y:o.y});
     else if(x.kind==="wall"){var g=wallGeom(o);if(g){pts.push({x:g.A.x,y:g.A.y});pts.push({x:g.B.x,y:g.B.y})}}
   });
   return pts;
@@ -81,13 +84,14 @@ function extentPts(kind,o){
     return[[x0,y0],[x0+w,y0],[x0+w,y1],[x0,y1]].map(function(q){return{x:o.x+q[0]*c-q[1]*s,y:o.y+q[0]*s+q[1]*c}});
   }
   if(kind==="dim")return[{x:o.x1,y:o.y1},{x:o.x2,y:o.y2}];
+  if(kind==="obj")return obCorners(o,0).map(function(p){return{x:p[0],y:p[1]}});
   if(kind==="wall"){var g=wallGeom(o);return g?[{x:g.A.x-WH,y:g.A.y-WH},{x:g.A.x+WH,y:g.A.y+WH},{x:g.B.x-WH,y:g.B.y-WH},{x:g.B.x+WH,y:g.B.y+WH}]:[]}
   if(kind==="win"){var s2=winSpan(o);return s2?[{x:s2.x1-WH,y:s2.y1-WH},{x:s2.x1+WH,y:s2.y1+WH},{x:s2.x2-WH,y:s2.y2-WH},{x:s2.x2+WH,y:s2.y2+WH}]:[]}
   return[];
 }
 /* un punto dentro de la pieza, para saber si cae dentro de un recuadro */
 function pieceCenter(kind,o){
-  if(kind==="sym")return{x:o.x,y:o.y};
+  if(kind==="sym"||kind==="obj")return{x:o.x,y:o.y};
   if(kind==="txt"){
     var w=textW(o.s,o.sz,!!o.hand),dx=o.an==="middle"?0:(o.an==="end"?-w/2:w/2),dy=-o.sz*.3;
     if(o.rot){var a=o.rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a),rx=dx*c-dy*s,ry=dx*s+dy*c;dx=rx;dy=ry}
@@ -126,7 +130,8 @@ function msAddItems(list){
 }
 /* tocar una pieza (o su grupo) la suma; tocarla de nuevo la quita */
 function msToggle(hit){
-  var set=groupSet(hit)||[{kind:hit.kind,id:hit.id}];
+  var set=(groupSet(hit)||[{kind:hit.kind,id:hit.id}]).filter(function(it){var o=objOf(it.kind,it.id);return!!o&&!o.lk});
+  if(!set.length)return;
   if(!set.every(function(it){return msHas(it)})){msAddItems(set);return}
   var drop={};set.forEach(function(it){drop[mkey(it.kind,it.id)]=1});
   selectMulti(ms.items.filter(function(it){return!drop[mkey(it.kind,it.id)]}),true);
@@ -150,6 +155,7 @@ function msSnapshot(){
     if(x.kind==="sym"||x.kind==="txt")sn[x.kind][o.id]={x:o.x,y:o.y};
     else if(x.kind==="esq"){sn.esq[o.id]=JSON.parse(JSON.stringify(o));esqIds[o.id]=1}
     else if(x.kind==="dim")sn.dim[o.id]={x1:o.x1,y1:o.y1,x2:o.x2,y2:o.y2};
+    else if(x.kind==="obj")sn.obj[o.id]={x:o.x,y:o.y};
     else if(x.kind==="wall"){selWall[o.id]=1;[o.a,o.b].forEach(function(n){var q=S.nodes[n];if(q)sn.node[n]={x:q.x,y:q.y}})}
   });
   /* una ventana elegida sin su pared solo se desliza por esa pared; con su pared, viaja con ella */
@@ -157,21 +163,23 @@ function msSnapshot(){
   /* un cuarto con todas sus paredes elegidas lleva su nombre, su área y sus muebles */
   var ow=rmOwned(selWall);
   ow.rooms.forEach(function(id){var r=byId(S.rooms||[],id);if(r)sn.room[id]={x:r.x,y:r.y}});
-  ow.objs.forEach(function(id){var o=byId(S.objs||[],id);if(o)sn.obj[id]={x:o.x,y:o.y}});
+  ow.objs.forEach(function(id){var o=byId(S.objs||[],id);if(o&&!o.lk)sn.obj[id]={x:o.x,y:o.y}});
   sn.peg=indPega(esqIds);          // los cables del esquema que tocan lo elegido lo siguen
   sn.geo=cloneGeo();
   return sn;
 }
 function msApply(sn,dx,dy,hold){
   restoreGeo(sn.geo);
-  var id,o,q,list=[];
+  var id,o,q,list,ok=true;
+  function nodos(){var l=[],k;for(k in sn.node)l.push([k,sn.node[k].x+dx,sn.node[k].y+dy]);return l.length&&hold?holdAngles(sn.geo.nodes,l):l}     // hold: las paredes que no van en la selección no giran
+  list=nodos();
+  if(list.length&&lkFrena(list)){if(!sn.lkd){sn.lkd=1;lkAvisoPared()}dx=dy=0;list=[];ok=false}     // una pared bloqueada no se deja arrastrar: no se mueve nada
   for(id in sn.sym){o=byId(S.syms,id);if(o){o.x=r1(sn.sym[id].x+dx);o.y=r1(sn.sym[id].y+dy)}}
   for(id in sn.esq){o=byId(S.esq||[],id);if(o)esqShift(o,sn.esq[id],dx,dy)}
   indSigue(sn.peg,dx,dy);
   for(id in sn.txt){o=byId(S.txts,id);if(o){o.x=r1(sn.txt[id].x+dx);o.y=r1(sn.txt[id].y+dy)}}
   for(id in sn.dim){o=byId(S.dims,id);q=sn.dim[id];if(o){o.x1=r1(q.x1+dx);o.y1=r1(q.y1+dy);o.x2=r1(q.x2+dx);o.y2=r1(q.y2+dy)}}
-  for(id in sn.node)list.push([id,sn.node[id].x+dx,sn.node[id].y+dy]);
-  if(list.length)moveNodes(hold?holdAngles(sn.geo.nodes,list):list);     // hold: las paredes que no van en la selección no giran
+  if(list.length)moveNodes(list);
   for(id in sn.room){o=byId(S.rooms||[],id);if(o){o.x=r1(sn.room[id].x+dx);o.y=r1(sn.room[id].y+dy)}}
   for(id in sn.obj){o=byId(S.objs||[],id);if(o){o.x=r1(sn.obj[id].x+dx);o.y=r1(sn.obj[id].y+dy)}}
   for(id in sn.win){
@@ -179,6 +187,7 @@ function msApply(sn,dx,dy,hold){
     var sp=winSpan(o);if(!sp)continue;
     o.off=r1(clamp(sn.win[id].off+dx*sp.ux+dy*sp.uy,0,Math.max(0,sp.L-o.len)));
   }
+  return ok;
 }
 function startMultiMove(p,hit){return{kind:"multimove",p0:p,hit:hit,sn:msSnapshot(),lx:0,ly:0}}
 function nudgeMulti(d){
@@ -187,7 +196,7 @@ function nudgeMulti(d){
   var u=cm*S.ppm/100,v=dirVec(d);
   var pz=indPaso(v[0]*u,v[1]*u);
   if(pz){var ce=msObjs().some(function(q){return q.o.t==="simbolo"});pz=[v[0]*(ce?IND_G.cw:10),v[1]*(ce?IND_G.ch:10)]}      // en la cuadrícula, un cuadro por toque
-  msApply(msSnapshot(),pz?pz[0]:v[0]*u,pz?pz[1]:v[1]*u);
+  if(!msApply(msSnapshot(),pz?pz[0]:v[0]*u,pz?pz[1]:v[1]*u))return;
   if(commit())ensureVisible();else toast("No se pudo mover en esa dirección");
 }
 
@@ -198,14 +207,16 @@ function msRotate(deg){
   var cx=r1((b.x0+b.x1)/2),cy=r1((b.y0+b.y1)/2),a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
   if(Math.abs(c)<1e-9)c=0;if(Math.abs(s)<1e-9)s=0;
   function rot(x,y){var dx=x-cx,dy=y-cy;return{x:r1(cx+dx*c-dy*s),y:r1(cy+dx*s+dy*c)}}
-  var seen={},list=[],selW={};
-  msObjs().forEach(function(it){if(it.kind==="wall")selW[it.id]=1});
+  var seen={},list=[],selW={},selO={};
+  msObjs().forEach(function(it){if(it.kind==="wall")selW[it.id]=1;if(it.kind==="obj")selO[it.id]=1});
   var ow=rmOwned(selW);
+  msObjs().forEach(function(it){if(it.kind==="wall")[it.o.a,it.o.b].forEach(function(n){if(seen[n])return;seen[n]=1;var nn=S.nodes[n];if(nn){var q=rot(nn.x,nn.y);list.push([n,q.x,q.y])}})});
+  if(lkFrena(list)){lkAvisoPared();return false}
   ow.rooms.forEach(function(id){var r=byId(S.rooms||[],id),q;if(r){q=rot(r.x,r.y);r.x=q.x;r.y=q.y;delete r.ld;rmRoofRot(r,deg)}});
-  ow.objs.forEach(function(id){var o=byId(S.objs||[],id),q,v;if(o){q=rot(o.x,o.y);o.x=q.x;o.y=q.y;v=normRot((o.rot||0)+deg);if(v)o.rot=v;else delete o.rot}});
+  ow.objs.forEach(function(id){var o=byId(S.objs||[],id),q,v;if(o&&!o.lk&&!selO[id]){q=rot(o.x,o.y);o.x=q.x;o.y=q.y;v=normRot((o.rot||0)+deg);if(v)o.rot=v;else delete o.rot}});
   msObjs().forEach(function(it){
     var o=it.o,q,v;
-    if(it.kind==="sym"){q=rot(o.x,o.y);o.x=q.x;o.y=q.y;v=normRot((o.rot||0)+deg);if(v)o.rot=v;else delete o.rot}
+    if(it.kind==="sym"||it.kind==="obj"){q=rot(o.x,o.y);o.x=q.x;o.y=q.y;v=normRot((o.rot||0)+deg);if(v)o.rot=v;else delete o.rot}
     else if(it.kind==="esq"){
       if(o.t==="linea")o.p=o.p.map(function(z){var w=rot(z[0],z[1]);return[w.x,w.y]});
       else if(o.t==="rect"||o.t==="modulo"){q=rot(o.x+o.w/2,o.y+o.h/2);esqShift(o,JSON.parse(JSON.stringify(o)),q.x-o.x-o.w/2,q.y-o.y-o.h/2)}
@@ -216,9 +227,6 @@ function msRotate(deg){
       q=rot(o.x1,o.y1);o.x1=q.x;o.y1=q.y;q=rot(o.x2,o.y2);o.x2=q.x;o.y2=q.y;
       if(o.st)o.st=[r1(o.st[0]*c-o.st[1]*s),r1(o.st[0]*s+o.st[1]*c)];
       delete o.lb;
-    }
-    else if(it.kind==="wall"){
-      [o.a,o.b].forEach(function(n){if(seen[n])return;seen[n]=1;var nn=S.nodes[n];if(nn){q=rot(nn.x,nn.y);list.push([n,q.x,q.y])}});
     }
   });
   if(list.length)moveNodes(list);
@@ -244,13 +252,15 @@ function msDuplicate(){
   if(ng&&gName(ms.g))gSetName(ng,gName(ms.g)+" (copia)");
   function dn(id){if(!nodeMap[id]){var q=S.nodes[id];nodeMap[id]=newNode(q.x+DX,q.y+DY)}return nodeMap[id]}
   function tag(o){if(ng)o.g=ng;else delete o.g}
-  function clone(o,p){var c=JSON.parse(JSON.stringify(o));c.id=newId(p);hshStrip(c);return c}
+  function clone(o,p){var c=JSON.parse(JSON.stringify(o));c.id=newId(p);delete c.lk;hshStrip(c);return c}
+  var copiado={};
   var em={},emN=[];
   if(indMarco()&&objs.some(function(x){return x.kind==="esq"&&x.o.t==="simbolo"})){DX=IND_G.cw;DY=0}        // en la cuadrícula, a la columna de al lado
   if(ng&&S.lyg&&S.lyg[ms.g])S.lyg[ng]=S.lyg[ms.g];       // el grupo copiado queda en la misma capa
   objs.forEach(function(x){
     var o=x.o,c;
-    if(x.kind==="sym"){c=clone(o,"s");c.x=r1(o.x+DX);c.y=r1(o.y+DY);tag(c);lyrCopy(o,c);S.syms.push(c);out.push({kind:"sym",id:c.id})}
+    if(x.kind==="obj"){c=clone(o,"o");c.x=r1(o.x+DX);c.y=r1(o.y+DY);tag(c);lyrCopy(o,c);S.objs.push(c);out.push({kind:"obj",id:c.id});copiado[o.id]=1}
+    else if(x.kind==="sym"){c=clone(o,"s");c.x=r1(o.x+DX);c.y=r1(o.y+DY);tag(c);lyrCopy(o,c);S.syms.push(c);out.push({kind:"sym",id:c.id})}
     else if(x.kind==="esq"){c=clone(o,"q");em[o.id]=c.id;emN.push(c);esqShift(c,JSON.parse(JSON.stringify(c)),DX,DY);tag(c);lyrCopy(o,c);S.esq.push(c);out.push({kind:"esq",id:c.id})}
     else if(x.kind==="txt"){c=clone(o,"t");c.x=r1(o.x+DX);c.y=r1(o.y+DY);c.ch=0;tag(c);lyrCopy(o,c);S.txts.push(c);out.push({kind:"txt",id:c.id})}
     else if(x.kind==="dim"){c=clone(o,"d");c.x1=r1(o.x1+DX);c.y1=r1(o.y1+DY);c.x2=r1(o.x2+DX);c.y2=r1(o.y2+DY);tag(c);lyrCopy(o,c);S.dims.push(c);out.push({kind:"dim",id:c.id})}
@@ -268,7 +278,7 @@ function msDuplicate(){
   if(!out.length){toast("Las ventanas se copian junto con su pared");return}
   /* los cuartos completos copian también su nombre y sus muebles */
   ow.rooms.forEach(function(id){var r=byId(S.rooms||[],id);if(!r)return;var c=clone(r,"r");c.x=r1(r.x+DX);c.y=r1(r.y+DY);S.rooms.push(c)});
-  ow.objs.forEach(function(id){var o=byId(S.objs||[],id);if(!o)return;var c=clone(o,"o");c.x=r1(o.x+DX);c.y=r1(o.y+DY);delete c.g;S.objs.push(c)});
+  ow.objs.forEach(function(id){var o=byId(S.objs||[],id);if(!o||copiado[id])return;var c=clone(o,"o");c.x=r1(o.x+DX);c.y=r1(o.y+DY);delete c.g;S.objs.push(c)});
   lyrSeqReset();commit();
   selectMulti(out);
   toast("Copia hecha ("+out.length+(out.length===1?" pieza":" piezas")+")","Deshacer",undo);
@@ -282,6 +292,7 @@ function msDelete(){
   S.dims=S.dims.filter(function(o){return!dead["dim:"+o.id]});
   if(S.esq){S.esq=S.esq.filter(function(o){return!dead["esq:"+o.id]});if(!S.esq.length)delete S.esq}
   S.wins=S.wins.filter(function(o){return!dead["win:"+o.id]});
+  if(S.objs)S.objs=S.objs.filter(function(o){return!dead["obj:"+o.id]});
   objs.forEach(function(x){if(x.kind==="wall")deleteWall(x.id)});
   /* un cuarto sin ninguna de sus paredes ya no existe; sus muebles se quedan */
   if(ow.rooms.length&&S.rooms){
@@ -508,6 +519,8 @@ function renderMultiInsp(box){
   if(sy.length)box.appendChild(symSizeToggle());
   box.appendChild(adjToggle());
   if(TOOL==="multi")box.appendChild(mkBtn("Todas","",msAll,"Elegir todo lo que no esté bloqueado"));
+  box.appendChild(lkIcono("Bloquear",LYI.cerrado,lkBloquear,"Bloquear: no se mueven ni se eligen sin querer"));      // chicos, en la última fila: la barra no crece
+  box.appendChild(lkIcono("Capa",ICO_CAPAS,gcDlg,"Pasar lo elegido a una capa"));
   box.appendChild(mkBtn("Borrar","red",msDelete,"Borrar todo lo elegido"));
   box.appendChild(mkBtn("Listo","on",msDone));
   if(sy.length&&tszOpen)symSizeMulti(box,msSyms);
@@ -540,6 +553,7 @@ function cotaGeom(list){
     if(x.kind==="sym"||x.kind==="txt")pts.push({x:o.x,y:o.y});
     else if(x.kind==="esq")pts=pts.concat(extentPts("esq",o));
     else if(x.kind==="dim"){pts.push({x:o.x1,y:o.y1});pts.push({x:o.x2,y:o.y2})}
+    else if(x.kind==="obj")obCorners(o,0).forEach(function(p){pts.push({x:p[0],y:p[1]})});
     else if(x.kind==="wall"){var g=wallGeom(o);if(g){pts.push({x:g.A.x,y:g.A.y});pts.push({x:g.B.x,y:g.B.y});thick=true;var f=Math.abs(g.ux)+Math.abs(g.uy);wn.push({x:g.A.x,y:g.A.y,f:f},{x:g.B.x,y:g.B.y,f:f})}}
     else if(x.kind==="win"){var sp=winSpan(o);if(sp){pts.push({x:sp.x1,y:sp.y1});pts.push({x:sp.x2,y:sp.y2});thick=true}}
   });
@@ -563,7 +577,8 @@ function cotaModo(){
 }
 function cotaSetModo(m){cotaMd=m;try{localStorage.setItem(COTAKEY,m)}catch(_){}}
 /* la mitad del grueso de la pared, en unidades de hoja: el que escribas en la cota (en cm) o, si no, el dibujado */
-function cotaHalf(){return S.par&&S.par.gw>0?S.par.gw*S.ppm/200:WH}
+function cotaHalf(){return S&&S.par&&S.par.gw>0?S.par.gw*S.ppm/200:WH}
+function wallT(){return 2*cotaHalf()}          // grueso de la pared como se dibuja (px)
 function cotaGrueso(){return cotaHalf()*2/S.ppm*100}   // en centímetros
 var COTA_MIN=3;   // menos que esto (unidades de hoja) no se puede medir
 /* hasta dónde llegan las patitas: de la punta de la cota hacia lo medido, sin llegar del todo (gap) */
@@ -654,6 +669,30 @@ function drawCotaGuides(){
     pill(gOv,(c.x1+c.x2)/2,(c.y1+c.y2)/2,s[1]);
   });
 }
+/* el campo «grueso de pared»: es uno solo para todo el plano */
+function gruesoInput(){
+  var gu=unSmall(),gi=h("input",{type:"text",inputmode:unTecladoTexto()?"text":"decimal",class:"num sm","aria-label":"Grueso de la pared, en "+unSmallName()});
+  gi.value=fmtDec(cotaGrueso()*unSmallPerCm(),1,false);
+  gi.addEventListener("change",function(){
+    var m=parseLen(gi.value,gu),cm=m==null?null:m*100;
+    if(cm!=null&&cm>=4&&cm<=80){S.par.gw=Math.round(cm*10)/10;commit();renderOverlay();renderInsp()}
+    else{toast("Escribe el grueso de la pared, de 4 a 80 cm");renderInsp()}
+  });
+  gi.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();gi.blur()}});
+  return gi;
+}
+/* el lado de las columnas de esquina (junto a los huecos que dejan la esquina al aire): uno para todo el plano */
+function columnaInput(){
+  var gu=unSmall(),i=h("input",{type:"text",inputmode:unTecladoTexto()?"text":"decimal",class:"num sm","aria-label":"Lado de las columnas, en "+unSmallName()});
+  i.value=fmtDec(colCm()*unSmallPerCm(),1,false);
+  i.addEventListener("change",function(){
+    var m=parseLen(i.value,gu),cm=m==null?null:Math.round(m*100);
+    if(cm!=null&&(cm===0||cm>=8&&cm<=60)){S.par.col=cm;commit();render();renderInsp()}
+    else{toast("La columna va de 8 a 60 cm, o 0 para no ponerlas");renderInsp()}
+  });
+  i.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();i.blur()}});
+  return i;
+}
 function renderCotaInsp(box){
   var list=cotaList(),b=list.length&&cotaGeom(list);
   if(!b)return false;
@@ -671,14 +710,7 @@ function renderCotaInsp(box){
   });
   box.appendChild(mr);
   if(b.thick&&md!=="e"){
-    var gr=h("div",{class:"cmodo"}),gu=unSmall(),gi=h("input",{type:"text",inputmode:unTecladoTexto()?"text":"decimal",class:"num sm","aria-label":"Grueso de la pared, en "+unSmallName()});
-    gi.value=fmtDec(cotaGrueso()*unSmallPerCm(),1,false);
-    gi.addEventListener("change",function(){
-      var m=parseLen(gi.value,gu),cm=m==null?null:m*100;
-      if(cm!=null&&cm>=4&&cm<=80){S.par.gw=Math.round(cm*10)/10;commit();renderOverlay();renderInsp()}
-      else{toast("Escribe el grueso de la pared, de 4 a 80 cm");renderInsp()}
-    });
-    gi.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();gi.blur()}});
+    var gr=h("div",{class:"cmodo"}),gu=unSmall(),gi=gruesoInput();
     gr.appendChild(h("span",{class:"lb",text:"Grueso de pared"}));gr.appendChild(gi);gr.appendChild(h("span",{class:"un",text:gu}));
     box.appendChild(gr);
   }

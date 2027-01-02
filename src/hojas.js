@@ -380,12 +380,17 @@ function openHojas(note,bad){
     h("div",{class:"sec",text:"Papel de esta hoja"})].concat(paperKids(function(){openHojas()}),[
     h("p",{class:"fine",text:"El fondo y la cuadrícula valen para todas las hojas del plano."})].concat(det?[]:[
     h("div",{class:"sec",text:"Escala de esta hoja"}),
-    h("p",{class:"fine",text:"Ahora: "+escTxt()+". Al cambiarla, el dibujo se achica o se agranda con ella y las medidas no cambian: sirve para meter todo el terreno en la hoja."}),
+    h("p",{class:"fine",text:"Ahora: "+escTxt()+(escEsCal(S.ppm)?". Imprime al 100 % y mide con el lado "+escTxt()+" del escalímetro.":". Esa no viene en el escalímetro: toca una de las de abajo.")+" Al cambiarla, las medidas no cambian, solo cuánto papel ocupa el dibujo."}),
     h("div",{class:"acts l"},escChips),
     h("div",{class:"vrow"},[h("span",{class:"esl",text:"Otra  1 :"}),escIn,mkBtn("Poner","",escCustom,"Poner la escala escrita")]),
     h("div",{class:"acts l"},[mkBtn("Meter todo en la hoja","",function(){escDone(escFit())},"Escoge la escala redonda más grande con la que todo lo dibujado cabe en la hoja")])],[
     h("div",{class:"sec",text:"Tamaño del papel"}),
-    h("p",{class:"fine",text:"Ahora: "+sheetName(PW,PH)+". A la escala de este plano cubre "+fmtM(PW)+" × "+fmtM(PH)+unSuf()+" (abajo va la leyenda). Al agrandar el papel, lo dibujado se queda donde está."}),
+    h("p",{class:"fine",text:"Ahora: "+sheetName(PW,PH)+". A la escala de este plano cubre "+fmtM(PW)+" × "+fmtM(PH)+unSuf()+" (abajo va la leyenda). Si lo que agregas no cabe, la hoja crece sola."}),
+    h("div",{class:"acts l"},[mkBtn("Ajustar al dibujo","",function(){
+      var r=hjAjusta();
+      if(!r.ok){openHojas(r.msg,true);return}
+      close();toast(r.igual?"La hoja ya es la más justa: "+sheetName(PW,PH):"Papel: "+sheetName(PW,PH),r.igual?null:"Deshacer",r.igual?null:undo);
+    },"Escoge solo el papel más justo para todo lo dibujado, vertical u horizontal")]),
     h("div",{class:"szs"},rows),
     msg,
     h("div",{class:"acts"},[mkBtn("Agregar hoja en blanco","",function(){var nm=addHoja(false);close();toast("Hoja «"+nm+"» agregada","Deshacer",undo)}),mkBtn("Listo","on",close)])

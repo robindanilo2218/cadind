@@ -47,6 +47,9 @@ STUB = """
 # la app arranca con la casa de ejemplo; las pruebas que cuentan con el croquis de siempre lo piden con esta bandera
 CROQUIS_JS = 'window.__planoDefault="croquis";try{if(localStorage.getItem("plano-editor-v1-simfijo")===null)localStorage.setItem("plano-editor-v1-simfijo","0");if(localStorage.getItem("plano-editor-v1-senala")===null)localStorage.setItem("plano-editor-v1-senala","0");if(localStorage.getItem("plano-editor-v1-ssdef")===null)localStorage.setItem("plano-editor-v1-ssdef","1");var pk="plano-editor-v1-pantalla",po=JSON.parse(localStorage.getItem(pk)||"{}");if(po.dock==null){po.dock=0;localStorage.setItem(pk,JSON.stringify(po))}}catch(e){}'
 
+# las pruebas de antes cuentan con 75 px por metro (y el ejemplo a 110): sin pasar a las escalas del escalímetro (cal=True lo deja como sale)
+VIEJA_JS = 'window.__escVieja=1'
+
 FULL_JS = 'try{if(localStorage.getItem("plano-editor-v1-pantalla")===null)localStorage.setItem("plano-editor-v1-pantalla",JSON.stringify({dock:0}))}catch(e){}'
 
 # las pruebas de siempre miran solo los precios escritos a mano: «Precios de tienda» apagado (tienda=True lo deja como sale)
@@ -76,7 +79,7 @@ def recarga(pg, accion, ms=10000):
     pg.wait_for_timeout(900)
 
 class Ed:
-    def __init__(self, p, mobile=True, stub=True, storage=None, w=390, h=844, croquis=True, full=True, tour=False, tienda=False, granja=False):
+    def __init__(self, p, mobile=True, stub=True, storage=None, w=390, h=844, croquis=True, full=True, tour=False, tienda=False, cal=False, granja=False):
         self.b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         kw = dict(viewport={'width':w,'height':h}, device_scale_factor=2)
         if mobile: kw.update(has_touch=True, is_mobile=True)
@@ -85,6 +88,7 @@ class Ed:
         self.ctx.add_init_script('window.__langDefault="es"; window.__centroDefault=1')      # las pruebas leen en español y ponen los símbolos al centro (t_orden prueba lo normal)
         if not tour: self.ctx.add_init_script(TOUR_JS)
         if not tienda: self.ctx.add_init_script(PRECIOS_JS)
+        if not cal: self.ctx.add_init_script(VIEJA_JS)
         if croquis: self.ctx.add_init_script(CROQUIS_JS)      # en todo el contexto: también para las páginas que la prueba abra aparte
         elif not granja: self.ctx.add_init_script('window.__planoDefault="casa"')      # la casa sola, sin la granja de ejemplo
         self.pg = self.ctx.new_page()

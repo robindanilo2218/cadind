@@ -39,6 +39,14 @@ function arSaveFile(){
     arMsg(c==="host_unavailable"||c==="unavailable"?"Tu app no deja guardar archivos. Usa «Copiar texto» y pégalo en una nota.":"No se pudo guardar el archivo. Usa «Copiar texto».",true);
   });
 }
+function arSaveZip(){
+  if(!DL){arMsg("Aquí no se pueden guardar archivos. Usa «Copiar texto».",true);return}
+  if(AR.inp)arObra(AR.inp.value);
+  enlZip().then(function(z){return DL.save({filename:copiaNombre("zip"),data:z})}).then(function(){arMsg("Copia guardada en .zip.");bkHecha()},function(err){
+    var c=err&&err.code;if(c==="declined")return;
+    arMsg("No se pudo guardar el .zip. Usa «Guardar archivo».",true);
+  });
+}
 /* un botón que pide un segundo toque antes de reemplazar el plano */
 function arConfirm(txt,fn){
   var on=false,t=0,b=mkBtn(txt,"",function(){
@@ -80,16 +88,16 @@ function arPaintG(box){
   box.appendChild(h("div",{class:"sec",text:"Una versión con nombre"}));
   box.appendChild(h("p",{class:"fine",text:"Guarda el plano tal como está (por ejemplo «original» y «con cambios») para volver a abrirlo cuando quieras. Se guarda en este aparato"+(dbReady?" y en la nube":"")+"."}));
   box.appendChild(h("div",{class:"vrow"},[inp,bSave]));
-  box.appendChild(h("div",{class:"sec",text:"Un archivo (.json)"}));
+  box.appendChild(h("div",{class:"sec",text:"Un archivo (.json o .zip)"}));
   box.appendChild(h("p",{class:"fine",text:"Para pasarlo a otro teléfono, guardarlo en tus archivos o dárselo a la IA."}));
   box.appendChild(h("label",{class:"arlb"},["Nombre del proyecto (es la «Obra» del cajetín)",obra]));
   box.appendChild(prev);
-  box.appendChild(h("div",{class:"acts l"},(DL||!dlAsked)?[mkBtn("Guardar archivo","on",arSaveFile),mkBtn("Copiar texto","",function(){arCopy(out)})]:[mkBtn("Copiar texto","on",function(){arCopy(out)})]));
+  box.appendChild(h("div",{class:"acts l"},(DL||!dlAsked)?[mkBtn("Guardar archivo","on",arSaveFile),mkBtn("Guardar .zip","",arSaveZip),mkBtn("Copiar texto","",function(){arCopy(out)})]:[mkBtn("Copiar texto","on",function(){arCopy(out)})]));
   box.appendChild(out);
   box.appendChild(h("p",{class:"fine",id:"bkEstado",text:bkEstado()}));
   box.appendChild(h("div",{class:"sec",text:"PDF, imprimir y mandar"}));
-  box.appendChild(h("p",{class:"fine",text:"Ves cada hoja como saldrá en el papel y de ahí guardas el PDF o lo imprimes. «Compartir» manda el PDF, la lista o una copia por WhatsApp, correo…"}));
-  box.appendChild(h("div",{class:"acts l"},[mkBtn("Cotización…","",function(){openCotizar()}),mkBtn("Vista previa e imprimir…","",function(){openVista()}),mkBtn("Compartir…","",function(){openCompartir()})]));
+  box.appendChild(h("p",{class:"fine",text:"Ves cada hoja como saldrá en el papel y de ahí guardas el PDF o lo imprimes. «Compartir» manda el PDF, el enlace del plano, la lista o una copia por WhatsApp, correo…"}));
+  box.appendChild(h("div",{class:"acts l"},[mkBtn("Cotización…","",function(){openCotizar()}),mkBtn("Plan de obra…","",function(){openPlanObra()}),mkBtn("Vista previa e imprimir…","",function(){openVista()}),mkBtn("Compartir…","",function(){openCompartir()})]));
 }
 /* el plano abierto: la única tarjeta en verde. Su nombre se cambia aquí mismo (es la «Obra» del cajetín) */
 function arAhora(){
@@ -112,26 +120,17 @@ function arAhora(){
 }
 function arPaintA(box){
   var d=$("dlg"),list=h("div",{class:"vlist"}),hayLocks=!!(navigator.locks&&typeof navigator.locks.request==="function"),
-      inp=h("textarea",{class:"sm",placeholder:"Pega aquí el texto de la copia","aria-label":"Pegar texto de la copia"});
+      inp=h("textarea",{class:"sm",placeholder:"Pega aquí el enlace o el texto de la copia","aria-label":"Pegar texto de la copia"});
   function tryLoad(text){
     if(maqEsTexto(text)){maqLeerTexto(text,maqElegir);return}          // el JSON de una máquina también se abre desde aquí
     var st=parsePlanText(text);
     if(!st){arMsg(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
     d.hidden=true;abrirAparte(st,"archivo");
   }
-  var fi=h("input",{type:"file",accept:maqAccept(".json,application/json,text/plain,.txt,.zip,application/zip")});
+  var fi=h("input",{type:"file",accept:maqAccept(ENL_ACCEPT)});
   fi.addEventListener("change",function(){
     var f=fi.files&&fi.files[0];if(!f)return;
-    if(f.size>80e6){arMsg("Ese archivo es demasiado grande.",true);return}
-    if(/\.zip$/i.test(f.name)){var rz=new FileReader();rz.onload=function(){ptAbre(rz.result,function(e){arMsg(e,true)})};rz.readAsArrayBuffer(f);return}
-    var rd=new FileReader();
-    rd.onload=function(){
-      var t=String(rd.result);
-      if(f.size>8e6&&!maqEsTexto(t)){arMsg("Ese archivo es muy grande para ser un plano.",true);return}      // una máquina sí puede pesar más
-      tryLoad(t);
-    };
-    rd.onerror=function(){arMsg("No se pudo leer el archivo. Prueba pegando el texto.",true)};
-    rd.readAsText(f);
+    leerPlanArchivo(f,tryLoad,function(t){arMsg(t,true)});
   });
   function card(it){
     var acts=h("div",{class:"acts l"}),c=h("div",{class:"vi"},[h("b",{text:it.name}),h("small",{text:vWhen(it.at)+(it.n?" · "+it.n+" salidas":"")}),acts]);
@@ -174,7 +173,7 @@ function arPaintA(box){
   box.appendChild(h("div",{class:"sec",text:"Desde un archivo (.json o .zip)"}));
   box.appendChild(h("div",{class:"acts l"},[h("label",{class:"bt on filebtn"},["Elegir archivo",fi])]));
   box.appendChild(h("p",{class:"fine",text:"Un plano guardado, un proyecto por partes (.zip) o el .json de una máquina."}));
-  box.appendChild(h("details",{class:"ardet"},[h("summary",{text:"Pegar el texto de una copia"}),inp,h("div",{class:"acts l"},[mkBtn("Abrir copia","",function(){tryLoad(inp.value)})])]));
+  box.appendChild(h("details",{class:"ardet"},[h("summary",{text:"Pegar un enlace o el texto de una copia"}),inp,h("div",{class:"acts l"},[mkBtn("Abrir copia","",function(){enlPegado(inp.value,tryLoad,function(t){arMsg(t,true)})})])]));
   /* 5. volver atrás */
   box.appendChild(vers);draw();
   vers.open=vNamed().length>0;

@@ -105,8 +105,8 @@ function mcCapture(){
     src="all";
     MKINDS.forEach(function(k){(S[OBJCOLL[k]]||[]).forEach(function(o){objs.push({kind:k,id:o.id,o:o})})});
   }
-  var f={v:1,ppm:S.ppm,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],rooms:[],objs:[]},wallSel={};
-  function cl(o){return JSON.parse(JSON.stringify(o))}
+  var f={v:1,ppm:S.ppm,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],rooms:[],objs:[]},wallSel={},objSel={};
+  function cl(o){var c=JSON.parse(JSON.stringify(o));delete c.lk;return c}
   objs.forEach(function(x){
     var o=x.o;
     if(x.kind==="wall"){
@@ -117,6 +117,7 @@ function mcCapture(){
     else if(x.kind==="sym")f.syms.push(cl(o));
     else if(x.kind==="txt"){if(!o.ch)f.txts.push(cl(o))}
     else if(x.kind==="dim")f.dims.push(cl(o));
+    else if(x.kind==="obj")objSel[o.id]=1;
   });
   /* las ventanas viajan con su pared; una ventana elegida sin su pared no se guarda sola */
   objs.forEach(function(x){if(x.kind==="win"&&!wallSel[x.o.w])lone++});
@@ -124,8 +125,8 @@ function mcCapture(){
   /* un cuarto viaja con su nombre, su techo y los muebles de adentro cuando se eligen todas sus paredes (o todo el plano) */
   var ow=src==="all"?null:rmOwned(wallSel);
   (S.rooms||[]).forEach(function(r){if(!ow||ow.rooms.indexOf(r.id)>=0){var c=cl(r);delete c.g;f.rooms.push(c)}});
-  (S.objs||[]).forEach(function(o){if(!ow||ow.objs.indexOf(o.id)>=0){var c=cl(o);delete c.g;f.objs.push(c)}});
-  if(!(f.walls.length||f.syms.length||f.txts.length||f.dims.length)){
+  (S.objs||[]).forEach(function(o){if(!ow||objSel[o.id]||ow.objs.indexOf(o.id)>=0){var c=cl(o);f.objs.push(c)}});
+  if(!(f.walls.length||f.syms.length||f.txts.length||f.dims.length||Object.keys(objSel).length)){
     return{ok:false,src:src,msg:src==="all"?"El plano está vacío: no hay nada que guardar.":
       (lone?"Una ventana no se guarda sola. Elige también su pared.":"No hay nada que guardar en lo elegido.")};
   }
@@ -215,9 +216,9 @@ function mcRectBusy(x0,y0,x1,y1){
   return false;
 }
 /* esquina de arriba a la izquierda de un recuadro de W × H libre, lo más cerca posible de (px,py); null si no hay lugar */
-function mcFreeRect(W,H,px,py,pad){
+function mcFreeRect(W,H,px,py,pad,pie){
   pad=pad==null?14:pad;
-  var xa=36,xb=PW-36-W,ya=44,yb=PH-36-H,x,y,cand=[],i;
+  var xa=36,xb=PW-36-W,ya=44,yb=PH-(pie||36)-H,x,y,cand=[],i;
   if(xb<xa||yb<ya)return null;
   px=clamp(px,xa,xb);py=clamp(py,ya,yb);
   function busy(a,b){return mcRectBusy(a-pad,b-pad,a+W+pad,b+H+pad)}
@@ -227,10 +228,27 @@ function mcFreeRect(W,H,px,py,pad){
   for(i=0;i<cand.length;i++)if(!busy(cand[i][0],cand[i][1]))return[cand[i][0],cand[i][1]];
   return null;
 }
+/* dónde va un cuarto suelto de TW × TH: se empieza arriba a la izquierda de la hoja; con algo ya dibujado, a su derecha o debajo;
+   si no, el hueco libre más cercano a esa esquina, y si no hay, al lado de lo dibujado (la hoja crece). Sus dos medidas van 26 afuera. */
+function mcHueco(TW,TH){
+  var x0=CAL_MX+26,y0=hjArriba()+26,c=hjCaja(),q,i,fr,cand;
+  function cabe(x,y){return x>=x0&&y>=y0&&x+TW<=PW-36&&y+TH<=PH-LEG_H&&!mcRectBusy(x-38,y-38,x+TW+12,y+TH+12)}
+  if(c){
+    cand=[[c.x1+46,Math.max(y0,c.y0)],[Math.max(x0,c.x0),c.y1+46]];
+    for(i=0;i<cand.length;i++)if(cabe(cand[i][0],cand[i][1]))return{x0:r1(cand[i][0]),y0:r1(cand[i][1]),hj:null};
+    fr=mcFreeRect(TW+26,TH+26,CAL_MX,y0-26,12,LEG_H);
+    if(fr)return{x0:fr[0]+26,y0:fr[1]+26,hj:null};
+    q=hjAlLado(TW,TH);
+  }else q={x0:x0,y0:y0};
+  if(!q)return null;
+  var hj=hjPonCaber({x0:q.x0,y0:q.y0,x1:q.x0+TW,y1:q.y0+TH});
+  return hj?{x0:q.x0+hj.dx,y0:q.y0+hj.dy,hj:hj}:null;
+}
 /* crea las piezas (todas con ids nuevos) en el plano S, con el centro del machote en (cx,cy); devuelve lo creado */
 function mcPlace(f,o){
   o=o||{};
   var k=(f.ppm>0&&S.ppm>0)?S.ppm/f.ppm:1,W=f.w*k,H=f.h*k;
+  var cuartos=!!(f.rooms&&f.rooms.length),arriba=cuartos&&o.cx==null,hj=null;   // un ambiente entra por arriba a la izquierda, no donde se esté mirando
   var cx=o.cx==null?view.cx:o.cx,cy=o.cy==null?view.cy:o.cy;
   var ox=snapTo(cx-W/2,5),oy=snapTo(cy-H/2,5);
   ox=W<=PW-20?clamp(ox,10,PW-10-W):snapTo((PW-W)/2,5);
@@ -240,11 +258,18 @@ function mcPlace(f,o){
   f.syms.forEach(function(s2){rel.push([(s2.x-f.bx)*k,(s2.y-f.by)*k])});
   var fs=mcFreeSpot(rel,ox,oy,[W<=PW-20?10:ox,W<=PW-20?PW-10-W:ox,H<=PH-20?10:oy,H<=PH-20?PH-10-H:oy]);
   ox=fs[0];oy=fs[1];
-  if(f.rooms&&f.rooms.length){var fr=mcFreeRect(W,H,ox,oy,14);if(fr){ox=fr[0];oy=fr[1]}}
+  var fr=cuartos&&!arriba?mcFreeRect(W,H,ox,oy,14,LEG_H):null;
+  if(arriba){var pu=mcHueco(W,H);if(!pu){toast(HJ_NO);return[]}ox=pu.x0;oy=pu.y0;hj=pu.hj}
+  else if(fr){ox=fr[0];oy=fr[1]}
+  else if(cuartos||W>PW-20||H>PH-20){                        // no hay hueco o no cabe: al lado de lo dibujado y la hoja crece
+    var q=hjAlLado(W,H);hj=q&&hjPonCaber({x0:q.x0,y0:q.y0,x1:q.x0+W,y1:q.y0+H});
+    if(!hj){toast(HJ_NO);return[]}
+    ox=q.x0+hj.dx;oy=q.y0+hj.dy;
+  }
   function X(x){return r1(ox+(x-f.bx)*k)}
   function Y(y){return r1(oy+(y-f.by)*k)}
   var nm={},wm={},gm={},out=[];
-  function cl(q){var c=JSON.parse(JSON.stringify(q));delete c.ly;delete c.sh;return c}       // la capa es del plano donde se hizo el machote: no viaja
+  function cl(q){var c=JSON.parse(JSON.stringify(q));delete c.ly;delete c.sh;delete c.lk;return c}       // la capa es del plano donde se hizo el machote: no viaja
   function G(q,c){if(q.g){if(!gm[q.g])gm[q.g]=newId("g");c.g=gm[q.g]}else delete c.g}
   Object.keys(f.nodes).forEach(function(id){var n=f.nodes[id];nm[id]=newNode(X(n.x),Y(n.y))});
   f.walls.forEach(function(w){
@@ -265,10 +290,11 @@ function mcPlace(f,o){
     if(!S.rooms)S.rooms=[];S.rooms.push(c);
   });
   (f.objs||[]).forEach(function(o){
-    var c=cl(o);c.id=newId("o");c.x=X(o.x);c.y=Y(o.y);c.w=r1(o.w*k);c.h=r1(o.h*k);delete c.g;
+    var c=cl(o);c.id=newId("o");c.x=X(o.x);c.y=Y(o.y);c.w=r1(o.w*k);c.h=r1(o.h*k);G(o,c);out.push({kind:"obj",id:c.id});
     if(!S.objs)S.objs=[];S.objs.push(c);
   });
   normWins();
+  out.hj=hj;
   return out;
 }
 /* lo recién puesto queda elegido, listo para arrastrar con un dedo */
@@ -284,7 +310,7 @@ function mcInsert(it){
   var out=mcPlace(f);
   if(!out.length)return false;
   commit();
-  mcShowPlaced(out,"«"+it.name+"» puesto. Arrástralo para acomodarlo.");
+  mcShowPlaced(out,"«"+it.name+"» puesto"+hjDicho(out.hj)+". Arrástralo para acomodarlo.");
   return true;
 }
 
@@ -328,7 +354,7 @@ function mcRoomBuild(x0,y0,wm,hm,e,ops,opt,legacy){
     var a=o.a,v={id:newId("v"),w:wl4[o.idx].id,off:r1(o.off),len:r1(o.len)};
     if(o.k!=="v")v.k=o.k;
     if(a.al>0)winSetAl(v,a.al);
-    if(a.an!=null&&a.an>=0&&(o.k==="v"||o.k==="f"))winSetAn(v,a.an);
+    if(a.an!=null&&a.an>=0&&winHasSill(o.k||"v"))winSetAn(v,a.an);
     if(o.k==="d"){
       if(a.abre==="out")v.sd=-1;   // todas las paredes van en el sentido de las agujas del reloj: la cara 1 de cada una mira hacia adentro
       var minEnd=o.far?1:0;        // el extremo de menor x o y es el A (0) o el B (1)
@@ -348,24 +374,21 @@ function mcRoom(wm,hm,opt){
   var legacy=!opt;opt=opt||{};
   if(wm==null||hm==null||!(wm>=.5&&hm>=.5)||wm>60||hm>60)return{ok:false,msg:"Escribe el ancho y el largo en "+unName()+". Por ejemplo "+unEjemplo2()+"."};
   var ppm=S.ppm,e=opt.inter?cotaHalf():0,TW=wm*ppm+2*e,TH=hm*ppm+2*e;
-  if(TW>PW-70||TH>PH-70)return{ok:false,msg:"No cabe en la hoja a esta escala. Lo máximo es "+lenNumM((PW-70-2*e)/ppm)+" × "+lenNumM((PH-70-2*e)/ppm)+unSuf()+"."};
   var R=mcRoomOps(wm,hm,opt.ab,e);
   if(R.msg)return{ok:false,msg:R.msg};
   showTab("plan");
-  var x0=clamp(snapTo(view.cx-TW/2,5),36,PW-36-TW),y0=clamp(snapTo(view.cy-TH/2,5),44,PH-36-TH);
-  var fr=mcFreeRect(TW+26,TH+26,x0-26,y0-26,12);   // con lugar para sus dos medidas, que van 26 afuera
-  if(fr){x0=fr[0]+26;y0=fr[1]+26}
-  else{var fs=mcFreeSpot([[0,0],[TW,0],[TW,TH],[0,TH]],x0,y0,[36,PW-36-TW,44,PH-36-TH]);x0=fs[0];y0=fs[1]}
-  var B=mcRoomBuild(x0,y0,wm,hm,e,R.ops,opt,legacy),out=B.out,rm=B.rm;
+  var q=mcHueco(TW,TH);
+  if(!q)return{ok:false,msg:HJ_NO};
+  var B=mcRoomBuild(q.x0,q.y0,wm,hm,e,R.ops,opt,legacy),out=B.out,rm=B.rm;
   commit();
-  mcShowPlaced(out,(rm.n?"«"+rm.n+"»":"Cuarto")+" de "+lenNumM(wm)+" × "+lenNumM(hm)+unSuf()+". Arrástralo para acomodarlo.");
+  mcShowPlaced(out,(rm.n?"«"+rm.n+"»":"Cuarto")+" de "+lenNumM(wm)+" × "+lenNumM(hm)+unSuf()+hjDicho(q.hj)+". Arrástralo para acomodarlo.");
   return{ok:true,room:rm.id,wins:out.filter(function(x){return x.kind==="win"}).map(function(x){return x.id})};
 }
 
 /* ---------- plano en blanco ---------- */
 function fechaCorta(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}
 function blankState(){
-  var st={v:1,seq:1,ppm:(S&&S.ppm>0)?S.ppm:75,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],extras:[],ticks:{},par:unInherit({m:6,mar:10}),listNotes:""};
+  var st={v:1,seq:1,ppm:escNueva(S&&S.ppm),escv:1,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],extras:[],ticks:{},par:unInherit({m:6,mar:10}),listNotes:""};
   function Tx(x,y,s,sz,hand,ul,jit){st.txts.push({id:"t"+(st.seq++),x:x,y:y,s:s,sz:sz,an:"start",col:"ink",hand:hand?1:0,rot:0,ch:1,ul:ul?1:0,jit:jit})}
   Tx(108,78,"Plano eléctrico",46,1,1,.4);
   Tx(108,114,"croquis de campo · "+fechaCorta()+" · medidas en "+unName(),15.5,0,0,.7);
@@ -376,9 +399,10 @@ function newBlankPlan(){
 }
 function mcNewPlan(it){
   var f=mcParse(it);if(!f)return false;
-  var st=blankState();if(f.ppm>0)st.ppm=f.ppm;
+  var st=blankState();if(f.ppm>0)st.ppm=escNueva(f.ppm);
   var prev=S,out;S=st;syncSheet();
   try{out=mcPlace(f,{cx:PW/2,cy:PH/2-40})}finally{S=prev;syncSheet()}
+  if(!out.length)return false;
   if(slotAquiMismo()){replacePlan(st,"Plano nuevo con «"+it.name+"»","todo");selectMulti(out,true)}
   else slotNuevo(st,"machote");                                  // con algo dibujado: se abre aparte y el de ahora queda guardado
   return true;
@@ -447,7 +471,7 @@ function openMachotes(o){
       r.k=kk;r.lado=sL.value;
       tF.textContent=horiz?"Desde la izquierda":"Desde arriba";
       iF.placeholder="centrada";iA.placeholder=lenNumM(MC_ABW[kk]);iH.placeholder=lenNumM(WIN_AL[kk]);iS.placeholder=lenNumM(WIN_AN[kk]);
-      rowW.style.display=(kk==="v"||kk==="f")?"":"none";rowD.style.display=kk==="d"?"":"none";
+      rowW.style.display=winHasSill(kk)?"":"none";rowD.style.display=kk==="d"?"":"none";
       sB.textContent="";
       opts([["min",horiz?"Izquierda":"Arriba"],["max",horiz?"Derecha":"Abajo"]]).forEach(function(o){sB.appendChild(o)});
       sB.value=cur;
