@@ -12,7 +12,7 @@
     breaker4:{n:"Breaker o disyuntor, 4 polos",s:"Breaker 4P",l:"Q",w:34,pt:[[-30,-20],[-10,-20],[10,-20],[30,-20],[-30,20],[-10,20],[10,20],[30,20]],k:"termomagnetico flipon pastilla tetrapolar neutro",f:[-30,-10,10,30].reduce(function(a,x){return a.concat(indNA(x),indCruz(x))},[]).concat([["d",-35,0,25,0]])},
     contactor2:{n:"Contactor: contactos de fuerza, 2 polos",s:"Contactor 2P",hijo:"K",w:24,pt:IND_PF,k:"arrancador monofasico",f:x2(function(x){return indNA(x).concat(indLazo(x))}).concat([["d",-25,0,15,0]])},
     motor6:{n:"Motor trifásico de 6 puntas",s:"Motor 6 puntas",l:"M",w:24,pt:IND_P3,k:"estrella triangulo bomba ventilador",f:[["l",-20,-20,-12,-10],["l",0,-20,0,-15],["l",20,-20,12,-10],["l",-20,20,-12,10],["l",0,20,0,15],["l",20,20,12,10],["c",0,0,15],["t",0,1,"M",13],["t",0,10,"3~",8]]},
-    ent_var:{n:"Entrada de un equipo (variador o arrancador suave)",s:"Entrada equipo",hijo:"T",w:22,pt:[[0,-20],[0,20]],k:"di marcha run borne variador",f:[["l",0,-20,0,-10],["l",0,10,0,20]].concat(indCaja("RUN",20,10,12))}
+    ent_var:{n:"Entrada de un equipo (variador o arrancador suave)",s:"Entrada equipo",hijo:"U",w:22,pt:[[0,-20],[0,20]],k:"di marcha run borne variador",f:[["l",0,-20,0,-10],["l",0,10,0,20]].concat(indCaja("RUN",20,10,12))}
   };
   Object.keys(N).forEach(function(k){
     N[k].nuevo=1;ESQ_SIM[k]=N[k];TOOLLAYER["i:"+k]="esq";HINTS["i:"+k]="Toca el cuadro donde va: "+N[k].n.toLowerCase();

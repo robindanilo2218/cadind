@@ -16842,7 +16842,8 @@ function indLazo(x){return[["p",[[x,-13],[x+4,-12],[x+4,-9],[x,-8]],0]]}
 function indTer(x){return[["p",[[x,-20],[x,-6],[x-5,-6],[x-5,6],[x,6],[x,20]],0]]}
 function indCaja(s,w,hh,tam){return[["p",[[-w,-hh],[w,-hh],[w,hh],[-w,hh]],1],["t",0,tam*.3,s,tam]]}
 var IND_P3=[[-20,-20],[0,-20],[20,-20],[-20,20],[0,20],[20,20]],IND_PF=[[-20,-20],[20,-20],[-20,20],[20,20]];
-/* l: letra del nombre · own: es dueño de contactos · hijo: contacto de otro (letra que se ofrece) · pt: bornes · w: medio ancho · b: números de borne · s: nombre corto · k: otras palabras */
+/* Letras como en los diagramas de Fosber: U variador, arrancador suave y fuente; H piloto y bocina; Q interruptores; K contactores y relés; S botones; B sensores.
+   l: letra del nombre · own: es dueño de contactos · hijo: contacto de otro (letra que se ofrece) · pt: bornes · w: medio ancho · b: números de borne · s: nombre corto · k: otras palabras */
 var IND_NUEVOS={
   seccionador3:{n:"Interruptor principal o seccionador, 3 polos",s:"Principal",l:"Q",w:24,pt:IND_P3,k:"desconectador main switch general",f:indX3(function(x){return indNA(x).concat([["l",x-4,-8,x+4,-8]])}).concat([["d",-25,0,15,0]])},
   breaker1:{n:"Breaker o disyuntor, 1 polo",s:"Breaker 1P",l:"Q",k:"termomagnetico flipon pastilla",f:indNA(0).concat(indCruz(0))},
@@ -16853,10 +16854,10 @@ var IND_NUEVOS={
   fusible3:{n:"Fusibles, 3 polos",s:"Fusible 3P",l:"F",w:24,pt:IND_P3,k:"portafusible",f:indX3(function(x){return[["l",x,-20,x,20],["p",[[x-4,-11],[x+4,-11],[x+4,11],[x-4,11]],1]]})},
   motor3:{n:"Motor trifásico",s:"Motor 3φ",l:"M",w:24,pt:IND_P3.slice(0,3),k:"bomba ventilador conveyor banda reductor trifasico",f:[["l",-20,-20,-13,0],["l",0,-20,0,-12],["l",20,-20,13,0],["c",0,4,16],["t",0,5,"M",14],["t",0,15,"3~",9]]},
   motor1m:{n:"Motor monofásico",s:"Motor 1φ",l:"M",w:20,pt:[[-20,-20],[20,-20]],k:"bomba ventilador monofasico",f:[["l",-20,-20,-11,-7],["l",20,-20,11,-7],["c",0,4,16],["t",0,5,"M",14],["t",0,15,"1~",9]]},
-  variador3:{n:"Variador de frecuencia, trifásico",s:"Variador",l:"T",own:1,w:30,pt:IND_P3,k:"drive vfd inversor powerflex frecuencia",f:indX3(function(x){return[["l",x,-20,x,-14],["l",x,14,x,20]]}).concat([["p",[[-28,-14],[28,-14],[28,14],[-28,14]],1],["l",-28,14,28,-14],["t",-14,-2,"~",14],["t",14,11,"~",14]])},
-  suave3:{n:"Arrancador suave, trifásico",s:"Arr. suave",l:"T",own:1,w:30,pt:IND_P3,k:"soft starter arranque",f:indX3(function(x){return[["l",x,-20,x,-14],["l",x,14,x,20]]}).concat([["p",[[-28,-14],[28,-14],[28,14],[-28,14]],1],["p",[[-20,9],[-8,9],[10,-8],[20,-8]],0]])},
+  variador3:{n:"Variador de frecuencia, trifásico",s:"Variador",l:"U",own:1,w:30,pt:IND_P3,k:"drive vfd inversor powerflex frecuencia",f:indX3(function(x){return[["l",x,-20,x,-14],["l",x,14,x,20]]}).concat([["p",[[-28,-14],[28,-14],[28,14],[-28,14]],1],["l",-28,14,28,-14],["t",-14,-2,"~",14],["t",14,11,"~",14]])},
+  suave3:{n:"Arrancador suave, trifásico",s:"Arr. suave",l:"U",own:1,w:30,pt:IND_P3,k:"soft starter arranque",f:indX3(function(x){return[["l",x,-20,x,-14],["l",x,14,x,20]]}).concat([["p",[[-28,-14],[28,-14],[28,14],[-28,14]],1],["p",[[-20,9],[-8,9],[10,-8],[20,-8]],0]])},
   trafo:{n:"Transformador de control",s:"Transf.",l:"T",w:24,pt:IND_PF,k:"transformador 480 120 control",f:[["p",[[-20,-20],[-20,-5],[20,-5],[20,-20]],0],["p",[[-20,20],[-20,5],[20,5],[20,20]],0],["c",-8,-5,4],["c",0,-5,4],["c",8,-5,4],["c",-8,5,4],["c",0,5,4],["c",8,5,4]]},
-  fuente:{n:"Fuente de 24 VDC",s:"Fuente 24V",l:"T",w:30,pt:IND_PF,k:"power supply alimentacion dc rectificador",f:[["l",-20,-20,-20,-14],["l",20,-20,20,-14],["l",-20,14,-20,20],["l",20,14,20,20],["p",[[-28,-14],[28,-14],[28,14],[-28,14]],1],["l",-28,14,28,-14],["t",-15,-1,"~",14],["t",10,11,"24V",10],["t",-26,24,"+",11],["t",27,24,"−",11]]},
+  fuente:{n:"Fuente de 24 VDC",s:"Fuente 24V",l:"U",w:30,pt:IND_PF,k:"power supply alimentacion dc rectificador",f:[["l",-20,-20,-20,-14],["l",20,-20,20,-14],["l",-20,14,-20,20],["l",20,14,20,20],["p",[[-28,-14],[28,-14],[28,14],[-28,14]],1],["l",-28,14,28,-14],["t",-15,-1,"~",14],["t",10,11,"24V",10],["t",-26,24,"+",11],["t",27,24,"−",11]]},
   paro:{n:"Paro de emergencia (hongo, NC)",s:"Paro",l:"S",b:["11","12"],k:"emergencia e-stop seta hongo boton",f:[["l",0,-20,0,-8],["l",0,8,0,20],["l",0,8,7,-10],["l",0,-8,8,-8],["d",4,0,-20,0],["p",[[-20,-8],[-25,-5],[-25,5],[-20,8]],1]]},
   selector:{n:"Selector de 2 posiciones (NA)",s:"Selector",l:"S",b:["13","14"],k:"manual automatico perilla llave",f:indNA(0).concat([["d",-5,0,-20,0],["p",[[-24,-6],[-20,-6],[-20,6],[-16,6]],0]])},
   final_na:{n:"Final de carrera (NA)",s:"Final NA",l:"B",b:["13","14"],k:"limit switch limite carrera",f:indNA(0).concat([["p",[[-10,-9],[-12,0],[-4,-2]],0]])},
@@ -16872,7 +16873,7 @@ var IND_NUEVOS={
   bobina_t:{n:"Bobina de temporizador",s:"Temporiz.",l:"K",own:1,b:["A1","A2"],k:"timer ton rele tiempo",f:[["l",0,-20,0,-8],["p",[[-11,-8],[11,-8],[11,8],[-11,8]],1],["p",[[-19,-8],[-11,-8],[-11,8],[-19,8]],1],["l",-19,-8,-11,8],["l",-19,8,-11,-8],["l",0,8,0,20]]},
   valvula:{n:"Electroválvula",s:"Electrov.",l:"Y",b:["A1","A2"],k:"solenoide valvula neumatica aire cilindro",f:[["l",0,-20,0,-8],["p",[[-11,-8],[11,-8],[11,8],[-11,8]],1],["l",-11,8,11,-8],["l",0,8,0,20]]},
   freno:{n:"Freno de motor (bobina)",s:"Freno",l:"Y",b:["1","2"],k:"brake electromagnetico",f:[["l",0,-20,0,-8],["p",[[-11,-8],[11,-8],[11,8],[-11,8]],1],["l",0,8,0,20],["d",-11,0,-17,0],["l",-17,-8,-17,8],["l",-20,-8,-20,8]]},
-  bocina:{n:"Bocina o sirena",s:"Bocina",l:"P",b:["X1","X2"],k:"alarma sirena zumbador",f:[["l",0,-20,0,-8],["p",[[-8,-8],[8,-8],[8,0],[6,5],[0,8],[-6,5],[-8,0]],1],["l",0,8,0,20]]},
+  bocina:{n:"Bocina o sirena",s:"Bocina",l:"H",b:["X1","X2"],k:"alarma sirena zumbador",f:[["l",0,-20,0,-8],["p",[[-8,-8],[8,-8],[8,0],[6,5],[0,8],[-6,5],[-8,0]],1],["l",0,8,0,20]]},
   plc_e:{n:"Entrada de PLC (1 punto)",s:"Entrada PLC",l:"A",w:22,pt:[[0,-20]],k:"di input digital entrada plc",f:[["l",0,-20,0,-10]].concat(indCaja("DI",20,10,13))},
   plc_s:{n:"Salida de PLC (1 punto)",s:"Salida PLC",l:"A",w:22,pt:[[0,20]],k:"do output digital salida plc",f:[["l",0,10,0,20]].concat(indCaja("DO",20,10,13))},
   ref_viene:{n:"Viene de otra hoja (flecha)",s:"Viene de",l:"",w:6,pt:[[0,20]],k:"continua referencia cruzada",f:[["p",[[-6,-12],[0,-2],[6,-12]],1],["l",0,-2,0,20]]},
@@ -16882,11 +16883,11 @@ Object.keys(IND_NUEVOS).forEach(function(k){var d=IND_NUEVOS[k];d.nuevo=1;ESQ_SI
 /* lo que les falta a los de siempre */
 [["contacto_na",{s:"Contacto NA",hijo:"K",b:["13","14"],k:"abierto auxiliar rele no"}],["contacto_nc",{s:"Contacto NC",hijo:"K",b:["21","22"],k:"cerrado auxiliar rele"}],
  ["pulsador_na",{s:"Marcha",l:"S",b:["13","14"],k:"boton start arranque push"}],["pulsador_nc",{s:"Paro NC",l:"S",b:["21","22"],k:"boton stop push"}],
- ["bobina",{s:"Bobina",l:"K",own:1,b:["A1","A2"],k:"contactor rele relay coil"}],["lampara",{s:"Piloto",l:"P",b:["X1","X2"],k:"luz indicador torreta"}],
+ ["bobina",{s:"Bobina",l:"K",own:1,b:["A1","A2"],k:"contactor rele relay coil"}],["lampara",{s:"Piloto",l:"H",b:["X1","X2"],k:"luz indicador torreta"}],
  ["motor",{s:"Motor",l:"M",pt:[[0,-24],[0,24]],k:"una linea unifilar"}],["fusible",{s:"Fusible",l:"F",k:"portafusible"}],["guardamotor",{s:"Guardam. 1P",l:"Q",k:"una linea unifilar"}],
  ["borne",{s:"Borne",l:"X",pt:[[0,0]],k:"bornera terminal regleta clema"}],["tierra",{s:"Tierra",l:"",pt:[[0,-20]],k:"pe ground"}],
  ["sensor",{s:"Sensor 2h",l:"B",k:"proximidad 2 hilos"}],["referencia",{s:"Flecha",l:"",pt:[[0,-20]],k:"referencia"}],
- ["variador",{s:"Variador 1L",l:"T",pt:[[0,-24],[0,24]],k:"drive una linea unifilar"}]].forEach(function(q){Object.assign(ESQ_SIM[q[0]],q[1])});
+ ["variador",{s:"Variador 1L",l:"U",pt:[[0,-24],[0,24]],k:"drive una linea unifilar"}]].forEach(function(q){Object.assign(ESQ_SIM[q[0]],q[1])});
 var IND_GRUPOS=[
   ["Fuerza",["seccionador3","breaker3","breaker1","guardamotor3","contactor3","termico3","fusible3","fusible","variador3","suave3","motor3","motor1m","trafo","fuente"]],
   ["Mando",["paro","pulsador_nc","pulsador_na","selector","contacto_na","contacto_nc","termico_nc","tempo_na","tempo_nc","bobina","bobina_t"]],
@@ -17520,7 +17521,7 @@ function indSimbolos(M,planos){
     breaker4:{n:"Breaker o disyuntor, 4 polos",s:"Breaker 4P",l:"Q",w:34,pt:[[-30,-20],[-10,-20],[10,-20],[30,-20],[-30,20],[-10,20],[10,20],[30,20]],k:"termomagnetico flipon pastilla tetrapolar neutro",f:[-30,-10,10,30].reduce(function(a,x){return a.concat(indNA(x),indCruz(x))},[]).concat([["d",-35,0,25,0]])},
     contactor2:{n:"Contactor: contactos de fuerza, 2 polos",s:"Contactor 2P",hijo:"K",w:24,pt:IND_PF,k:"arrancador monofasico",f:x2(function(x){return indNA(x).concat(indLazo(x))}).concat([["d",-25,0,15,0]])},
     motor6:{n:"Motor trifásico de 6 puntas",s:"Motor 6 puntas",l:"M",w:24,pt:IND_P3,k:"estrella triangulo bomba ventilador",f:[["l",-20,-20,-12,-10],["l",0,-20,0,-15],["l",20,-20,12,-10],["l",-20,20,-12,10],["l",0,20,0,15],["l",20,20,12,10],["c",0,0,15],["t",0,1,"M",13],["t",0,10,"3~",8]]},
-    ent_var:{n:"Entrada de un equipo (variador o arrancador suave)",s:"Entrada equipo",hijo:"T",w:22,pt:[[0,-20],[0,20]],k:"di marcha run borne variador",f:[["l",0,-20,0,-10],["l",0,10,0,20]].concat(indCaja("RUN",20,10,12))}
+    ent_var:{n:"Entrada de un equipo (variador o arrancador suave)",s:"Entrada equipo",hijo:"U",w:22,pt:[[0,-20],[0,20]],k:"di marcha run borne variador",f:[["l",0,-20,0,-10],["l",0,10,0,20]].concat(indCaja("RUN",20,10,12))}
   };
   Object.keys(N).forEach(function(k){
     N[k].nuevo=1;ESQ_SIM[k]=N[k];TOOLLAYER["i:"+k]="esq";HINTS["i:"+k]="Toca el cuadro donde va: "+N[k].n.toLowerCase();
