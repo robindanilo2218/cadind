@@ -339,6 +339,7 @@ function boot(){
     nave:{pon:navePon,abre:naveOpen,partes:function(id,h){return murPartes(wallOf(id),h)}},
     maq:{pon:maqBloquePon,abre:maqBloqueOpen,bloques:maqBloques},
     calor:calCalc,
+    partes:{zip:ptZip,de:ptDivide,quita:ptQuitaMaquina},
     simi:{abre:simiAbre,toca:simiToca,r:function(){var r=SIMI.r;return r&&{mot:r.mot,on:Object.keys(r.on),corto:r.corto,vibra:r.vibra}},reset:function(){simiReset();simiCalc();simiPinta()}},
     mant:{lista:function(am){return mantLista(am).map(function(q){return Object.assign({n:q.o.n,q:q.o.q,id:q.o.e&&q.o.e.id},q.p)})},abre:mantAbre,docs:ambiDocs,hojas:ambiHojas,todos:gabTodos},
     gab:{pon:function(id,o){return gabPon(id,o||{})},ver:gabVer,arma:function(am){return JSON.parse(JSON.stringify(gabArma(am)))},lista:gabMateriales,bornes:gabBorneLista,numera:gabNumera,granja:gabGranjaPlano,open:gabOpen,redes:function(){return gabRedes(S.esq).map(function(r){return r.length})}},

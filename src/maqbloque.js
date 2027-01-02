@@ -43,11 +43,17 @@ function maqInsp(box,o){
     mkBtn("Gabinete","",function(){maqVer("gab",am)},"El gabinete de esta máquina"),
     mkBtn("Mantenimiento","",function(){maqVer("mant",am)},"Qué se le revisa y cuándo"),
     mkBtn("Documentos","",function(){ambiDocs(am)},"Gabinete, materiales, borneras, mantenimiento y PDF de esta máquina")]));
+  var armado=false,bq=mkBtn("Quitar máquina","red",function(){
+    if(!armado){armado=true;bq.textContent="Toca otra vez para quitarla";return}
+    ptQuitaMaquina(am);
+  },"Quita el bloque y todas las hojas de «"+am+"»");
+  box.appendChild(h("div",{class:"acts l"},[bq]));
   if(n>1)box.appendChild(h("p",{class:"fine",text:"Hay "+n+" bloques llamados «"+am+"» y comparten el diagrama. Si es otra máquina, cámbiale el nombre."}));
 }
 function maqBloquePon(o){
   var planta=null,mm=indMarco();
-  if(esqAny()&&mm){hojaViews().some(function(v){if(!indMarco(v.esq)){planta=v.i;return true}return false});if(planta==null)return{ok:false,msg:"Primero pon la nave o el plano de la planta."};goHoja(planta)}
+  if(esqAny()&&mm){/* la hoja de la planta: la que ya tiene máquinas; si no, la última de dibujo (la de la nave recién puesta) */
+    var mq=maqBloques();if(mq.length)planta=mq[mq.length-1].i;else hojaViews().forEach(function(v){if(!indMarco(v.esq))planta=v.i});if(planta==null)return{ok:false,msg:"Primero pon la nave o el plano de la planta."};goHoja(planta)}
   var W=o.l*S.ppm,H=o.w*S.ppm,rot=0;
   if(!(o.l>=.3&&o.w>=.3))return{ok:false,msg:"El largo y el ancho van desde "+lenTextM(.3)+"."};
   if(W>S.pw-40||H>S.ph-40){if(H<=S.pw-40&&W<=S.ph-40)rot=90;else return{ok:false,msg:"No cabe en esta hoja a su escala. Pon primero la nave, que elige la escala."}}

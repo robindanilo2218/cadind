@@ -107,6 +107,7 @@ function arAhora(){
     if(DL)saveFile(copiaNombre("json"),planEnvelope(),say,"Copia guardada.").then(function(ok){if(ok)bkHecha()});
     else slotCopiaTexto(planEnvelope(),copiaNombre("json"),c);
   }));
+  pie.appendChild(mkBtn("Por partes (.zip)","",function(){arObra(nom.value);ptGuardaZip(say)},"Un .zip ordenado: la planta y cada máquina en su carpeta"));
   return c;
 }
 function arPaintA(box){
@@ -118,10 +119,11 @@ function arPaintA(box){
     if(!st){arMsg(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
     d.hidden=true;abrirAparte(st,"archivo");
   }
-  var fi=h("input",{type:"file",accept:maqAccept(".json,application/json,text/plain,.txt")});
+  var fi=h("input",{type:"file",accept:maqAccept(".json,application/json,text/plain,.txt,.zip,application/zip")});
   fi.addEventListener("change",function(){
     var f=fi.files&&fi.files[0];if(!f)return;
     if(f.size>80e6){arMsg("Ese archivo es demasiado grande.",true);return}
+    if(/\.zip$/i.test(f.name)){var rz=new FileReader();rz.onload=function(){ptAbre(rz.result,function(e){arMsg(e,true)})};rz.readAsArrayBuffer(f);return}
     var rd=new FileReader();
     rd.onload=function(){
       var t=String(rd.result);
@@ -169,9 +171,9 @@ function arPaintA(box){
   /* 3. los guardados en este navegador */
   var otros=h("div",{id:"planosList"});box.appendChild(otros);slotLista(otros,{ver:true,siempre:true,primero:AR.mirar});AR.mirar=false;
   /* 4. desde un archivo */
-  box.appendChild(h("div",{class:"sec",text:"Desde un archivo (.json)"}));
+  box.appendChild(h("div",{class:"sec",text:"Desde un archivo (.json o .zip)"}));
   box.appendChild(h("div",{class:"acts l"},[h("label",{class:"bt on filebtn"},["Elegir archivo",fi])]));
-  box.appendChild(h("p",{class:"fine",text:"Un plano guardado o el .json de una máquina."}));
+  box.appendChild(h("p",{class:"fine",text:"Un plano guardado, un proyecto por partes (.zip) o el .json de una máquina."}));
   box.appendChild(h("details",{class:"ardet"},[h("summary",{text:"Pegar el texto de una copia"}),inp,h("div",{class:"acts l"},[mkBtn("Abrir copia","",function(){tryLoad(inp.value)})])]));
   /* 5. volver atrás */
   box.appendChild(vers);draw();

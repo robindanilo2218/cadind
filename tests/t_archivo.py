@@ -113,7 +113,7 @@ with sync_playwright() as p:
 
     # ---------- Abrir ----------
     abrir(); tab('a')
-    ok('la pestaña Abrir separa: abierto ahora, nuevo, guardados y archivo', secs() == ['Abierto ahora', 'Nuevo desde cero', 'Guardados en este navegador (0)', 'Desde un archivo (.json)'], secs())
+    ok('la pestaña Abrir separa: abierto ahora, nuevo, guardados y archivo', secs() == ['Abierto ahora', 'Nuevo desde cero', 'Guardados en este navegador (0)', 'Desde un archivo (.json o .zip)'], secs())
     ok('lo abierto va en su tarjeta verde, sin botón «Abrir»', 'Abierto aquí' in pg.inner_text('#dlg .vi.este') and pg.locator('#dlg .vi.este button:text-is("Abrir")').count() == 0, pg.inner_text('#dlg .vi.este'))
     cards = api("[].map.call(document.querySelectorAll('#dlg .vlist .vi b'),b=>b.textContent)")
     ok('la versión está en la lista (una sola, reemplazada; queda con el último nombre escrito)', cards == ['Original'], cards)
