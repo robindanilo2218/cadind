@@ -1,0 +1,8 @@
+--- a/src/pantalla.js
++++ b/src/pantalla.js
+@@ -139,4 +139,5 @@
+ function fanName(k){
+   if(String(k).indexOf("pipe:")===0)return pipeToolName(k);
++  if(String(k).indexOf("i:")===0)return indNombre(k.slice(2),1);
+   for(var i=0;i<TOOLS.length;i++)if(TOOLS[i]&&TOOLS[i][0]===k)return TOOLS[i][1];
+   return SYMX[k]?SYMX[k].s:k;

@@ -1,0 +1,106 @@
+--- a/src/model.js
++++ b/src/model.js
+@@ -11,5 +11,5 @@
+    S.hojas[i]; la hoja activa solo deja ahí su {id, n}. S.cur es el número de la hoja activa.
+    Un plano sin S.hojas es de una sola hoja, igual que siempre. */
+-var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes","terr","techo"];
++var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes","terr","techo","esq","cs"];
+ var mosVer={},mosNoShift=false,mosSwapped=false;   // vista de varias hojas: versión de cada hoja, «no corras la vista» y «hubo cambio de hoja»
+ function syncSheet(){PW=(S&&S.pw>0)?S.pw:850;PH=(S&&S.ph>0)?S.ph:1100}
+@@ -25,5 +25,5 @@
+   st=st||S;
+   var sw=function(o){return o.pw>0?o.pw:850},sh=function(o){return o.ph>0?o.ph:1100};
+-  if(!st.hojas)return[{i:0,id:"",n:"Nivel 1",act:true,pw:sw(st),ph:sh(st),ppm:st.ppm,nodes:st.nodes,walls:st.walls,wins:st.wins,syms:st.syms,txts:st.txts,dims:st.dims,rooms:st.rooms,objs:st.objs,pipes:st.pipes,terr:st.terr}];
++  if(!st.hojas)return[{i:0,id:"",n:"Nivel 1",act:true,pw:sw(st),ph:sh(st),ppm:st.ppm,nodes:st.nodes,walls:st.walls,wins:st.wins,syms:st.syms,txts:st.txts,dims:st.dims,rooms:st.rooms,objs:st.objs,pipes:st.pipes,terr:st.terr,esq:st.esq}];
+   return st.hojas.map(function(hj,i){
+     var a=i===st.cur,src=a?st:hj,o={i:i,id:hj.id,n:hj.n,act:a,pw:sw(src),ph:sh(src),ppm:src.ppm};
+@@ -130,5 +130,6 @@
+     if(st)try{escAdopta(st)}catch(_){}
+   }
+-  return st||initialState();
++  /* las pruebas de la casa sola piden window.__planoDefault="casa" o dan su propio plano */
++  return st?(window.__planoDefault?st:ejGranja(st)):initialState();
+ }
+ 
+@@ -143,5 +144,5 @@
+   if(typeof d.n==="string"&&d.n)o.n=d.n.slice(0,40);
+   if(g&&typeof g==="object"&&!Array.isArray(g)){
+-    var t={v:1,seq:seq,ppm:g.ppm,nodes:(g.nodes&&typeof g.nodes==="object"&&!Array.isArray(g.nodes))?g.nodes:{},walls:arrOf(g.walls),wins:g.wins,syms:g.syms,txts:g.txts,dims:g.dims,rooms:g.rooms,objs:g.objs,pipes:g.pipes,terr:g.terr,techo:g.techo},z={};
++    var t={v:1,seq:seq,ppm:g.ppm,nodes:(g.nodes&&typeof g.nodes==="object"&&!Array.isArray(g.nodes))?g.nodes:{},walls:arrOf(g.walls),wins:g.wins,syms:g.syms,txts:g.txts,dims:g.dims,rooms:g.rooms,objs:g.objs,pipes:g.pipes,terr:g.terr,techo:g.techo,cs:g.cs},z={};
+     ensureShape(t);
+     HKEYS.forEach(function(k){if(t[k]!==undefined)z[k]=t[k]});z.ppm=t.ppm;o.g=z;
+@@ -158,6 +159,5 @@
+   st.walls=st.walls.filter(function(w){return w&&okId(w.id)&&st.nodes[w.a]&&st.nodes[w.b]&&w.a!==w.b});
+   st.walls.forEach(function(w){                                      // mat: de qué es la pared (lo normal, block); mv: qué muebles salen en su vista
+-    if(w.mat!=="yeso"&&w.mat!=="no"&&w.mat!=="madera")delete w.mat;
+-    if(w.mx!==0&&w.mx!==1&&w.mx!==2)delete w.mx;               // pared de madera: exterior, de carga o liviana
++    murLimpia(w);
+     if(w.cu!==undefined&&!okId(w.cu))delete w.cu;       // qué cuarto cuenta una pared compartida
+     if(w.ac!==undefined){var ac={},a1=w.ac&&acabLimpia(w.ac.p),a2=w.ac&&acabLimpia(w.ac.m);if(a1)ac.p=a1;if(a2)ac.m=a2;if(a1||a2)w.ac=ac;else delete w.ac}   // acabado de cada cara
+@@ -220,4 +220,6 @@
+     if(!st.rooms.length)delete st.rooms;
+   }
++  /* de qué casa es la hoja, cuando el sitio tiene varias */
++  if(st.cs!==undefined){var cs2=typeof st.cs==="string"?st.cs.trim().slice(0,30):"";if(cs2)st.cs=cs2;else delete st.cs}
+   /* techo (láminas o losa): lo que se eligió en «Ambientes» › «Techo» */
+   if(st.techo!==undefined){var th2=techoClean(st.techo);if(th2)st.techo=th2;else delete st.techo}
+@@ -231,5 +233,5 @@
+       if(o.t==="gra"&&typeof o.ns==="number"&&o.ns>=2&&o.ns<=60)o.ns=Math.round(o.ns);else delete o.ns;
+       if((o.t==="gra"||(UD[o.t]&&UD[o.t].despiece)||(MBC&&MBC[o.t]&&MBC[o.t].asim))&&o.fl)o.fl=1;else delete o.fl;
+-      if(okN(o.ht)&&o.ht>=.005&&o.ht<=6)o.ht=Math.round(o.ht*1000)/1000;else delete o.ht;      // alto del mueble (m); az: a qué altura del piso va colgado (m)
++      if(okN(o.ht)&&o.ht>=.005&&o.ht<=12)o.ht=Math.round(o.ht*1000)/1000;else delete o.ht;      // alto del mueble (m); az: a qué altura del piso va colgado (m)
+       if(okN(o.az)&&o.az>=0&&o.az<=6)o.az=Math.round(o.az*100)/100;else delete o.az;
+       if(o.sp!=null){var spo=null;["i","d","f","a"].forEach(function(k){var v=o.sp[k];if(okN(v)&&v>=0&&v<=3){(spo=spo||{})[k]=Math.round(v*1000)/1000}});if(spo)o.sp=spo;else delete o.sp}   // lo libre que pide por cada lado (m)
+@@ -249,4 +251,7 @@
+     if(!st.pipes.length)delete st.pipes;
+   }
++  /* esquema eléctrico de máquinas y gabinetes (maquinas.js); sin elementos no queda el campo */
++  if(st.esq!==undefined){var ce=esqClean(st.esq,st);if(ce)st.esq=ce;else delete st.esq}
++  if(st.maq!==undefined){var cm=maqClean(st.maq);if(cm)st.maq=cm;else delete st.maq}
+   /* terreno (linderos): tres esquinas o más con sus dos números; sin terreno no queda el campo */
+   if(st.terr!==undefined){
+@@ -342,6 +347,6 @@
+         if(i===cu){HKEYS.forEach(function(k){delete hj[k]});delete hj.pw;delete hj.ph;delete hj.ppm;return}
+         var t={v:1,seq:st.seq,ppm:hj.ppm,pw:hj.pw,ph:hj.ph,
+-          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr,techo:hj.techo};
+-        ensureShape(t);
++          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr,techo:hj.techo,esq:hj.esq,cs:hj.cs};
++        ensureShape(t);if(t.seq>st.seq)st.seq=t.seq;
+         HKEYS.forEach(function(k){hj[k]=t[k]});
+         hj.ppm=t.ppm;delete hj.pw;delete hj.ph;putSize(hj,t.pw,t.ph);
+@@ -401,5 +406,5 @@
+ /* un grupo necesita al menos 2 piezas: si queda una sola, se suelta */
+ function cleanGroupsIn(st){
+-  var cnt={},arrs=[st.syms,st.txts,st.dims,st.walls,st.wins,st.objs||[]];
++  var cnt={},arrs=[st.syms,st.txts,st.dims,st.walls,st.wins,st.esq||[],st.objs||[]];
+   arrs.forEach(function(a){a.forEach(function(o){if(o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
+   arrs.forEach(function(a){a.forEach(function(o){if(o.g&&cnt[o.g]<2)delete o.g})});
+@@ -459,5 +464,5 @@
+   [st].concat(Array.isArray(st.hojas)?st.hojas:[]).forEach(function(c){
+     if(!c||typeof c!=="object")return;
+-    ["syms","txts","dims","walls","wins","objs"].forEach(function(k){(Array.isArray(c[k])?c[k]:[]).forEach(function(o){if(o&&o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
++    ["syms","txts","dims","walls","wins","esq","objs"].forEach(function(k){(Array.isArray(c[k])?c[k]:[]).forEach(function(o){if(o&&o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
+   });
+   Object.keys(src).forEach(function(g){
+@@ -543,6 +548,5 @@
+   var w2={id:newId("w"),a:nodeId,b:w.b};
+   if(w.g)w2.g=w.g;
+-  if(w.mat)w2.mat=w.mat;
+-  if(w.mx!=null)w2.mx=w.mx;
++  murCopia(w,w2);
+   if(w.cu)w2.cu=w.cu;
+   if(w.ac)w2.ac=JSON.parse(JSON.stringify(w.ac));
+@@ -605,5 +609,5 @@
+ function resetHistory(){syncSheet();lyrSeqReset();hist=[snapshot()];hi=0;resetObjHist();mosGen++}
+ function commit(){
+-  cleanGroups();lyrTagNew();syncSheet();
++  cleanGroups();lyrTagNew();indNombres();syncSheet();
+   var j=snapshot();
+   if(hist[hi]===j){onChange(false);return false}
+@@ -635,5 +639,5 @@
+    de esos estados sin tocar lo demás; el historial general sigue funcionando aparte. */
+ var OH={};
+-var OBJCOLL={sym:"syms",win:"wins",wall:"walls",txt:"txts",dim:"dims",obj:"objs",pipe:"pipes",ter:"terr"};
++var OBJCOLL={sym:"syms",win:"wins",wall:"walls",txt:"txts",dim:"dims",obj:"objs",pipe:"pipes",ter:"terr",esq:"esq"};
+ function canon(v){
+   if(v===null||typeof v!=="object")return JSON.stringify(v);

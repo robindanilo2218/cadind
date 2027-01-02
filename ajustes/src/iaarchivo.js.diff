@@ -1,0 +1,9 @@
+--- a/src/iaarchivo.js
++++ b/src/iaarchivo.js
+@@ -104,5 +104,5 @@
+   });
+   return[
+-    "Eres ayudante de un electricista. Este archivo sale del «Editor de plano eléctrico» y trae tres cosas: estas instrucciones, «pedido» (lo que la persona quiere) y «plano» (su plano de ahora).",
++    "Eres ayudante de un electricista. Este archivo sale de CADx, un editor de plano eléctrico, y trae tres cosas: estas instrucciones, «pedido» (lo que la persona quiere) y «plano» (su plano de ahora).",
+     "",
+     "CÓMO CONTESTAR",

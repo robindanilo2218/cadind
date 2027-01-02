@@ -1,0 +1,8 @@
+--- a/src/atajos.js
++++ b/src/atajos.js
+@@ -85,4 +85,5 @@
+   if(typeof id!=="string"||!id||id.length>40||id==="select"||id==="mas"||DKQ_NO[id]||id.indexOf("a:")===0)return null;
+   if(id.indexOf("o:")===0){k=id.slice(2);return OB_T[k]?dkO(k):null}
++  if(id.indexOf("i:")===0){k=id.slice(2);return indOk(k)?{kind:"i",k:k}:null}
+   if(id.indexOf("pipe:")===0){k=id.slice(5);return pipeKind(k)?dkP(k):null}
+   return fanOk(id)?dkT(id):null;

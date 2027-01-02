@@ -1,0 +1,53 @@
+--- a/src/draw.js
++++ b/src/draw.js
+@@ -3,5 +3,5 @@
+ function paperLines(g){
+   var pp=S&&S.par?S.par.pp:"",y,x;
+-  if(pp==="b")return;
++  if(pp==="b"||indMarco())return;                 // la hoja con cuadrícula va en papel blanco
+   if(pp==="c"){
+     var d="";
+@@ -22,5 +22,5 @@
+   var ig=el(g,"g",{class:"wlo",mask:"url(#"+id+")",style:st,stroke:INK,"stroke-width":wt+2*WLW,fill:"none","stroke-linecap":"square",opacity:.92});
+   (list||S.walls).forEach(function(w){
+-    var gm=wallGeom(w);if(!gm)return;
++    var gm=wallGeom(w),mt=murTipo(w);if(!gm||mt==="abi"||mt==="lam")return;
+     var a={x1:gm.A.x,y1:gm.A.y,x2:gm.B.x,y2:gm.B.y};
+     el(mg,"line",a);el(ig,"line",a);
+@@ -54,4 +54,9 @@
+     });
+   });
++  /* muro bajo, lámina y lados abiertos: con su propio trazo, cortado en puertas y ventanas */
++  var M=(list||S.walls).filter(function(w){return/^(bajo|lam|abi)$/.test(murTipo(w))});if(M.length){
++  var m2=el(defs,"mask",{id:id+"c",maskUnits:"userSpaceOnUse",x:-60,y:-60,width:PW+120,height:PH+120});
++  el(m2,"rect",{x:-60,y:-60,width:PW+120,height:PH+120,fill:"#fff"});m2.appendChild(cg.cloneNode(true));
++  murDibuja(g,M,id+"c");}
+   /* y las de las paredes de block: esquinas y cada 3 m */
+   if(!lado)return;
+@@ -229,4 +234,8 @@
+   }
+   hshDraw(g,screen,refs,layer,each);       // piezas de otras hojas que se ven también en esta: debajo de todo lo de esta hoja
++  if(esqAny()){var gle=layer("esq");if(gle){
++    if(screen){mdHalos(gle);if(indMarco())indCuadros(gle)}
++    var esqV=[];each(el(gle,"g",{class:"wfine"}),"esq",S.esq,function(q,o){drawEsq(q,[o]);esqV.push(o)});indExtras(gle,esqV);
++  }}       // el esquema de máquinas y gabinetes (maquinas.js)
+   var gl=layer("wall");
+   if(gl){
+@@ -258,5 +267,8 @@
+   if(screen&&!MOSQ){drawLinkMode(g);drawOrden(g);drawDuc(g)}
+   if(screen&&showNums&&!MOSQ)drawNums(g);
+-  if(!DET_RECORTE){srand(4242);drawLegend(g,refs);drawHojaTag(g);drawMarks(g)}
++  if(!DET_RECORTE){
++    if(!(esqAny()&&!S.syms.length)){srand(4242);drawLegend(g,refs)}   // una hoja de esquema sin símbolos de casa no lleva la leyenda de casa
++    drawHojaTag(g);drawMarks(g);
++  }
+   if(screen&&!MOSQ)snHost(g,refs);      // al final: las burbujas de los símbolos que no caben van encima de todo
+ }
+@@ -264,5 +276,6 @@
+    medir en el papel (las hojas de detalle no: sus vistas se acomodan solas) */
+ function drawHojaTag(g){
+-  var varias=!!S.hojas&&S.hojas.length>1,esc=!detAct()&&S.ppm>0?"escala "+escTxt():"";
++  if(indMarco())return;      // la hoja con cuadrícula ya lo dice en su cajetín
++  var varias=!!S.hojas&&S.hojas.length>1,esc=!detAct()&&S.ppm>0&&!(esqAny()&&!S.walls.length)?"escala "+escTxt():"";
+   if(!varias){if(esc){srand(hashStr("escala"));tx(g,PW-36,100,esc,{size:15,anchor:"end",jit:.3})}return}
+   var nm=S.hojas[S.cur].n,sz=nm.length>16?24:30;

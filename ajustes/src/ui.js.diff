@@ -1,0 +1,178 @@
+--- a/src/ui.js
++++ b/src/ui.js
+@@ -207,5 +207,5 @@
+ function selObj(){
+   if(!sel)return null;
+-  var a={sym:S.syms,win:S.wins,wall:S.walls,txt:S.txts,dim:S.dims,obj:S.objs,pipe:S.pipes,ter:S.terr}[sel.kind];
++  var a={sym:S.syms,win:S.wins,wall:S.walls,txt:S.txts,dim:S.dims,obj:S.objs,pipe:S.pipes,ter:S.terr,esq:S.esq}[sel.kind];
+   return a?byId(a,sel.id):null;
+ }
+@@ -218,4 +218,5 @@
+   if(sel.kind==="dim"||sel.kind==="pipe")return{x:(o.x1+o.x2)/2,y:(o.y1+o.y2)/2};
+   if(sel.kind==="ter"){var tc=terrCentro(o.pts);return{x:tc.x,y:tc.y}}
++  if(sel.kind==="esq")return esqMid(o);
+   return null;
+ }
+@@ -230,4 +231,5 @@
+   var o=selObj();if(!o)return[];
+   if(sel.kind==="ter")return terrHandles(o);
++  if(sel.kind==="esq")return esqHandles(o);
+   if(sel.kind==="wall"){var g=wallGeom(o);return g?[{h:"a",x:g.A.x,y:g.A.y},{h:"b",x:g.B.x,y:g.B.y}]:[]}
+   if(sel.kind==="win"){var s=winSpan(o);return s?[{h:"s",x:s.x1,y:s.y1},{h:"e",x:s.x2,y:s.y2}]:[]}
+@@ -282,4 +284,6 @@
+   }else if(sk==="ter"){
+     terrMark(o);
++  }else if(sk==="esq"){
++    esqMark(o);
+   }
+ }
+@@ -297,4 +301,6 @@
+     if(Lm>8||LG.on)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lgTxt(lenText(Lm)));
+   }
++  simiCapa(gOv);
++  if(drag&&drag.kind==="newcab")indPreview(drag);
+   if(drag&&drag.kind==="newdim"){
+     if(drag.b&&drag.ar){
+@@ -385,4 +391,5 @@
+   }
+   if(best)return best;
++  best=esqPick(p,any);if(best)return best;
+   var pad=Math.max(3,6/k);
+   for(i=S.txts.length-1;i>=0;i--)if(objOn("txt",S.txts[i],any)&&hitTxt(S.txts[i],p,pad))return{kind:"txt",id:S.txts[i].id};   // el título de la hoja tiene su capa («Título»)
+@@ -441,4 +448,5 @@
+   if(kind==="pipe")return{kind:"pipemove",o:obj,p0:p,s:{x1:obj.x1,y1:obj.y1,x2:obj.x2,y2:obj.y2}};
+   if(kind==="ter")return terrMoveStart(obj,p);
++  if(kind==="esq")return esqMoveStart(obj,p);
+   return{kind:"pan"};
+ }
+@@ -465,4 +473,5 @@
+       else if(sel.kind==="pipe")drag={kind:"pipeend",o:o0,h:hd.h};
+       else if(sel.kind==="ter")drag=terrHandleDown(o0,hd);
++      else if(sel.kind==="esq")drag={kind:"esqpt",o:o0,i:+hd.h.slice(1)};
+       return;
+     }
+@@ -480,5 +489,5 @@
+       if(gs){selectMulti(gs,true);drag=startMultiMove(p,o);drag.fresh=true;return}
+       selectObj(o,true);
+-      if(o.kind==="sym"||o.kind==="txt"||o.kind==="win"||o.kind==="obj"||was)drag=startMove(o.kind,selObj(),p);
++      if(o.kind==="sym"||o.kind==="txt"||o.kind==="win"||o.kind==="obj"||o.kind==="esq"||was)drag=startMove(o.kind,selObj(),p);
+       else drag=panDrag(false);
+     }else drag=panDrag(true);
+@@ -491,4 +500,6 @@
+     if(TOOL==="arrow")drag.ar=1;
+     renderOverlay();lupaTick(e);
++  }else if(TOOL==="i:cable"){
++    drag={kind:"newcab",a:indIman(p),b:null};renderOverlay();lupaTick(e);
+   }else if(isPipeTool()){
+     drag={kind:"newpipe",a:pipeSnap(p,null),b:null};renderOverlay();lupaTick(e);
+@@ -508,4 +519,6 @@
+   if(TOOL==="txt")return o.kind==="txt"?o:null;
+   if(String(TOOL).indexOf("o:")===0)return o.kind==="obj"?o:null;
++  if(simiOn())return null;
++  if(indKey()){var eo=o.kind==="esq"&&objOf("esq",o.id);return eo&&eo.t==="simbolo"?o:null}
+   return o.kind==="sym"?o:null;
+ }
+@@ -569,11 +582,15 @@
+       var pdx=snapTo(p.x-drag.p0.x,5),pdy=snapTo(p.y-drag.p0.y,5);
+       o.x1=drag.s.x1+pdx;o.y1=drag.s.y1+pdy;o.x2=drag.s.x2+pdx;o.y2=drag.s.y2+pdy;schedule();break;
++    case "esqmove":esqMoveTo(drag,p);schedule();break;
++    case "esqpt":esqPtTo(drag,p);schedule();break;
+     case "tvert":terrDragVert(drag,p);schedule();break;
+     case "tmove":terrDragMove(drag,p);schedule();break;
++    case "newcab":drag.b=indIman(p);renderOverlay();break;
+     case "newpipe":drag.b=pipeSnap(p,drag.a);lgFollow(drag);renderOverlay();break;
+     case "newwall":q=snapEnd(drag.a,p);drag.b=ejOn()?ejMove(drag,p,q,e):q;lgFollow(drag);renderOverlay();break;
+     case "newdim":q=dimEndSnap(drag.a,p,e.pointerType);drag.b=ejOn()?ejMove(drag,p,q,e):q;lgFollow(drag);renderOverlay();break;
+     case "multimove":
+-      var mdx=snapTo(p.x-drag.p0.x,5),mdy=snapTo(p.y-drag.p0.y,5);
++      var mdx=snapTo(p.x-drag.p0.x,5),mdy=snapTo(p.y-drag.p0.y,5),mdq=indPaso(p.x-drag.p0.x,p.y-drag.p0.y);
++      if(mdq){mdx=mdq[0];mdy=mdq[1]}
+       if(mdx!==drag.lx||mdy!==drag.ly){drag.lx=mdx;drag.ly=mdy;msApply(drag.sn,mdx,mdy,afOn());schedule()}break;
+     case "marquee":
+@@ -613,4 +630,10 @@
+       }
+     }else if(moved&&b&&dist(d.a.x,d.a.y,b.x,b.y)>=3)lgPending(d.kind==="newwall"?"wall":(d.ar?"arrow":"dim"),d.a,b);
++    return;
++  }
++  if(d.kind==="newcab"){
++    renderOverlay();
++    if(moved&&d.b&&dist(d.a.x,d.a.y,d.b.x,d.b.y)>=8)indTraza(d.a,d.b);
++    else if(!moved){var ck=esqPick(down.p,false);if(ck){setTool("select");selectObj(ck)}}
+     return;
+   }
+@@ -661,4 +684,6 @@
+   if(String(TOOL).indexOf("o:")===0){objAdd(TOOL.slice(2),p);return}
+   if(TOOL==="qc"){qcOpen(p);return}
++  if(simiOn()){simiTap(p);return}
++  if(indKey()){indPoner(indKey(),p);return}
+   if(SYMX[TOOL]){
+     sel=null;o=addSym(TOOL,snapTo(p.x,5),snapTo(p.y,5));commit();lgFreshSym(o);
+@@ -786,4 +811,5 @@
+     case "pipe":pipeDel(o);break;
+     case "ter":S.terr=S.terr.filter(function(x){return x!==o});if(!S.terr.length)delete S.terr;break;
++    case "esq":esqDel(o);break;
+   }
+   sel=null;commit();
+@@ -797,4 +823,5 @@
+   }else if(sel.kind==="obj"){objDup(o)}
+   else if(sel.kind==="pipe"){pipeDup(o)}
++  else if(sel.kind==="esq"){esqDup(o)}
+   else if(sel.kind==="dim"){
+     var c3=JSON.parse(JSON.stringify(o));c3.id=newId("d");delete c3.g;lyrCopy(o,c3);
+@@ -811,4 +838,5 @@
+   var c={id:newId("w"),a:newNode(A.x+25,A.y+25),b:newNode(B.x+25,B.y+25)};
+   if(o.mat)c.mat=o.mat;if(o.mx!=null)c.mx=o.mx;if(o.ac)c.ac=JSON.parse(JSON.stringify(o.ac));
++  if(o.hb)c.hb=o.hb;
+   lyrCopy(o,c);S.walls.push(c);
+   S.wins.slice().forEach(function(v){
+@@ -1006,5 +1034,5 @@
+   if(!o&&(TOOL==="dim"||TOOL==="wall"||TOOL==="arrow")){sel=null;toolInsp(box);return}
+   if(!o&&isPipeTool()){sel=null;pipeToolInsp(box);return}
+-  if(!o){sel=null;if(toqCard(box))return;box.hidden=true;return}
++  if(!o){sel=null;if(toqCard(box))return;if(indKey()){indInspTool(box);return}box.hidden=true;return}
+   box.hidden=false;
+   if(alignMode&&(alignMode.link||alignMode.linkLuz)){recLinkInsp(box);return}
+@@ -1025,4 +1053,5 @@
+   else if(kind==="pipe"){title="Tubería · "+pipeKind(o.k).n;sub=pipeSub(o)}
+   else if(kind==="ter"){title=o.n||"Terreno";sub=terrSub(o)}
++  else if(kind==="esq"){title="Esquema · "+esqTitle(o);sub=esqSub(o)}
+   if(o.g&&groupSet({kind:kind,id:o.id}))sub=(sub?sub+" · ":"")+"en un grupo";
+   ti.appendChild(h("span",{text:title}));if(sub)ti.appendChild(h("i",{text:sub}));
+@@ -1097,5 +1126,5 @@
+       /* de qué es y de qué grueso */
+       var mt=obraMat(o);
+-      box.appendChild(mkSeg("Material",[["block","Block","Pared de block o cemento"],["yeso","Tabla yeso","Pared de tabla yeso con estructura metálica"],["madera","Madera","Pared de madera: frame como en Estados Unidos y Canadá"]],mt,function(v){var c=selObj();if(!c)return;(c.cv?S.walls.filter(function(x){return x.cv&&x.cv.g===c.cv.g}):[c]).forEach(function(x){if(v==="block")delete x.mat;else x.mat=v});commit()},"matseg"));
++      box.appendChild(mkSeg("Material",[["block","Block","Pared de block o cemento"],["yeso","Tabla yeso","Pared de tabla yeso con estructura metálica"],["madera","Madera","Pared de madera: frame como en Estados Unidos y Canadá"]],mt,function(v){var c=selObj();if(!c)return;(c.cv?S.walls.filter(function(x){return x.cv&&x.cv.g===c.cv.g}):[c]).forEach(function(x){murPon(x,v)});commit()},"matseg"));
+       box.appendChild(h("label",{class:"f matg"},["Grueso ("+unSmall()+", todas)",gruesoInput()]));
+       box.appendChild(h("label",{class:"f matg"},["Columnas ("+unSmall()+", 0 = no)",columnaInput()]));
+@@ -1107,4 +1136,5 @@
+     var cb=mkTog("Calibrar",!!calib,function(){calib=!calib;renderInsp()},"Calibrar: escribir cuánto mide en realidad esta pared","");
+     box.appendChild(cb);
++    if(!calib)murInsp(box,o);
+     if(!calib)box.appendChild(mkBtn("Ver pared","",function(){var c=selObj();if(c)alzOpen(c.id)},"Ver esta pared de frente, por dentro y por fuera, con las alturas de todo"));
+     if(!calib)box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer una copia de esta pared con sus puertas y ventanas"));
+@@ -1135,6 +1165,8 @@
+   }else if(kind==="ter"){
+     terrInsp(box,o);
+-  }
+-  if(adjOpen&&!calib&&kind!=="pipe"&&kind!=="ter")box.appendChild(adjBlock(kind,o));
++  }else if(kind==="esq"){
++    esqInsp(box,o);
++  }
++  if(adjOpen&&!calib&&kind!=="pipe"&&kind!=="ter"&&kind!=="esq")box.appendChild(adjBlock(kind,o));
+ }
+ /* actualiza los números de la barra mientras se arrastra (sin reconstruirla) */
+@@ -1193,4 +1225,6 @@
+   item("Terreno (linderos)…",function(){openTerreno()});
+   item("Guía de medidas (compacta, normal, amplia)…",function(){medAbrir()});
++  item("Máquinas y gabinetes…",function(){openMaquinas()});
++  item("Diagnóstico de máquinas…",function(){openDiag()});
+   item("Normas y cálculos (NEC, NFPA)…",function(){openNormas()});
+   item("Cómo se usa",function(){openHelp()});
+@@ -1214,5 +1248,5 @@
+   var d=$("dlg");d.textContent="";
+   var li=function(a,b){return h("li",{},[h("b",{text:a}),b])};
+-  d.appendChild(h("div",{class:"box"},[h("h3",{text:"Cómo se usa"}),h("ul",{class:"help"},[
++  d.appendChild(h("div",{class:"box"},[h("h3",{text:"Cómo se usa CADx"}),h("ul",{class:"help"},[
+     li("¿No encuentras algo? ","toca la lupa de arriba (en el ordenador, Ctrl + K o /) y escribe lo que quieres: «puerta», «PDF», «presupuesto», «flipón», «ducha»… Enter lo abre. Ahí mismo están «Primeros pasos»."),
+     li("Cuartos ya armados: ","en «Machotes», la parte «De fábrica» trae baño, cocina, dormitorio, sala-comedor y lavandería con puerta, ventana, muebles, luces, interruptores, tomas y tubería, ya completados según la norma. Escribes ancho y largo, ves cómo queda, qué lleva y la mano de obra con tus precios, y «Poner en el plano». «Tablero y medidor» los pone en la pared que tengas al centro, con la distancia al transformador."),

@@ -2,15 +2,24 @@
 
 Todo lo de `cad` y lo de Plano Pro en una sola app: https://planopro.crgm.systems
 
-- **Editar:** abre un archivo de `src/`, toca el lápiz, cambia y guarda con «Commit changes». `index.html` y `sw.js` no se editan a mano: los arma `python3 build.py`. Claude lo hace en su entorno una vez al día, o cuando se lo pidas, y entonces el cambio sale en el enlace.
-- **Lo nuevo de cad:** Claude lo trae en esa misma revisión con `bash tools/traer_cad.sh`. Tus cambios se conservan. Aquí no se usan tareas de GitHub Actions.
+- **Dónde está cada cosa.** Lo que CADx y Plano tienen en común está en un solo lugar, el repo `cad`. Aquí solo está lo propio de CADx:
+  - `src/`: los archivos que solo tiene CADx (máquinas, industrial, gabinete, naves…). `modulos.json` dice en qué orden van: cada archivo y después de cuál.
+  - `ajustes/`: lo que CADx cambia en archivos de `cad`, un `.diff` por archivo. No se editan a mano.
+  - `comun.json`: qué versión de `cad` se está usando.
+  - `index.html`, `sw.js`, `manifest.webmanifest`, `icons/` y `catalogos/`: los pone `python3 build.py`, no se editan.
+- **¿Dónde hago un cambio?**
+  - Sirve para las dos apps (un arreglo de paredes, de medidas, del PDF): en `cad`, en su `src/`.
+  - Es de una parte que solo tiene CADx: aquí, en `src/`. Abre el archivo, toca el lápiz, cambia y guarda con «Commit changes».
+  - CADx necesita algo distinto en un archivo de `cad`: corre `python3 build.py`, edita el archivo en la carpeta `armado/` y vuelve a correr `python3 build.py`. El cambio queda guardado en `ajustes/`.
+  - El cambio sale en el enlace cuando Claude arma la app, una vez al día o cuando se lo pidas.
+- **Pruebas:** `bash armado/tests/run_all.sh`, después de armar.
+- **Lo nuevo de cad:** Claude lo trae en la revisión diaria con `bash tools/traer_cad.sh`, que cambia la versión en `comun.json`. Aquí no se usan tareas de GitHub Actions.
 - **Lo que CADx agrega sobre cad:** «Máquinas y gabinetes» (`src/maquinas.js`, `src/maqplano.js`, `src/maqlista.js`). Carga el `.json` de una máquina o un plano guardado, también desde «Guardar y abrir».
 - **Industrial** (`src/industrial.js`): botón «Industrial» de la barra de abajo. Hoja de 10 columnas (0 a 9) y 8 filas (A a H); cada símbolo cae centrado en su cuadro y toma su nombre solo (K6.3 = hoja 6, columna 3). Los contactos dicen de qué bobina son y en qué hoja está (/6.3C). Los cables se pegan a los bornes, siguen al símbolo al moverlo y llevan color, calibre y número. Pruebas: `tests/t_industrial.py`.
 - **Circuitos y gabinete** (`src/gabinete.js`): Industrial › «Circuitos» trae 10 circuitos listos (arranque directo, inversión, estrella-triángulo, variador, paro de emergencia…) y una granja de ejemplo. «Gabinete» dibuja la placa y la puerta con su medida, «Materiales» hace la lista de compra y «Borneras» dice qué llega a cada borne: las tres hojas se calculan solas con lo que haya en los diagramas. «Numerar» pone los números de cable. Las medidas de los aparatos son las usuales; el ancho se cambia en la tarjeta de cada símbolo. Pruebas: `tests/t_gabinete.py`.
 - **Simular** (`src/simula.js`): Industrial › «Simular». Tocas Marcha, Paro, selector o breaker y se ve qué cables tienen tensión y qué motores giran; avisa los cortocircuitos. No cambia el plano.
 - **Mantenimiento y ambientes** (`src/mantto.js`): la tarjeta de cada aparato trae «Mantenimiento» (qué se revisa, causas de fallo, historial, próxima revisión y próximo cambio estimado). Industrial › «Docs» hace gabinete, materiales, borneras, mantenimiento y causas de fallo, de todo el plano o de un solo ambiente, y los guarda en PDF. Los plazos son los usuales y se cambian por aparato. Pruebas: `tests/t_simula.py`.
 - **Nave industrial** (`src/nave.js`): Obra civil › «Nave». Pones ancho, largo y alto, y de qué es cada lado: block, block bajo con lámina encima, solo lámina o abierto. Pone las columnas y la escala. Cada pared trae «Tipo» en su tarjeta.
-- **Máquina en la planta** (`src/maqbloque.js`): Industrial › «Máquina». Un bloque con su largo y ancho reales. Al tocarlo abre su diagrama, gabinete, mantenimiento y documentos; su nombre es el ambiente de sus hojas.
 - **Máquina en la planta** (`src/maqbloque.js`): Industrial › «Máquina». Un bloque con su largo y ancho reales. Al tocarlo abre su diagrama, gabinete, mantenimiento y documentos; su nombre es el ambiente de sus hojas.
 - **Calor del gabinete** (`src/calor.js`): Industrial › «Docs» › «Calor y aire». Watts de cada aparato de adentro, temperatura que alcanza con 30, 35, 40 y 45 °C afuera y el aire acondicionado que pide.
 - **Proyecto por partes** (`src/partes.js`): «Guardar y abrir» › «Por partes (.zip)». La planta y cada máquina van en su carpeta; al abrir se elige qué máquinas traer. La tarjeta de la máquina trae «Quitar máquina».

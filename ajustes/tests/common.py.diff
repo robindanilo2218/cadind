@@ -1,0 +1,22 @@
+--- a/tests/common.py
++++ b/tests/common.py
+@@ -80,5 +80,5 @@
+ 
+ class Ed:
+-    def __init__(self, p, mobile=True, stub=True, storage=None, w=390, h=844, croquis=True, full=True, tour=False, tienda=False, cal=False, muestra=False):
++    def __init__(self, p, mobile=True, stub=True, storage=None, w=390, h=844, croquis=True, full=True, tour=False, tienda=False, cal=False, muestra=False, granja=False):
+         self.b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+         kw = dict(viewport={'width':w,'height':h}, device_scale_factor=2)
+@@ -86,9 +86,11 @@
+         self.ctx = self.b.new_context(**kw)
+         if w > 600 and full: self.ctx.add_init_script(FULL_JS)      # el ordenador ahora sale con la barra mínima: las pruebas de las barras de siempre piden «Completa» (full=False la deja como sale de fábrica)
++        self.ctx.add_init_script('window.__langDefault="es"; window.__centroDefault=1')      # las pruebas leen en español y ponen los símbolos al centro (t_orden prueba lo normal)
+         if not tour: self.ctx.add_init_script(TOUR_JS)
+         if not tienda: self.ctx.add_init_script(PRECIOS_JS)
+         if not cal: self.ctx.add_init_script(VIEJA_JS)
+         if croquis: self.ctx.add_init_script(CROQUIS_JS)      # en todo el contexto: también para las páginas que la prueba abra aparte
+-        elif not muestra: self.ctx.add_init_script('window.__planoDefault=' + json.dumps(open(os.path.join(ROOT, 'tests', 'datos', 'ejemplo_tres_pisos.json'), encoding='utf-8').read()))   # las pruebas de siempre miran el ejemplo de antes (muestra=True: el de ahora)
++        elif muestra: self.ctx.add_init_script('window.__planoDefault="casa"')      # el ejemplo de cad tal cual, sin la granja de CADx
++        elif not granja: self.ctx.add_init_script('window.__planoDefault=' + json.dumps(open(os.path.join(ROOT, 'tests', 'datos', 'ejemplo_tres_pisos.json'), encoding='utf-8').read()))   # las pruebas de siempre miran el ejemplo de antes (muestra=True: el de ahora; granja=True: el de CADx)
+         self.pg = self.ctx.new_page()
+         self.errs = []

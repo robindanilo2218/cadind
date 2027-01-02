@@ -1,0 +1,35 @@
+--- a/src/buscar.js
++++ b/src/buscar.js
+@@ -33,4 +33,5 @@
+   a("Compartir","whatsapp enviar mandar correo",function(){openCompartir()});
+   a("Ajustes","unidades metros pies pulgadas decimales configuracion barra tamaño letra pantalla opciones",function(){unAviso="";openAjustes()});
++  a("Nave industrial","bodega planta fabrica galera galpon muro bajo lamina columnas abierto sin paredes",function(){naveOpen()});
+   a("Techo y láminas","lamina laminas aguas cuatro dos una terraza losa zinc aluzinc cumbrera capote costanera canal teja techar cuantas",function(){techoOpen()});
+   a("Editar o mover un ambiente","mover cuarto ambiente abajo arriba lado cambiar medidas puerta ventana reubicar correr",function(){ambOpen(null,"planta")});
+@@ -81,4 +82,19 @@
+   a("Guía de medidas: compacta, normal o amplia","medidas compacta normal amplia huella contrahuella peldaño escalón escalera gradas inclinacion especificaciones ambiente tamaño minimo enciclopedia",function(){medAbrir()});
+   a("Normas y cálculos (NEC, NFPA)","norma reglas codigo calculo motor incendio",function(){openNormas()});
++  a("Máquinas y gabinetes","maquina gabinete esquema plc json planta industrial",function(){openMaquinas()});
++  a("Diagnóstico de máquinas","maquina falla averia señal programa plc entradas salidas",function(){openDiag()});
++  a("Símbolos industriales","maquina gabinete contactor motor variador plc esquema control mando fuerza",function(){indOpen()});
++  a("Circuitos preparados","arranque directo inversion estrella triangulo variador conveyor bomba granja ejemplo machote",function(){gabOpen()});
++  a("Gabinete eléctrico","tablero placa riel canaleta puerta tamaño armar",function(){gabVer("gab")});
++  a("Lista de materiales del gabinete","partes compra contactores riel canaleta",function(){gabVer("lista")});
++  a("Simular el diagrama","probar accionar marcha paro motor gira funcionamiento",function(){simiAbre()});
++  a("Mantenimiento de máquinas","revision historial cambio falla plan preventivo fecha",function(){gabVer("mant")});
++  a("Calor del gabinete y aire acondicionado","temperatura btu enfriar ventilador clima",function(){gabVer("calor")});
++  a("Causas de fallo de los aparatos","averia problema no arranca",function(){gabVer("fallas")});
++  a("Máquina en la planta","bloque maquina corrugadora imprenta equipo planta nave",function(){maqBloqueOpen()});
++  a("Documentos por ambiente","pdf gabinete materiales borneras ambiente maquina idioma ingles english frances portada columna centrar",function(){ambiDocs()});
++  a("Borneras","bornes terminales campo regleta clemas",function(){gabVer("bornes")});
++  a("Numerar cables","numero etiqueta alambre",function(){gabNumera()});
++  a("Hoja de esquema nueva","cuadricula diagrama maquina gabinete plano electrico industrial",function(){esqHojaNueva()});
+   a("Más símbolos","simbolos paleta electricos",function(){openPalette()});
+   a("Solo el plano (pantalla limpia)","pantalla completa esconder barras",plano(function(){soloSet(true)}));
+@@ -97,4 +113,6 @@
+   Object.keys(SYMX).forEach(function(k){poner(k,SYMX[k].n)});
+   Object.keys(OB_T).forEach(function(k){L.push({n:OB_T[k].n,k:BQ_MUE[k]||"",g:"Mueble",f:function(){showTab("plan");objArm(k)}})});
++  GAB_CIRC.forEach(function(C){L.push({n:"Circuito: "+C.n,k:C.k+" "+C.pre+" preparado machote",g:"Industrial",f:function(){gabPide(C)}})});
++  indItems().forEach(function(x){L.push({n:x.n,k:x.s+" industrial esquema",g:"Industrial",f:function(){indArm(x.k)}})});
+   PIPE_K.forEach(function(q){L.push({n:"Tubería: "+q.lw,k:"agua drenaje pvc tubo plomeria "+q.n+" "+q.s,g:"Tubería",f:function(){showTab("plan");pipeArm(q.k)}})});
+   return L;

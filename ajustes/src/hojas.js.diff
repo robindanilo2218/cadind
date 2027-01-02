@@ -1,0 +1,53 @@
+--- a/src/hojas.js
++++ b/src/hojas.js
+@@ -40,5 +40,6 @@
+ /* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */
+ function cloneContent(){
+-  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,techo:S.techo}));
++  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,techo:S.techo,esq:S.esq,cs:S.cs}));
++  if(c.esq){var em={};c.esq.forEach(function(e){var n=newId("q");em[e.id]=n;e.id=n});c.esq.forEach(function(e){if(em[e.de])e.de=em[e.de]})}
+   var nm={},wm={},nodes={};
+   Object.keys(c.nodes).forEach(function(k){var n=newId("n");nm[k]=n;nodes[n]=c.nodes[k]});
+@@ -57,5 +58,5 @@
+   if(c.terr)c.terr.forEach(function(o){o.id=newId("l")});
+   var gm={};
+-  [c.syms,c.txts,c.dims,c.walls,c.wins].forEach(function(a){a.forEach(function(o){if(o.g){if(!gm[o.g])gm[o.g]=newId("g");o.g=gm[o.g]}})});
++  [c.syms,c.txts,c.dims,c.walls,c.wins,c.esq||[]].forEach(function(a){a.forEach(function(o){if(o.g){if(!gm[o.g])gm[o.g]=newId("g");o.g=gm[o.g]}})});
+   Object.keys(gm).forEach(function(g){if(S.gn&&S.gn[g]){S.gn[gm[g]]=S.gn[g]}if(S.lyg&&S.lyg[g])S.lyg[gm[g]]=S.lyg[g]});
+   lyrSeqReset();           // lo copiado no es «lo nuevo que se dibuja»: no toma la capa activa
+@@ -77,4 +78,5 @@
+   var hj={id:newId("h"),n:copy?(S.hojas[S.cur].n+" copia").slice(0,40):nextHojaName()};
+   HKEYS.forEach(function(k){hj[k]=c[k]});
++  if(!copy&&S.cs)hj.cs=S.cs;                       // el piso nuevo es de la misma casa
+   hj.ppm=S.ppm;putSize(hj,S.pw,S.ph);              // misma escala y mismo papel que la de ahora
+   var yo=S.hojas[S.cur],pos=S.cur+1;
+@@ -203,4 +205,6 @@
+   casa.setAttribute("aria-label","Ver la casa completa: pisos separados, cortes y techo");
+   casa.addEventListener("click",openCasa);
++  var nave=null;
++  if(naveHay()){nave=h("button",{type:"button",class:"ht add casa nave",text:"⌂ Nave"});nave.setAttribute("aria-label","Ver la nave o la granja por aparte");nave.addEventListener("click",openNave)}
+   if(hv.length<2)bar.appendChild(casa);          // con varias hojas va fijo junto a «Ver»: en el celular la tira no alcanza
+   /* hojas de otros planos que se ven al lado de estas (solo para mirar) y el botón para fijar más */
+@@ -222,5 +226,5 @@
+   if(hv.length>1){
+     /* ver varias hojas a la vez: 1, 2, 3, 4 o todas (solo las que alcanzan) */
+-    var vg=h("span",{class:"vg"},[casa,h("span",{class:"vl",text:"Ver"})]),eff=mosEff(),opts=[1,2,3,4].filter(function(n){return n<=hv.length});
++    var vg=h("span",{class:"vg"},[casa].concat(nave?[nave]:[]).concat([h("span",{class:"vl",text:"Ver"})])),eff=mosEff(),opts=[1,2,3,4].filter(function(n){return n<=hv.length});
+     if(hv.length>4)opts.push(0);
+     opts.forEach(function(n){
+@@ -316,4 +320,8 @@
+   nameIn.addEventListener("change",saveName);
+   nameIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();nameIn.blur()}});
++  var csIn=h("input",{type:"text",maxlength:"30","aria-label":"Casa de esta hoja",placeholder:"Casa 1"});
++  csIn.value=S.cs||"";
++  csIn.addEventListener("change",function(){var v=csIn.value.trim().slice(0,30);makeMulti();if(v&&v!=="Casa 1")S.cs=v;else delete S.cs;csIn.value=S.cs||"";commit();render()});
++  csIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();csIn.blur()}});
+   var bCopy=mkBtn("Copiar esta hoja","",function(){var nm=addHoja(true);close();toast("Hoja «"+nm+"» creada","Deshacer",undo)});
+   var bPrev=mkBtn("← Antes","",function(){moveHoja(-1);openHojas()});
+@@ -372,5 +380,5 @@
+     h("p",{class:"fine",text:"La vista previa muestra cada hoja con el papel y la escala de abajo, con zoom fijo (100 % = tamaño real) para imprimir."}),
+     h("div",{class:"sec",text:"Esta hoja ("+(cur+1)+" de "+n+")"}),
+-    h("div",{class:"vrow"},[nameIn])].concat(tipo,[
++    h("div",{class:"vrow"},[nameIn])].concat(tipo,det?[]:[h("div",{class:"vrow"},[h("span",{class:"esl",text:"Casa"}),csIn]),h("p",{class:"fine",text:"Si el sitio tiene varias casas, escribe aquí de cuál es esta hoja (por ejemplo «Casa 2»). Vacío es la primera."})],[
+     h("div",{class:"acts l"},[bCopy,bPrev,bNext,bDel]),
+     h("div",{class:"sec",text:"Otro plano (un archivo aparte)"}),

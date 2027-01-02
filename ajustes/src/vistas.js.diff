@@ -1,0 +1,9 @@
+--- a/src/vistas.js
++++ b/src/vistas.js
+@@ -565,5 +565,5 @@
+   tx(g,x1+12,y+h*.38,"DESPIECE ORTOGONAL",{size:Math.min(17,Math.max(11,dzpFit("DESPIECE ORTOGONAL",c2-24,h*.3,17,false))),jit:0});
+   tx(g,x1+12,y+h*.82,dzvCut(info.tema||"",fs,c2-24,false),{size:fs,fill:RED,jit:0});
+-  tx(g,x2+10,y+rh*.72,dzvCut("Dibujó: "+(info.dib||"Editor de plano"),fs-1,c3-16,false),{size:fs-1,jit:0});
++  tx(g,x2+10,y+rh*.72,dzvCut("Dibujó: "+(info.dib||"CADx"),fs-1,c3-16,false),{size:fs-1,jit:0});
+   tx(g,x2+10,y+rh*1.72,"Fecha: "+(info.fecha||""),{size:fs-1,jit:0});
+   tx(g,x2+10,y+rh*2.72,dzvCut(info.obra?"Obra: "+info.obra:"Medidas en "+dzUnitLab(),fs-1,c3-16,false),{size:fs-1,jit:0});

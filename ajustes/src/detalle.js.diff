@@ -1,0 +1,15 @@
+--- a/src/detalle.js
++++ b/src/detalle.js
+@@ -13,5 +13,5 @@
+ function hojaEsDet(i,st){st=st||S;return!!(st.hojas&&st.hojas[i]&&st.hojas[i].det)}
+ /* las hojas que son niveles (lo que se dibuja y se cuenta) */
+-function nivViews(st){return hojaViews(st).filter(function(v){return!hojaEsDet(v.i,st)})}
++function nivViews(st){return esqFuera(hojaViews(st).filter(function(v){return!hojaEsDet(v.i,st)}))}
+ /* el índice de la hoja del nivel de un detalle; -1 si ya no está */
+ function detNivel(d,st){st=st||S;if(!d||!st.hojas)return-1;for(var i=0;i<st.hojas.length;i++)if(st.hojas[i].id===d.h&&!st.hojas[i].det)return i;return-1}
+@@ -137,4 +137,5 @@
+   var M=obraMuros(inf),BP=obraPar();
+   if(M.block>.005)ln_("Block: "+rmA(M.block)+" "+rmAU()+" ≈ "+obraBlocksDe(M.block,BP)+" blocks");
++  if(M.lam>.005)ln_("Lámina: "+rmA(M.lam)+" "+rmAU());
+   if(M.yeso>.005)ln_("Tabla yeso: "+rmA(M.yeso)+" "+rmAU()+" (dos caras) ≈ "+Math.ceil(M.yeso*2*obraMar()/OBRA_YESO-1e-9)+" planchas");
+   if(M.no>.005)ln_("Sin contar: "+rmA(M.no)+" "+rmAU());

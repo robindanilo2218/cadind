@@ -1,0 +1,15 @@
+[
+  ["maquinas.js", "tuberia.js"],
+  ["industrial.js", "maquinas.js"],
+  ["gabinete.js", "industrial.js"],
+  ["simula.js", "gabinete.js"],
+  ["mantto.js", "simula.js"],
+  ["nave.js", "mantto.js"],
+  ["maqbloque.js", "nave.js"],
+  ["calor.js", "maqbloque.js"],
+  ["partes.js", "calor.js"],
+  ["idioma.js", "partes.js"],
+  ["maqplano.js", "maquinas.js"],
+  ["maqlista.js", "maqplano.js"],
+  ["maqdiag.js", "maqlista.js"]
+]

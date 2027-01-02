@@ -1,0 +1,130 @@
+--- a/src/groups.js
++++ b/src/groups.js
+@@ -5,6 +5,6 @@
+    se elige todo el grupo. Las ventanas van pegadas a su pared: se mueven con ella. */
+ var ms=null;   // {items:[{kind,id}], g: el grupo, si lo elegido es justo un grupo entero}
+-var MKINDS=["sym","txt","dim","win","wall","obj"];
+-var MNAME={sym:["símbolo","símbolos"],txt:["texto","textos"],dim:["medida","medidas"],win:["ventana","ventanas"],wall:["pared","paredes"],room:["cuarto","cuartos"],obj:["mueble o grada","muebles o gradas"]};
++var MKINDS=["sym","txt","dim","win","wall","esq","obj"];
++var MNAME={sym:["símbolo","símbolos"],txt:["texto","textos"],dim:["medida","medidas"],win:["ventana","ventanas"],wall:["pared","paredes"],room:["cuarto","cuartos"],obj:["mueble o grada","muebles o gradas"],esq:["pieza del esquema","piezas del esquema"]};
+ function mkey(k,id){return k+":"+id}
+ function msHas(o){
+@@ -68,4 +68,5 @@
+     var o=x.o;
+     if(x.kind==="sym"||x.kind==="txt")pts.push({x:o.x,y:o.y});
++    else if(x.kind==="esq")pts=pts.concat(extentPts("esq",o));
+     else if(x.kind==="dim"){pts.push({x:o.x1,y:o.y1});pts.push({x:o.x2,y:o.y2})}
+     else if(x.kind==="obj")pts.push({x:o.x,y:o.y});
+@@ -76,4 +77,5 @@
+ /* esquinas aproximadas de una pieza, para dibujar el recuadro del conjunto */
+ function extentPts(kind,o){
++  if(kind==="esq"){var q0=esqBox(o);return[{x:q0.x0,y:q0.y0},{x:q0.x1,y:q0.y1}]}
+   if(kind==="sym")return[{x:o.x-17,y:o.y-17},{x:o.x+17,y:o.y+17}];
+   if(kind==="txt"){
+@@ -110,6 +112,7 @@
+     (S[OBJCOLL[k]]||[]).forEach(function(o){
+       var hit;
+-      if(!objOn(k,o,false))return;
+-      if(k==="wall"){var g=wallGeom(o);hit=!!g&&inRect(g.A,r)&&inRect(g.B,r)}
++      if(o.t==="marco"||!objOn(k,o,false))return;
++      if(k==="esq"){var q=o.t==="simbolo"?null:esqBox(o);hit=q?inRect({x:q.x0,y:q.y0},r)&&inRect({x:q.x1,y:q.y1},r):inRect(o,r)}      // cables y recuadros, si entran enteros
++      else if(k==="wall"){var g=wallGeom(o);hit=!!g&&inRect(g.A,r)&&inRect(g.B,r)}
+       else hit=inRect(pieceCenter(k,o),r);
+       if(hit)out.push({kind:k,id:o.id});
+@@ -138,5 +141,5 @@
+   MKINDS.forEach(function(k){
+     if(k!=="sym"&&k!=="dim"&&k!=="txt"&&!layerOn(k,false))return;      // símbolos, medidas y textos se miran pieza por pieza (el título de la hoja tiene su capa)
+-    (S[OBJCOLL[k]]||[]).forEach(function(o){if(!objOn(k,o,false))return;out.push({kind:k,id:o.id})});
++    (S[OBJCOLL[k]]||[]).forEach(function(o){if(o.t==="marco"||!objOn(k,o,false))return;out.push({kind:k,id:o.id})});
+   });
+   selectMulti(out,true);
+@@ -147,8 +150,9 @@
+ /* foto de cómo estaba todo al empezar: de ahí se calcula cada movimiento (así el arrastre es exacto) */
+ function msSnapshot(){
+-  var sn={sym:{},txt:{},dim:{},node:{},win:{},room:{},obj:{},geo:null},selWall={};
++  var sn={sym:{},txt:{},dim:{},node:{},win:{},room:{},obj:{},esq:{},geo:null},selWall={},esqIds={};
+   msObjs().forEach(function(x){
+     var o=x.o;
+     if(x.kind==="sym"||x.kind==="txt")sn[x.kind][o.id]={x:o.x,y:o.y};
++    else if(x.kind==="esq"){sn.esq[o.id]=JSON.parse(JSON.stringify(o));esqIds[o.id]=1}
+     else if(x.kind==="dim")sn.dim[o.id]={x1:o.x1,y1:o.y1,x2:o.x2,y2:o.y2};
+     else if(x.kind==="obj")sn.obj[o.id]={x:o.x,y:o.y};
+@@ -161,4 +165,5 @@
+   ow.rooms.forEach(function(id){var r=byId(S.rooms||[],id);if(r)sn.room[id]={x:r.x,y:r.y}});
+   ow.objs.forEach(function(id){var o=byId(S.objs||[],id);if(o&&!o.lk)sn.obj[id]={x:o.x,y:o.y}});
++  sn.peg=indPega(esqIds);          // los cables del esquema que tocan lo elegido lo siguen
+   sn.geo=cloneGeo();
+   return sn;
+@@ -171,4 +176,6 @@
+   if(list.length&&lkFrena(list)){if(!sn.lkd){sn.lkd=1;lkAvisoPared()}dx=dy=0;list=[];ok=false}     // una pared bloqueada no se deja arrastrar: no se mueve nada
+   for(id in sn.sym){o=byId(S.syms,id);if(o){o.x=r1(sn.sym[id].x+dx);o.y=r1(sn.sym[id].y+dy)}}
++  for(id in sn.esq){o=byId(S.esq||[],id);if(o)esqShift(o,sn.esq[id],dx,dy)}
++  indSigue(sn.peg,dx,dy);
+   for(id in sn.txt){o=byId(S.txts,id);if(o){o.x=r1(sn.txt[id].x+dx);o.y=r1(sn.txt[id].y+dy)}}
+   for(id in sn.dim){o=byId(S.dims,id);q=sn.dim[id];if(o){o.x1=r1(q.x1+dx);o.y1=r1(q.y1+dy);o.x2=r1(q.x2+dx);o.y2=r1(q.y2+dy)}}
+@@ -188,5 +195,7 @@
+   if(cm==null||!(cm>0)){toast("Escribe cuánto mover: "+unNudgeEj());return}
+   var u=cm*S.ppm/100,v=dirVec(d);
+-  if(!msApply(msSnapshot(),v[0]*u,v[1]*u))return;
++  var pz=indPaso(v[0]*u,v[1]*u);
++  if(pz){var ce=msObjs().some(function(q){return q.o.t==="simbolo"});pz=[v[0]*(ce?IND_G.cw:10),v[1]*(ce?IND_G.ch:10)]}      // en la cuadrícula, un cuadro por toque
++  if(!msApply(msSnapshot(),pz?pz[0]:v[0]*u,pz?pz[1]:v[1]*u))return;
+   if(commit())ensureVisible();else toast("No se pudo mover en esa dirección");
+ }
+@@ -209,4 +218,9 @@
+     var o=it.o,q,v;
+     if(it.kind==="sym"||it.kind==="obj"){q=rot(o.x,o.y);o.x=q.x;o.y=q.y;v=normRot((o.rot||0)+deg);if(v)o.rot=v;else delete o.rot}
++    else if(it.kind==="esq"){
++      if(o.t==="linea")o.p=o.p.map(function(z){var w=rot(z[0],z[1]);return[w.x,w.y]});
++      else if(o.t==="rect"||o.t==="modulo"){q=rot(o.x+o.w/2,o.y+o.h/2);esqShift(o,JSON.parse(JSON.stringify(o)),q.x-o.x-o.w/2,q.y-o.y-o.h/2)}
++      else{q=rot(o.x,o.y);o.x=q.x;o.y=q.y;v=normRot((o.rot||0)+deg);if(v)o.rot=v;else delete o.rot}
++    }
+     else if(it.kind==="txt"){q=rot(o.x,o.y);o.x=q.x;o.y=q.y;o.rot=normRot((o.rot||0)+deg)}
+     else if(it.kind==="dim"){
+@@ -241,4 +255,6 @@
+   function clone(o,p){var c=JSON.parse(JSON.stringify(o));c.id=newId(p);delete c.lk;hshStrip(c);return c}
+   var copiado={};
++  var em={},emN=[];
++  if(indMarco()&&objs.some(function(x){return x.kind==="esq"&&x.o.t==="simbolo"})){DX=IND_G.cw;DY=0}        // en la cuadrícula, a la columna de al lado
+   if(ng&&S.lyg&&S.lyg[ms.g])S.lyg[ng]=S.lyg[ms.g];       // el grupo copiado queda en la misma capa
+   objs.forEach(function(x){
+@@ -246,4 +262,5 @@
+     if(x.kind==="obj"){c=clone(o,"o");c.x=r1(o.x+DX);c.y=r1(o.y+DY);tag(c);lyrCopy(o,c);S.objs.push(c);out.push({kind:"obj",id:c.id});copiado[o.id]=1}
+     else if(x.kind==="sym"){c=clone(o,"s");c.x=r1(o.x+DX);c.y=r1(o.y+DY);tag(c);lyrCopy(o,c);S.syms.push(c);out.push({kind:"sym",id:c.id})}
++    else if(x.kind==="esq"){c=clone(o,"q");em[o.id]=c.id;emN.push(c);esqShift(c,JSON.parse(JSON.stringify(c)),DX,DY);tag(c);lyrCopy(o,c);S.esq.push(c);out.push({kind:"esq",id:c.id})}
+     else if(x.kind==="txt"){c=clone(o,"t");c.x=r1(o.x+DX);c.y=r1(o.y+DY);c.ch=0;tag(c);lyrCopy(o,c);S.txts.push(c);out.push({kind:"txt",id:c.id})}
+     else if(x.kind==="dim"){c=clone(o,"d");c.x1=r1(o.x1+DX);c.y1=r1(o.y1+DY);c.x2=r1(o.x2+DX);c.y2=r1(o.y2+DY);tag(c);lyrCopy(o,c);S.dims.push(c);out.push({kind:"dim",id:c.id})}
+@@ -251,6 +268,8 @@
+       if(!S.nodes[o.a]||!S.nodes[o.b])return;
+       c={id:newId("w"),a:dn(o.a),b:dn(o.b)};if(o.mat)c.mat=o.mat;if(o.mx!=null)c.mx=o.mx;if(o.ac)c.ac=JSON.parse(JSON.stringify(o.ac));tag(c);lyrCopy(o,c);S.walls.push(c);wallMap[o.id]=c.id;out.push({kind:"wall",id:c.id});
++      if(o.hb)c.hb=o.hb;
+     }
+   });
++  emN.forEach(function(c){if(em[c.de])c.de=em[c.de]});          // los contactos copiados son de la bobina copiada
+   /* las ventanas de las paredes copiadas viajan con la copia */
+   S.wins.slice().forEach(function(v){
+@@ -273,4 +292,5 @@
+   S.txts=S.txts.filter(function(o){return!dead["txt:"+o.id]});
+   S.dims=S.dims.filter(function(o){return!dead["dim:"+o.id]});
++  if(S.esq){S.esq=S.esq.filter(function(o){return!dead["esq:"+o.id]});if(!S.esq.length)delete S.esq}
+   S.wins=S.wins.filter(function(o){return!dead["win:"+o.id]});
+   if(S.objs)S.objs=S.objs.filter(function(o){return!dead["obj:"+o.id]});
+@@ -397,5 +417,5 @@
+ 
+ /* ---------- alinear y repartir (solo símbolos y textos) ---------- */
+-function pointPieces(){return msObjs().filter(function(x){return x.kind==="sym"||x.kind==="txt"})}
++function pointPieces(){return msObjs().filter(function(x){return x.kind==="sym"||x.kind==="txt"||(x.kind==="esq"&&(x.o.t==="simbolo"||x.o.t==="texto"||x.o.t==="pieza"))})}
+ function msAlign(axis){
+   var l=pointPieces();
+@@ -488,4 +508,5 @@
+   box.appendChild(mkBtn("↻ Girar","",function(){msRotate(90)},"Girar todo 90 grados a la derecha"));
+   hshBtn(box);
++  indInspVarios(box);
+   box.appendChild(mkBtn("Duplicar","",msDuplicate,"Hacer una copia de todo lo elegido"));
+   /* la altura de todos los símbolos elegidos a la vez (vacío si no están todos a la misma) */
+@@ -532,4 +553,5 @@
+     var o=x.o;
+     if(x.kind==="sym"||x.kind==="txt")pts.push({x:o.x,y:o.y});
++    else if(x.kind==="esq")pts=pts.concat(extentPts("esq",o));
+     else if(x.kind==="dim"){pts.push({x:o.x1,y:o.y1});pts.push({x:o.x2,y:o.y2})}
+     else if(x.kind==="obj")obCorners(o,0).forEach(function(p){pts.push({x:p[0],y:p[1]})});

@@ -1,0 +1,16 @@
+--- a/tests/t_layers.py
++++ b/tests/t_layers.py
+@@ -78,5 +78,5 @@
+     S=e.S()
+     pg.click('#layers .lp .bt:has-text("Solo símbolos")'); pg.wait_for_timeout(120)
+-    l=lay(pg); chk('solo simbolos', {k:v for k,v in l['lock'].items() if not k.startswith('tub') and k not in ('fle','ter')}=={'sym':0,'box':0,'rec':1,'tit':1,'txt':1,'dim':1,'win':1,'wall':1,'room':1,'obj':1}, l['lock'])
++    l=lay(pg); chk('solo simbolos', {k:v for k,v in l['lock'].items() if not k.startswith('tub') and k not in ('fle','ter','esq')}=={'sym':0,'box':0,'rec':1,'tit':1,'txt':1,'dim':1,'win':1,'wall':1,'room':1,'obj':1}, l['lock'])
+     chk('badge 8', pg.inner_text('#layBtn b')=='8')
+     nd=S['nodes'][S['walls'][0]['a']]
+@@ -85,5 +85,5 @@
+     r=pick(pg,s0['x'],s0['y']); chk('symbol still picked', r and r['kind']=='sym', r)
+     pg.click('#layers .lp .bt:has-text("Solo textos")'); pg.wait_for_timeout(120)
+-    l=lay(pg); chk('solo textos', {k:v for k,v in l['lock'].items() if not k.startswith('tub') and k not in ('fle','ter')}=={'sym':1,'box':1,'rec':1,'tit':0,'txt':0,'dim':1,'win':1,'wall':1,'room':1,'obj':1}, l['lock'])
++    l=lay(pg); chk('solo textos', {k:v for k,v in l['lock'].items() if not k.startswith('tub') and k not in ('fle','ter','esq')}=={'sym':1,'box':1,'rec':1,'tit':0,'txt':0,'dim':1,'win':1,'wall':1,'room':1,'obj':1}, l['lock'])
+     r=pick(pg,s0['x'],s0['y']); chk('symbol not picked in solo textos', not (r and r['kind']=='sym'), r)
+     # herramienta de poner reactiva la capa

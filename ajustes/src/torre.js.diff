@@ -1,0 +1,14 @@
+--- a/src/torre.js
++++ b/src/torre.js
+@@ -299,5 +299,5 @@
+ /* ---------- los botones de «Torre» en «Casa completa» ---------- */
+ function torreBarra(bar,fila,D){
+-  var opc=[["Toda la casa",TORRE.q==="casa",function(){TORRE.q="casa";casaRepinta()},"Todos los pisos completos"]];
++  var opc=[[(CASA.nave?"Toda la nave":"Toda la casa"),TORRE.q==="casa",function(){TORRE.q="casa";casaRepinta()},"Todos los pisos completos"]];
+   if(torreZona(D,"gradas")!==undefined)opc.push(["Solo las gradas",TORRE.q==="gradas",function(){TORRE.q="gradas";casaRepinta()},"Solo la columna de las gradas, piso sobre piso"]);
+   if(TORRE.amb)opc.push(["Solo «"+TORRE.amb.n+"»",TORRE.q==="amb",function(){TORRE.q="amb";casaRepinta()},"Lo que queda arriba y abajo de este ambiente"]);
+@@ -319,3 +319,3 @@
+   torreAbrir(D);
+ }
+-function torreAbrir(D){CASA.d=D||casaData();if(!CASA.d)return;CASA.v="torre";CASA.z=1;CASA.vy=null;sdGo(casaPantalla)}
++function torreAbrir(D){CASA.nave=false;CASA.d=D||casaData();if(!CASA.d)return;CASA.v="torre";CASA.z=1;CASA.vy=null;sdGo(casaPantalla)}

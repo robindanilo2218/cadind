@@ -1,0 +1,21 @@
+--- a/src/gradas.js
++++ b/src/gradas.js
+@@ -118,8 +118,17 @@
+ /* ---------- de qué gradas, en qué nivel ---------- */
+ /* los niveles de abajo hacia arriba: el sótano va debajo, aunque su hoja esté al final */
+-function grPisos(){
++/* los pisos de una casa (sin decir cuál, la de la hoja de ahora); con "*", los de todas */
++function grPisos(cs){
+   var L=nivViews(),re=/s[oó]tano|subsuelo|basement/i;
++  if(cs!=="*"){
++    var c=cs!=null?cs:(S.cs||""),M=L.filter(function(v){return(v.cs||"")===c});
++    if(!M.length&&L.length)M=L.filter(function(v){return(v.cs||"")===(L[0].cs||"")});
++    L=M;
++  }
+   return L.filter(function(v){return re.test(v.n||"")}).concat(L.filter(function(v){return!re.test(v.n||"")}));
+ }
++/* las casas del sitio, en el orden de sus hojas ("" es la primera, sin nombre) */
++function casaLista(){var out=[];nivViews().forEach(function(v){var c=v.cs||"";if(out.indexOf(c)<0)out.push(c)});return out}
++function casaNom(c){return c||"Casa 1"}
+ function grNivel(i){var L=grPisos(),k;for(k=0;k<L.length;k++)if(L[k].i===i)return k;return 0}
+ function grNombre(i){var v=hojaViews()[i];return v?v.n:"este nivel"}
