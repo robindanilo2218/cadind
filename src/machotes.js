@@ -274,7 +274,8 @@ function mcPlace(f,o){
   Object.keys(f.nodes).forEach(function(id){var n=f.nodes[id];nm[id]=newNode(X(n.x),Y(n.y))});
   f.walls.forEach(function(w){
     if(!nm[w.a]||!nm[w.b])return;
-    var c=murCopia(w,{id:newId("w"),a:nm[w.a],b:nm[w.b]});G(w,c);S.walls.push(c);wm[w.id]=c.id;out.push({kind:"wall",id:c.id});
+    var c={id:newId("w"),a:nm[w.a],b:nm[w.b]};if(w.mat)c.mat=w.mat;if(w.mx!=null)c.mx=w.mx;if(w.ac)c.ac=JSON.parse(JSON.stringify(w.ac));G(w,c);S.walls.push(c);wm[w.id]=c.id;out.push({kind:"wall",id:c.id});
+    if(w.hb)c.hb=w.hb;
   });
   f.wins.forEach(function(v){
     if(!wm[v.w])return;

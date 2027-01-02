@@ -7,7 +7,7 @@ function bqNorm(s){s=String(s||"").toLowerCase();return s.normalize?s.normalize(
 var BQ_SIN={select:"mover seleccionar elegir",multi:"varias seleccionar varios",t120:"tomacorriente enchufe contacto tomas",t240:"tomacorriente 220 enchufe 240",luz:"foco bombillo bombilla lampara plafon luminaria luces",
   sw:"apagador switch suiche interruptores",tab:"centro de carga panel flipones breakers caja principal",wall:"muro tabique",door:"puertas",win:"ventanas vidrio",room:"nombre area m2 habitacion",dim:"cota medir medida distancia cinta regla",
   txt:"nota escribir letrero leyenda",arrow:"señalar indicar",ac:"minisplit mini split aire",sw2:"apagador doble switch",sw3:"apagador tres vias escalera conmutador",gfci:"falla a tierra humedad proteccion",tv:"cable television antena",
-  dat:"internet red ethernet wifi",apl:"lampara de pared aplique exterior",ref:"luz exterior patio",emerg:"salida apagon",lin:"tira led lineal neon fluorescente tubo de luz",vent:"abanico",ext:"campana extraccion",ducha:"regadera electrica",
+  dat:"internet red ethernet wifi",apl:"lampara de pared aplique exterior",ref:"luz exterior patio",emerg:"salida apagon",humo:"alarma incendio fuego detector sensor",lin:"tira led lineal neon fluorescente tubo de luz",vent:"abanico",ext:"campana extraccion",ducha:"regadera electrica",
   cal:"boiler termotanque",bomba:"hidroneumatico pozo cisterna",est:"cocina electrica",timb:"campanita chicharra",caja:"registro paso",cro:"octagonal registro",crr:"rectangular registro",reg:"suelo piso registro",med:"contador acometida luz empresa",
   mot1:"motor monofasico",mot3:"motor trifasico tres fases",masa:"panaderia",moli:"nixtamal",pica:"zacate forraje",mezc:"concentrado granja"};
 var BQ_MUE={gra:"escalera escalones gradas",ref:"refri nevera refrigeradora",est:"cocina fogon hornillas",fre:"lavatrastos lavaplatos pantry",gab:"alacena mueble de cocina",inod:"sanitario water taza inodoro",lava:"lavabo lavamanos",
@@ -20,7 +20,7 @@ function bqItems(){
   function lista(m){return function(){showTab("list");setListMode(m)}}
   function plano(f){return function(){showTab("plan");f()}}
   a("Machotes y cuartos ya armados","plantilla modelo baño cocina dormitorio sala comedor lavanderia habitacion de fabrica cuarto armado",function(){openMachotes()});
-  a("Cotización para el cliente","presupuesto precio cobrar cliente factura oferta mano de obra anticipo iva whatsapp cuanto cuesta electricista sugerido por punto",function(){openCotizar()});
+  a("Cotización para el cliente","presupuesto precio cobrar cliente factura oferta mano de obra anticipo iva whatsapp cuanto cuesta electricista sugerido por punto albanileria block repello tabla yeso piso ceramico pintura techo estructura metal muebles carpinteria plomeria puertas ventanas balcones diseno resumen de obra",function(){openCotizar()});
   a("Revisar el plano (norma)","nec errores avisos problemas gfci revision chequear normativa que falta",function(){openRevisar()});
   a("Lista de materiales","materiales cantidades comprar ferreteria metros de cable tubo cajas",lista("mat"));
   a("Guardar y abrir","archivo respaldo copia json descargar cargar subir exportar",function(){openArchivo()});
@@ -54,6 +54,7 @@ function bqItems(){
   a("Torre: todos los niveles en isométrico","vista de torre niveles pisos casa completa isometrica isometrico 3d volumen",function(){casaIr("torre")});
   a("Casa completa: pisos, fachadas y cortes","vista de la casa entera niveles pisos fachada corte seccion techo 3d",function(){casaIr("pisos")});
   a("Ambientes: planta, 3D y paredes","ambiente cuarto isometrico 3d vista pared muebles profundidad",function(){ambOpen()});
+  a("Capas y acabados de las paredes: block, repello, cernido, azulejo, pintura","capas acabado pared block repello cernido alisado azulejo pintura sellador columnas soleras mocheta corte de la pared",function(){acabOpen()});
   a("Frame de tabla yeso: estructura, láminas y cortes","frame estructura postes canales drywall tablayeso gypsum lamina plancha divisiones material de la pared grueso espesor",function(){frOpen()});
   a("Frame de madera: lista de corte, clavos y materiales","pared de madera frame parales soleras cabezal dintel osb clavos tornillos americano canadiense platform framing carpinteria",function(){madOpen()});
   a("Piso, cielo falso, tabla yeso y block","ceramica baldosa porcelanato azulejo cielo raso tablayeso gypsum bloque cantidad",function(){ambOpen(null,"piso")});

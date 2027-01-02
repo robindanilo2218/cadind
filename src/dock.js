@@ -96,6 +96,9 @@ function dkHoja(){
   var n=dkHojaN(),s=b.querySelector("svg"),tt=S&&S.hojas?S.hojas.length:1;
   if(s&&s.getAttribute("data-n")!==String(n)){s.innerHTML=dkHojaIc(n);s.setAttribute("data-n",String(n))}
   b.setAttribute("aria-label","Hojas del plano: estás en la hoja "+n+" de "+tt);
+  var a=$("dtHa"),z=$("dtHs");
+  if(a&&z){a.hidden=z.hidden=tt<2;a.disabled=n<=1;z.disabled=n>=tt}
+  b.parentNode.classList.toggle("pg",tt>1);
 }
 /* el botón «Plano 1» (con cuántos planos hay): solo existe cuando hay más de un plano en este aparato o esta pestaña trabaja otro que no es el 1 (con un solo plano la barra es la de siempre); abre «Mis planos» */
 function dkPlan(){
@@ -109,7 +112,7 @@ function dkPlan(){
     tp.insertBefore(b,$("dtC"));
   }
   g=b.querySelector("b");
-  b.querySelector(".pt").textContent="Plano "+SLOT;
+  b.querySelector(".pt").textContent=(window.innerWidth<=520&&S&&S.hojas&&S.hojas.length>1?"P":"Plano ")+SLOT;   // con las flechas de hoja no cabe largo
   g.textContent=String(n);g.hidden=n<2;
   b.classList.toggle("cnt",n>1);
   b.setAttribute("aria-label","Estás en el plano "+SLOT+(ob?" ("+ob+")":"")+(n>1?". Hay "+n+" planos en este aparato":"")+". Toca para ver tus planos");
@@ -137,7 +140,7 @@ function dkData(cat){
   function ex(k){return!!(ICO[k]||SYMX[k])}
   switch(cat){
     case"ele":return[
-      ["t120","t240","luz","sw","tab","ac","sw2","sw3","gfci","tv","dat","apl","emerg","vent","ext","ducha","cal","bomba","est","timb","med"].filter(ex).map(dkT).concat([dkT("mas")]),
+      ["t120","t240","luz","sw","tab","ac","sw2","sw3","gfci","tv","dat","apl","emerg","humo","vent","ext","ducha","cal","bomba","est","timb","med"].filter(ex).map(dkT).concat([dkT("mas")]),
       ["mot1","mot3","masa","moli","pica","mezc"].filter(ex).map(dkT),
       [dkA("Recorrido",DKI.rec,function(){openRec()}),
        dkA("Cargas",DKI.car,function(){showTab("list");setListMode("car")}),
@@ -300,9 +303,14 @@ function dockBuild(){
   }
   tb("dtU","Atrás: deshace lo último",dkSvg(dkDom("bUndo")),function(){$("bUndo").click()},"Atrás");
   tb("dtR","Adelante: vuelve a poner lo que deshiciste",dkSvg(dkDom("bRedo")),function(){$("bRedo").click()},"Adelante");
-  tb("dtAnt","Hoja anterior",dkSvg('<path d="M15 5l-7 7 7 7"/>'),function(){goHoja(S.cur-1);dockSync()});
+  /* a los lados del icono de Hojas: la anterior y la siguiente, de una en una (solo salen con más de una hoja) */
+  function flecha(id,lado,d,ic,lb){
+    var b=tb(id,"Hoja "+lado.toLowerCase(),dkSvg(ic),function(){tkHoja(d)},lb);b.classList.add("pn");b.hidden=true;
+    var k=tkSuf(d<0?"hoja-":"hoja+");if(k)b.title="Hoja "+lado.toLowerCase()+k;
+  }
+  flecha("dtHa","anterior",-1,'<path d="M15 5l-7 7 7 7"/>',"Anterior");
   tb("dtH","Hojas del plano",dkSvg(dkHojaIc(dkHojaN())),function(){dkTop(!DK.top)},"Hojas");
-  tb("dtSig","Hoja siguiente",dkSvg('<path d="M9 5l7 7-7 7"/>'),function(){goHoja(S.cur+1);dockSync()});
+  flecha("dtHs","siguiente",1,'<path d="M9 5l7 7-7 7"/>',"Siguiente");
   tb("dtC","Capas: ocultar o bloquear tipos de piezas",dkSvg(DKI.cap)+'<b hidden></b>',function(ev){
     ev.stopPropagation();           // igual que el botón «Capas» de siempre: el toque no debe cerrar el panel que abre
     dkTop(false);toggleLayers();
@@ -409,8 +417,7 @@ function dockSync(){
   if(r)$("dtR").disabled=r.disabled;
   if(bd)$("dtL").querySelector("b").textContent=bd.textContent;
   $("dtH").classList.toggle("on",on&&!!DK.top);
-  var nh=hojaCount();$("dtAnt").hidden=$("dtSig").hidden=nh<2;$("dtAnt").disabled=!S.cur;$("dtSig").disabled=!S.hojas||S.cur>=nh-1;
-  dkCapas();dkPlan();
+  dkHoja();dkCapas();dkPlan();
   if(on){if(DKQ.dirty||DKQ.w!==DKEL.wrap.clientWidth)dkqRender();else dkqMark()}
   else if(DKQ.cap||DKEL.q.firstChild){DKEL.q.textContent="";DKEL.qs.hidden=true;DKQ.cap=0;DKQ.dirty=1}     // con otras barras no hay atajos
   if(vp)vp.style.setProperty("--dkh",(on?DKEL.wrap.offsetHeight:0)+"px");

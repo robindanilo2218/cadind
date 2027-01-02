@@ -7,12 +7,12 @@
      sd de qué lado de la pared abre la puerta (1 o -1) · hg bisagra: 0 junto al principio de la pared, 1 junto al final
    La pared se corta en la abertura, así los cuartos quedan cerrados y de ahí salen las caras, las áreas y la pintura. */
 var DOORC="#b3641e";   // color de las puertas en los números y en la lista
-var WIN_KINDS=[["v","Ventana"],["f","Ventana fija"],["l","Celosía"],["m","Malla de metal"],["d","Puerta"],["c","Puerta corrediza"],["h","Hueco sin puerta"],["b","Desayunador"]];
-var WIN_AL={v:1.2,f:1.2,l:1.2,m:1.2,d:2.1,c:2.1,h:2.1,b:1.05};      // alto de siempre, en metros
-var WIN_AN={v:.9,f:.9,l:.9,m:.9,d:0,c:0,h:0,b:1.05};              // antepecho de siempre, en metros
-function winKind(v){var k=v&&v.k;return(typeof k==="string"&&k.length===1&&"flmdchb".indexOf(k)>=0)?k:"v"}
-function winIsDoor(v){var k=winKind(v);return k==="d"||k==="c"||k==="h"}
-function winHasSill(k){return k!=="d"&&k!=="c"&&k!=="h"}      // lleva antepecho (en el desayunador, la media pared)
+var WIN_KINDS=[["v","Ventana"],["f","Ventana fija"],["l","Celosía"],["m","Malla de metal"],["d","Puerta"],["c","Puerta corrediza"],["h","Hueco sin puerta"],["b","Desayunador"],["g","Portón de cochera"]];
+var WIN_AL={v:1.2,f:1.2,l:1.2,m:1.2,d:2.1,c:2.1,h:2.1,b:1.05,g:2.13};      // alto de siempre, en metros
+var WIN_AN={v:.9,f:.9,l:.9,m:.9,d:0,c:0,h:0,b:1.05,g:0};              // antepecho de siempre, en metros
+function winKind(v){var k=v&&v.k;return(typeof k==="string"&&k.length===1&&"flmdchbg".indexOf(k)>=0)?k:"v"}
+function winIsDoor(v){var k=winKind(v);return k==="d"||k==="c"||k==="h"||k==="g"}
+function winHasSill(k){return k!=="d"&&k!=="c"&&k!=="h"&&k!=="g"}      // lleva antepecho (en el desayunador, la media pared)
 function winOv(v){return v&&typeof v.ov==="number"?v.ov:.3}   // cuánto vuela la barra del desayunador (m)
 function winFamilia(k){return k==="b"?"b":winHasSill(k)?"v":"p"}
 function winKindName(v){var k=winKind(v);for(var i=0;i<WIN_KINDS.length;i++)if(WIN_KINDS[i][0]===k)return WIN_KINDS[i][1];return"Ventana"}
@@ -154,6 +154,7 @@ function doorGlyph(g,v,s){
     winJambs(g,s,!(sin&&v.off<=.6&&sin[w.a]),!(sin&&v.off+v.len>=s.L-.6&&sin[w.b]));return;
   }
   winJambs(g,s);
+  if(k==="g"){portonGlyph(g,v,s);return}
   if(k==="c"){
     /* corrediza: dos hojas, una un poco hacia cada cara, que se traslapan al medio */
     var o=cotaHalf()*.42,L=s.len,m1=L*.56,m0=L*.44;
@@ -168,9 +169,18 @@ function doorGlyph(g,v,s){
 function winDraw(g,v){
   var s=winSpan(v);if(!s)return;
   var k=winKind(v);
-  if(k==="d"||k==="c"||k==="h"){doorGlyph(g,v,s);return}
+  if(k==="d"||k==="c"||k==="h"||k==="g"){doorGlyph(g,v,s);return}
   if(k==="b"){barraGlyph(g,v,s);return}
   winGlyph(g,s.x1,s.y1,s.x2,s.y2,s.nx,s.ny,k);
+}
+/* portón seccional: la hoja cerrada en la pared y, punteado hacia adentro (sd), por donde sube */
+function portonGlyph(g,v,s){
+  var sd=v.sd===-1?-1:1,o=cotaHalf()+.35*S.ppm,nx=s.nx*sd,ny=s.ny*sd,L=s.len,i,t;
+  function P(u,q){return[s.x1+s.ux*u+nx*q,s.y1+s.uy*u+ny*q]}
+  ln(g,s.x1,s.y1,s.x2,s.y2,INK,2.2,{amp:.15,single:true});
+  var a=P(0,0),b=P(0,o),c=P(L,o),d=P(L,0);
+  el(g,"path",{d:"M"+f1(a[0])+" "+f1(a[1])+"L"+f1(b[0])+" "+f1(b[1])+"L"+f1(c[0])+" "+f1(c[1])+"L"+f1(d[0])+" "+f1(d[1]),fill:"none",stroke:INK,"stroke-width":1.1,"stroke-dasharray":"5 4",opacity:.75});
+  for(i=1;i<4;i++){t=L*i/4;var p=P(t,0),q=P(t,o);el(g,"line",{x1:f1(p[0]),y1:f1(p[1]),x2:f1(q[0]),y2:f1(q[1]),stroke:INK,"stroke-width":.8,"stroke-dasharray":"3 4",opacity:.6})}
 }
 /* desayunador: la media pared y, encima, la losa de la barra que vuela hacia un lado */
 function barraGlyph(g,v,s){
@@ -200,6 +210,50 @@ function colNodos(){
     if(b&&(a||sin[w.b]))C[w.b]=1;
   });
   return C;
+}
+/* las columnas de las paredes de block: en cada esquina o punta y, en medio, cada 3 m o menos. Es la misma lista que dibuja el
+   plano y que cuenta la cotización de albañilería. Si en medio cae una puerta o ventana, la columna se corre a su orilla.
+   Devuelve [{x, y, g}] en unidades del dibujo; g es la pared que le da la dirección. */
+function colBlock(){
+  var R=[],lado=colLado()||Math.max(.15*S.ppm,wallT()),h=lado/2,cols=colNodos(),sin=colCm()>0?winSinPoste():{},vistas={},tiras=[];
+  function libre(x,y,d){return R.every(function(c){return Math.hypot(c.x-x,c.y-y)>=d})}
+  function esquina(nid,g){
+    var n=S.nodes[nid];
+    if(n&&!(sin[nid]&&!cols[nid])&&libre(n.x,n.y,8))R.push({x:n.x,y:n.y,g:g});
+  }
+  S.walls.forEach(function(w){
+    if(vistas[w.id]||obraMat(w)!=="block"||!wallGeom(w))return;
+    if(!w.cv){vistas[w.id]=1;tiras.push([w]);return}
+    /* una pared curva son muchos tramos cortos: se mide entera, de punta a punta */
+    var q=S.walls.filter(function(x){return x.cv&&x.cv.g===w.cv.g&&obraMat(x)==="block"&&wallGeom(x)}),t=[],nid=w.cv.a,i;
+    q.forEach(function(x){vistas[x.id]=1});
+    while(q.length){
+      for(i=0;i<q.length&&q[i].a!==nid&&q[i].b!==nid;i++);
+      if(i===q.length)i=0;
+      var s=q.splice(i,1)[0];nid=s.a===nid?s.b:s.a;t.push(s);
+    }
+    tiras.push(t);
+  });
+  tiras.forEach(function(t){
+    var w=t[0],u=t[t.length-1];
+    if(!w.cv){esquina(w.a,wallGeom(w));esquina(w.b,wallGeom(w));return}
+    esquina(w.cv.a,wallGeom(w));esquina(w.cv.b,wallGeom(u));
+  });
+  tiras.forEach(function(t){
+    var T=t.reduce(function(a,w){return a+wallGeom(w).L},0),n=Math.ceil(T/S.ppm/3-1e-9),k;
+    for(k=1;k<n;k++){
+      var d=T*k/n,i=0,g=wallGeom(t[0]),nid=t[0].cv?t[0].cv.a:t[0].a;
+      while(i<t.length-1&&d>g.L){d-=g.L;nid=t[i].a===nid?t[i].b:t[i].a;i++;g=wallGeom(t[i])}
+      if(t[i].a!==nid)d=g.L-d;
+      var ab=S.wins.filter(function(v){return v.w===t[i].id}).map(function(v){return[v.off-h,v.off+v.len+h]}),cabe=function(s){return ab.every(function(o){return s<=o[0]+.01||s>=o[1]-.01})};
+      var op=[d];ab.forEach(function(o){op.push(o[0],o[1])});
+      op=op.filter(function(s){return s===d?cabe(s):s>=0&&s<=g.L&&cabe(s)}).sort(function(a,b){return Math.abs(a-d)-Math.abs(b-d)});
+      if(!op.length)continue;
+      var x=g.A.x+g.ux*op[0],y=g.A.y+g.uy*op[0];
+      if(libre(x,y,lado))R.push({x:x,y:y,g:g});
+    }
+  });
+  return R;
 }
 function winSinPoste(){
   var N={},ok={};
@@ -288,6 +342,7 @@ function winLegendGlyph(g,k,x,y){
   if(k==="v"||k==="f"||k==="l"||k==="m"){winGlyph(g,x-15,y,x+15,y,0,1,k);return}
   var v={k:k,sd:-1,hg:0},s={x1:x-11,y1:y+4,x2:x+11,y2:y+4,ux:1,uy:0,nx:0,ny:1,len:22};
   if(k==="b"){v.sd=1;v.ov=7/S.ppm;s.y1=s.y2=y-2;barraGlyph(g,v,s);return}
+  if(k==="g"){ln(g,s.x1,y+4,s.x2,y+4,INK,2.2,{amp:.15,single:true});el(g,"path",{d:"M"+f1(s.x1)+" "+f1(y+4)+"V"+f1(y-5)+"H"+f1(s.x2)+"V"+f1(y+4)+"M"+f1(x-4)+" "+f1(y-5)+"V"+f1(y+4)+"M"+f1(x+4)+" "+f1(y-5)+"V"+f1(y+4),fill:"none",stroke:INK,"stroke-width":.9,"stroke-dasharray":"3 3"});return}
   doorGlyph(g,v,s);
 }
 /* campos de la abertura elegida: alto, antepecho y, en las puertas, de qué lado abre y dónde está la bisagra */

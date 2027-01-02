@@ -120,15 +120,17 @@ function initialState(){
 }
 
 /* ---------- plano de ejemplo: lo que se ve la primera vez y lo que vuelve «Volver al plano de ejemplo» (src/ejemplo.js) ---------- */
+/* el texto del ejemplo; las pruebas pueden fijar otro con window.__planoDefault (un JSON) */
+function ejemploTexto(){var d=window.__planoDefault;return typeof d==="string"&&d.charAt(0)==="{"?d:CASA_EJEMPLO}
 function planoEjemplo(){
   var st=null;
   /* las pruebas viejas piden el croquis de siempre con window.__planoDefault="croquis" */
   if(window.__planoDefault!=="croquis"){
-    try{st=ensureShape(JSON.parse(CASA_EJEMPLO))}catch(_){st=null}
+    try{st=ensureShape(JSON.parse(ejemploTexto()))}catch(_){st=null}
     if(st)try{escAdopta(st)}catch(_){}
   }
-  /* las pruebas de la casa sola piden window.__planoDefault="casa" */
-  return st?(window.__planoDefault==="casa"?st:ejGranja(st)):initialState();
+  /* las pruebas de la casa sola piden window.__planoDefault="casa" o dan su propio plano */
+  return st?(window.__planoDefault?st:ejGranja(st)):initialState();
 }
 
 function okN(v){return typeof v==="number"&&isFinite(v)}
@@ -158,6 +160,7 @@ function ensureShape(st){
   st.walls.forEach(function(w){                                      // mat: de qué es la pared (lo normal, block); mv: qué muebles salen en su vista
     murLimpia(w);
     if(w.cu!==undefined&&!okId(w.cu))delete w.cu;       // qué cuarto cuenta una pared compartida
+    if(w.ac!==undefined){var ac={},a1=w.ac&&acabLimpia(w.ac.p),a2=w.ac&&acabLimpia(w.ac.m);if(a1)ac.p=a1;if(a2)ac.m=a2;if(a1||a2)w.ac=ac;else delete w.ac}   // acabado de cada cara
     if(w.mv&&(typeof w.mv!=="object"||Array.isArray(w.mv)))delete w.mv;
   });
   var wid={};st.walls.forEach(function(w){wid[w.id]=1});
@@ -274,8 +277,8 @@ function ensureShape(st){
   if(st.par.pt!=="p")st.par.pt="t";
   st.par.rc=st.par.rc===0?0:1;st.par.rv=st.par.rv?1:0;st.par.cg=st.par.cg===0?0:1;st.par.bx=st.par.bx?1:0;
   if(st.par.uf!==0)delete st.par.uf;   // uf = 0: el diagrama unifilar no sale en el PDF (lo normal es que salga, y entonces no se guarda nada)
-  /* largo de cada pieza de tubo (2 m es lo normal) y cada cuántos metros de tubo va un registro (15 m es lo normal, 0 = no calcularlos): solo se guarda lo distinto */
-  if(!(st.par.tl>=.5&&st.par.tl<=12)||st.par.tl===2)delete st.par.tl;else st.par.tl=Math.round(st.par.tl*100)/100;
+  /* largo de cada pieza de tubo (3 m es lo normal) y cada cuántos metros de tubo va un registro (15 m es lo normal, 0 = no calcularlos): solo se guarda lo distinto */
+  if(!(st.par.tl>=.5&&st.par.tl<=12)||st.par.tl===3)delete st.par.tl;else st.par.tl=Math.round(st.par.tl*100)/100;
   if(st.par.rg!==0){if(!(st.par.rg>=3&&st.par.rg<=200)||st.par.rg===15)delete st.par.rg;else st.par.rg=Math.round(st.par.rg*10)/10}
   /* abrazaderas: una cada cuántos metros (1 m es lo normal, 0 = no contarlas) y cuántas lleva como mínimo cada tubo (2 es lo normal) */
   if(st.par.ab!==0){if(!(st.par.ab>=.1&&st.par.ab<=3)||st.par.ab===1)delete st.par.ab;else st.par.ab=Math.round(st.par.ab*100)/100}
@@ -297,6 +300,7 @@ function ensureShape(st){
   if(!tsOk(st.par.ss)||(Math.abs(st.par.ss-1)<.004&&Math.abs(ssDef()-1)<.004))delete st.par.ss;else st.par.ss=Math.round(st.par.ss*100)/100;
   if(!tsOk(st.par.sp))delete st.par.sp;else st.par.sp=Math.round(st.par.sp*100)/100;          // tamaño al imprimir, aparte del de pantalla
   if(st.par.obra&&(typeof st.par.obra!=="object"||Array.isArray(st.par.obra)))delete st.par.obra;
+  if(st.par.acab!==undefined){var pa={},pi=st.par.acab&&acabLimpia(st.par.acab.i),pe=st.par.acab&&acabLimpia(st.par.acab.e);if(pi)pa.i=pi;if(pe)pa.e=pe;if(pi||pe)st.par.acab=pa;else delete st.par.acab}
   if(st.par.ty&&typeof st.par.ty==="object"&&!Array.isArray(st.par.ty)){
     var ty2={};Object.keys(st.par.ty).forEach(function(t){var v=st.par.ty[t];if(SYMNAME[t]&&tsOk(v)&&Math.abs(v-1)>=.004)ty2[t]=Math.round(v*100)/100});
     if(Object.keys(ty2).length)st.par.ty=ty2;else delete st.par.ty;
@@ -366,7 +370,23 @@ function ensureShape(st){
     var c=st.cot,o={},cs=function(v,n){return typeof v==="string"?v.slice(0,n):""};
     if(c&&typeof c==="object"){
       [["cli",80],["tel",30],["lug",120],["num",30]].forEach(function(q){var v=cs(c[q[0]],q[1]);if(v)o[q[0]]=v});
-      if(Array.isArray(c.ex)){var ex=c.ex.slice(0,30).filter(function(x){return x&&typeof x==="object"}).map(function(x){return{d:cs(x.d,120),m:+x.m>0?+x.m:0}});if(ex.length)o.ex=ex}
+      var obj=function(x){return x&&typeof x==="object"},cobros=function(l){return l.slice(0,30).filter(obj).map(function(x){return{d:cs(x.d,120),m:+x.m>0?+x.m:0}})};
+      if(Array.isArray(c.ex)){var ex=cobros(c.ex);if(ex.length)o.ex=ex}
+      /* las cotizaciones de obra: lo marcado, cambiado y agregado en cada oficio */
+      if(obj(c.g)){
+        var og={};
+        CO_T.forEach(function(q){
+          var t=q[0],a=c.g[t],b={},k,n;if(!obj(a))return;
+          ["off","on"].forEach(function(f){var m={};n=0;if(obj(a[f]))for(k in a[f])if(n<800&&k.length<=60&&a[f][k]){m[k]=1;n++}if(n)b[f]=m});
+          var qm={};n=0;if(obj(a.q))for(k in a.q)if(n<800&&k.length<=60&&typeof a.q[k]==="number"&&a.q[k]>=0){qm[k]=a.q[k];n++}if(n)b.q=qm;
+          ["x","xm"].forEach(function(f){if(Array.isArray(a[f])){var l=a[f].slice(0,40).filter(obj).map(function(e){return{d:cs(e.d,120),un:cs(e.un,12),q:+e.q>0?+e.q:0,p:+e.p>0?+e.p:0}});if(l.length)b[f]=l}});
+          if(Array.isArray(a.ex)){var l2=cobros(a.ex);if(l2.length)b.ex=l2}
+          if(a.mat==="cli"||a.mat==="inc")b.mat=a.mat;
+          if(typeof a.nota==="string"&&a.nota)b.nota=a.nota.slice(0,600);
+          if(Object.keys(b).length)og[t]=b;
+        });
+        if(Object.keys(og).length)o.g=og;
+      }
     }
     if(Object.keys(o).length)st.cot=o;else delete st.cot;
   }
@@ -529,6 +549,7 @@ function splitWall(w,nodeId){
   if(w.g)w2.g=w.g;
   murCopia(w,w2);
   if(w.cu)w2.cu=w.cu;
+  if(w.ac)w2.ac=JSON.parse(JSON.stringify(w.ac));
   if(w.lk)w2.lk=1;
   if(w.ly)w2.ly=w.ly;
   if(w.mv)w2.mv=JSON.parse(JSON.stringify(w.mv));

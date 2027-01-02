@@ -28,8 +28,8 @@ with sync_playwright() as p:
     ok('toast says AC1 agregado', 'AC1 agregado' in pg.inner_text('#toast'), pg.inner_text('#toast'))
     # palette
     pg.click('#tools [data-tool="mas"]'); pg.wait_for_timeout(120)
-    ok('palette opens with 28 symbols (22 + the 6 de motores y granja; with the registry boxes) + the gradas y muebles', pg.locator('#dlg .pb:not([data-obj]):not([data-tpl])').count()==28 and pg.locator('#dlg .pb[data-obj]').count()>=20, (pg.locator('#dlg .pb:not([data-obj]):not([data-tpl])').count(), pg.locator('#dlg .pb[data-obj]').count()))
-    ok('palette also brings the 15 muebles con despiece and the water/drain symbols', pg.locator('#dlg .pb[data-tpl]').count()>=6 and pg.locator('#dlg .pb[data-obj^="h-"]').count()==16, (pg.locator('#dlg .pb[data-tpl]').count(), pg.locator('#dlg .pb[data-obj^="h-"]').count()))
+    ok('palette opens with 29 symbols (23 + the 6 de motores y granja; with the registry boxes) + the gradas y muebles', pg.locator('#dlg .pb:not([data-obj]):not([data-tpl])').count()==29 and pg.locator('#dlg .pb[data-obj]').count()>=20, (pg.locator('#dlg .pb:not([data-obj]):not([data-tpl])').count(), pg.locator('#dlg .pb[data-obj]').count()))
+    ok('palette also brings the 15 muebles con despiece and the water/drain symbols', pg.locator('#dlg .pb[data-tpl]').count()>=6 and pg.locator('#dlg .pb[data-obj^="h-"]').count()==20, (pg.locator('#dlg .pb[data-tpl]').count(), pg.locator('#dlg .pb[data-obj^="h-"]').count()))
     names = [pg.locator('#dlg .pb').nth(i).inner_text().strip() for i in range(pg.locator('#dlg .pb').count())]
     print(names)
     ok('palette has group titles (6 de símbolos + «Gradas y muebles» con los suyos)', pg.locator('#dlg .sec').count()>=7 and 'Gradas y muebles' in pg.inner_text('#dlg'), pg.locator('#dlg .sec').count())
@@ -61,7 +61,7 @@ with sync_playwright() as p:
     ok('placas especiales = 5', rows['plX']['q']=='5', rows.get('plX'))
     m = S['par']['m']; mar = 1+S['par']['mar']/100
     rutas = 30+3
-    ok('tubo uses salidas + baja tensión', rows['tubo']['q']=='~%d' % math.ceil(rutas*m*mar/2-1e-9), rows['tubo'])
+    ok('tubo uses salidas + baja tensión', rows['tubo']['q']=='~%d' % math.ceil(rutas*m*mar/3-1e-9), rows['tubo'])
     up10 = lambda x: math.ceil(x/10-1e-9)*10
     ok('cable #12 (10 tomas + gfci + bomba)', rows['c12']['q']=='~%d m' % up10(12*m*3*mar), rows['c12'])
     ok('cable #14 (3 luces + 3 sw + 8 extras)', rows['c14']['q']=='~%d m' % up10(14*m*3*mar), rows['c14'])
@@ -76,7 +76,7 @@ with sync_playwright() as p:
     acid = [s for s in S['syms'] if s['t']=='ac'][0]['id']
     pg.evaluate("(id)=>window.__plano.selone('sym',id)", acid); pg.wait_for_timeout(100)
     opts = pg.evaluate("[...document.querySelectorAll('#insp select option')].map(o=>o.textContent)")
-    ok('type select lists base + new types', len(opts)==33 and 'Aire acondicionado' in opts, len(opts))
+    ok('type select lists base + new types', len(opts)==34 and 'Aire acondicionado' in opts, len(opts))
     ok('card title is AC1', pg.inner_text('#insp .ti span').strip()=='AC1', pg.inner_text('#insp .ti span'))
     pg.click('#insp button:has-text("Girar")'); pg.wait_for_timeout(80)
     ok('rotate 90', [s for s in e.S()['syms'] if s['id']==acid][0].get('rot')==90)
