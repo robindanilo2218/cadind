@@ -1547,7 +1547,7 @@ var onChange=function(){};
    (ppm) y el tamaño de su papel (pw × ph; si no está, 850 × 1100 = carta vertical). Las demás hojas viven completas en
    S.hojas[i]; la hoja activa solo deja ahí su {id, n}. S.cur es el número de la hoja activa.
    Un plano sin S.hojas es de una sola hoja, igual que siempre. */
-var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes","terr","techo","esq"];
+var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes","terr","techo","esq","cs"];
 var mosVer={},mosNoShift=false,mosSwapped=false;   // vista de varias hojas: versión de cada hoja, «no corras la vista» y «hubo cambio de hoja»
 function syncSheet(){PW=(S&&S.pw>0)?S.pw:850;PH=(S&&S.ph>0)?S.ph:1100}
 function putSize(o,w,h){if(w>0&&h>0&&!(w===850&&h===1100)){o.pw=w;o.ph=h}else{delete o.pw;delete o.ph}}
@@ -1678,7 +1678,7 @@ function detLimpia(d,seq,yo){
   if(d.an)o.an=1;
   if(typeof d.n==="string"&&d.n)o.n=d.n.slice(0,40);
   if(g&&typeof g==="object"&&!Array.isArray(g)){
-    var t={v:1,seq:seq,ppm:g.ppm,nodes:(g.nodes&&typeof g.nodes==="object"&&!Array.isArray(g.nodes))?g.nodes:{},walls:arrOf(g.walls),wins:g.wins,syms:g.syms,txts:g.txts,dims:g.dims,rooms:g.rooms,objs:g.objs,pipes:g.pipes,terr:g.terr,techo:g.techo},z={};
+    var t={v:1,seq:seq,ppm:g.ppm,nodes:(g.nodes&&typeof g.nodes==="object"&&!Array.isArray(g.nodes))?g.nodes:{},walls:arrOf(g.walls),wins:g.wins,syms:g.syms,txts:g.txts,dims:g.dims,rooms:g.rooms,objs:g.objs,pipes:g.pipes,terr:g.terr,techo:g.techo,cs:g.cs},z={};
     ensureShape(t);
     HKEYS.forEach(function(k){if(t[k]!==undefined)z[k]=t[k]});z.ppm=t.ppm;o.g=z;
     if(d.v==="d")o.v="d";
@@ -1753,6 +1753,8 @@ function ensureShape(st){
     });
     if(!st.rooms.length)delete st.rooms;
   }
+  /* de qué casa es la hoja, cuando el sitio tiene varias */
+  if(st.cs!==undefined){var cs2=typeof st.cs==="string"?st.cs.trim().slice(0,30):"";if(cs2)st.cs=cs2;else delete st.cs}
   /* techo (láminas o losa): lo que se eligió en «Ambientes» › «Techo» */
   if(st.techo!==undefined){var th2=techoClean(st.techo);if(th2)st.techo=th2;else delete st.techo}
   /* gradas y muebles: tipo conocido, centro, tamaño, giro, nombre y (gradas) escalones; sin piezas no queda el campo */
@@ -1877,7 +1879,7 @@ function ensureShape(st){
         if(hj.det!==undefined){var dt=detLimpia(hj.det,st.seq,hj.id);if(dt)hj.det=dt;else delete hj.det}
         if(i===cu){HKEYS.forEach(function(k){delete hj[k]});delete hj.pw;delete hj.ph;delete hj.ppm;return}
         var t={v:1,seq:st.seq,ppm:hj.ppm,pw:hj.pw,ph:hj.ph,
-          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr,techo:hj.techo,esq:hj.esq};
+          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr,techo:hj.techo,esq:hj.esq,cs:hj.cs};
         ensureShape(t);if(t.seq>st.seq)st.seq=t.seq;
         HKEYS.forEach(function(k){hj[k]=t[k]});
         hj.ppm=t.ppm;delete hj.pw;delete hj.ph;putSize(hj,t.pw,t.ph);
@@ -19412,7 +19414,11 @@ function ptZip(){
   var P=ptDivide(S),files=[];
   function pon(n,o){files.push({name:n,data:utf8(JSON.stringify(o,null,1))})}
   var idx={app:"cadx",tipo:"proyecto",version:1,guardado:new Date().toISOString(),nombre:(S.cj&&S.cj.ob)||"",orden:P.orden,plano:P.base,maquinas:[]};
-  if(P.planta.length){idx.planta="planta/planta.json";pon(idx.planta,{hojas:P.planta})}
+  /* con varias casas, cada una va en su carpeta; lo demás sigue en planta/ */
+  var cs=[],u={};P.planta.forEach(function(q){if(q.cs&&cs.indexOf(q.cs)<0)cs.push(q.cs)});
+  var suelto=P.planta.filter(function(q){return!q.cs});
+  if(cs.length){idx.casas=cs.map(function(c){var f="casas/"+ptSlug(c,u)+"/plano.json";pon(f,{hojas:P.planta.filter(function(q){return q.cs===c})});return{nombre:c,plano:f}})}
+  if(suelto.length){idx.planta="planta/planta.json";pon(idx.planta,{hojas:suelto})}
   if(P.electrico.length){idx.electrico="electrico/electrico.json";pon(idx.electrico,{hojas:P.electrico})}
   P.maquinas.forEach(function(m){
     var d="maquinas/"+m.carpeta+"/",q={nombre:m.nombre,carpeta:d};
@@ -19441,7 +19447,7 @@ function ptLee(buf,cb){
     var x=T["proyecto.json"];
     if(!x||x.app!=="cadx"||x.tipo!=="proyecto"||!x.plano||!Array.isArray(x.orden))return cb(mal);
     function de(n,k){var f=n&&T[n];return f&&Array.isArray(f[k])?f[k]:[]}
-    cb(null,{base:x.plano,orden:x.orden,nombre:x.nombre||"",planta:de(x.planta,"hojas"),electrico:de(x.electrico,"hojas"),
+    cb(null,{base:x.plano,orden:x.orden,nombre:x.nombre||"",planta:(Array.isArray(x.casas)?x.casas:[]).reduce(function(a,c){return a.concat(de(c&&c.plano,"hojas"))},de(x.planta,"hojas")),electrico:de(x.electrico,"hojas"),
       maquinas:(x.maquinas||[]).map(function(m){return{nombre:String(m.nombre),bloques:de(m.plano,"bloques"),hojas:de(m.electrico,"hojas")}}).filter(function(m){return m.bloques.length||m.hojas.length})});
   }
 }
@@ -21679,7 +21685,7 @@ function blankContent(){
 }
 /* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */
 function cloneContent(){
-  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,techo:S.techo,esq:S.esq}));
+  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,techo:S.techo,esq:S.esq,cs:S.cs}));
   if(c.esq){var em={};c.esq.forEach(function(e){var n=newId("q");em[e.id]=n;e.id=n});c.esq.forEach(function(e){if(em[e.de])e.de=em[e.de]})}
   var nm={},wm={},nodes={};
   Object.keys(c.nodes).forEach(function(k){var n=newId("n");nm[k]=n;nodes[n]=c.nodes[k]});
@@ -21717,6 +21723,7 @@ function addHoja(copy){
   var c=copy?cloneContent():blankContent();
   var hj={id:newId("h"),n:copy?(S.hojas[S.cur].n+" copia").slice(0,40):nextHojaName()};
   HKEYS.forEach(function(k){hj[k]=c[k]});
+  if(!copy&&S.cs)hj.cs=S.cs;                       // el piso nuevo es de la misma casa
   hj.ppm=S.ppm;putSize(hj,S.pw,S.ph);              // misma escala y mismo papel que la de ahora
   var yo=S.hojas[S.cur],pos=S.cur+1;
   if(copy&&yo.det){hj.det=JSON.parse(JSON.stringify(yo.det));hj.det.an=1;c.txts=hj.txts=[]}
@@ -21958,6 +21965,10 @@ function openHojas(note,bad){
   function saveName(){renameHoja(nameIn.value);nameIn.value=hojaViews()[S.hojas?S.cur:0].n}
   nameIn.addEventListener("change",saveName);
   nameIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();nameIn.blur()}});
+  var csIn=h("input",{type:"text",maxlength:"30","aria-label":"Casa de esta hoja",placeholder:"Casa 1"});
+  csIn.value=S.cs||"";
+  csIn.addEventListener("change",function(){var v=csIn.value.trim().slice(0,30);makeMulti();if(v&&v!=="Casa 1")S.cs=v;else delete S.cs;csIn.value=S.cs||"";commit();render()});
+  csIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();csIn.blur()}});
   var bCopy=mkBtn("Copiar esta hoja","",function(){var nm=addHoja(true);close();toast("Hoja «"+nm+"» creada","Deshacer",undo)});
   var bPrev=mkBtn("← Antes","",function(){moveHoja(-1);openHojas()});
   var bNext=mkBtn("Después →","",function(){moveHoja(1);openHojas()});
@@ -22014,7 +22025,7 @@ function openHojas(note,bad){
     h("div",{class:"acts l"},pr),
     h("p",{class:"fine",text:"La vista previa muestra cada hoja con el papel y la escala de abajo, con zoom fijo (100 % = tamaño real) para imprimir."}),
     h("div",{class:"sec",text:"Esta hoja ("+(cur+1)+" de "+n+")"}),
-    h("div",{class:"vrow"},[nameIn])].concat(tipo,[
+    h("div",{class:"vrow"},[nameIn])].concat(tipo,det?[]:[h("div",{class:"vrow"},[h("span",{class:"esl",text:"Casa"}),csIn]),h("p",{class:"fine",text:"Si el sitio tiene varias casas, escribe aquí de cuál es esta hoja (por ejemplo «Casa 2»). Vacío es la primera."})],[
     h("div",{class:"acts l"},[bCopy,bPrev,bNext,bDel]),
     h("div",{class:"sec",text:"Otro plano (un archivo aparte)"}),
     h("div",{class:"acts l"},[mkBtn("Plano nuevo en blanco","",function(){close();planoNuevo()}),mkBtn("Mis planos","",function(){openPlanos()})]),
@@ -39726,10 +39737,19 @@ function grCm(m){var u=unKey();return u==="ft"||u==="in"||u==="fi"?(m/.0254).toF
 
 /* ---------- de qué gradas, en qué nivel ---------- */
 /* los niveles de abajo hacia arriba: el sótano va debajo, aunque su hoja esté al final */
-function grPisos(){
+/* los pisos de una casa (sin decir cuál, la de la hoja de ahora); con "*", los de todas */
+function grPisos(cs){
   var L=nivViews(),re=/s[oó]tano|subsuelo|basement/i;
+  if(cs!=="*"){
+    var c=cs!=null?cs:(S.cs||""),M=L.filter(function(v){return(v.cs||"")===c});
+    if(!M.length&&L.length)M=L.filter(function(v){return(v.cs||"")===(L[0].cs||"")});
+    L=M;
+  }
   return L.filter(function(v){return re.test(v.n||"")}).concat(L.filter(function(v){return!re.test(v.n||"")}));
 }
+/* las casas del sitio, en el orden de sus hojas ("" es la primera, sin nombre) */
+function casaLista(){var out=[];nivViews().forEach(function(v){var c=v.cs||"";if(out.indexOf(c)<0)out.push(c)});return out}
+function casaNom(c){return c||"Casa 1"}
 function grNivel(i){var L=grPisos(),k;for(k=0;k<L.length;k++)if(L[k].i===i)return k;return 0}
 function grNombre(i){var v=hojaViews()[i];return v?v.n:"este nivel"}
 /* las gradas id de la hoja i: centro, largo, ancho (m), el pie (p0) y hacia dónde suben (u) */
@@ -40839,7 +40859,7 @@ function naveHay(){return navePisos().some(function(v){return!nivViews().some(fu
 function openNave(){openCasa(true)}
 function casaData(){
   var niv=[],i,g=0;
-  (CASA.nave?navePisos():grPisos()).forEach(function(v){var d=detEn(v.i,function(){return casaNivel(v)});if(d&&d.walls.length)niv.push(d)});
+  (CASA.nave?navePisos():grPisos(CASA.cs)).forEach(function(v){var d=detEn(v.i,function(){return casaNivel(v)});if(d&&d.walls.length)niv.push(d)});
   if(!niv.length)return null;
   while(g<niv.length-1&&CASA_SOT.test(niv[g].n))g++;
   niv[g].z=0;
@@ -41685,8 +41705,9 @@ function casaChips(lista){
 function casaPantalla(box){
   var D=CASA.d,v=CASA.v;
   var sub=SDG.stack.length>1;      // se llegó desde un ambiente o desde las gradas: «←» regresa allí
-  box.appendChild(sdHead(CASA.nave?"Nave completa":"Casa completa",{back:sub?sdBack:sdClose,backLabel:sub?"Volver":"Volver al plano",right:[mkBtn(DL?"PDF":"Imprimir","on",casaPDF,DL?"Guardar todas las hojas de la casa en PDF":"Imprimir todas las hojas de la casa")]}));
-  var bar=h("div",{class:"casabar"});
+  box.appendChild(sdHead(CASA.nave?"Nave completa":(casaLista().length>1?casaNom(CASA.cs):"Casa completa"),{back:sub?sdBack:sdClose,backLabel:sub?"Volver":"Volver al plano",right:[mkBtn(DL?"PDF":"Imprimir","on",casaPDF,DL?"Guardar todas las hojas de la casa en PDF":"Imprimir todas las hojas de la casa")]}));
+  var bar=h("div",{class:"casabar"}),CL=CASA.nave?[]:casaLista();
+  if(CL.length>1)bar.appendChild(casaChips(CL.map(function(c){return[casaNom(c),CASA.cs===c,function(){var antes=CASA.cs;CASA.cs=c;var D2=casaData();if(!D2){CASA.cs=antes;sdSay("Esa casa todavía no tiene paredes.",true);return}CASA.d=D2;CASA.cx=CASA.cy=null;casaRepinta()},"Ver "+casaNom(c)]})));
   bar.appendChild(mkSeg("",[["pisos","Pisos"],["torre","Torre"],["fach","Fachadas"],["corte","Cortes"]],v,function(x){CASA.v=x;casaRepinta()},"casaseg"));
   if(v==="fach")bar.appendChild(casaChips(CASA_LADOS.map(function(q){return[q[1],CASA.fl===q[0],function(){CASA.fl=q[0];casaRepinta()},"Fachada: "+q[1]]})));
   if(v==="corte"){
@@ -41723,6 +41744,7 @@ function casaPantalla(box){
 function casaIr(v){CASA.nave=false;CASA.v=v;if(v==="torre")TORRE.q="casa";openCasa()}
 function openCasa(nave){
   CASA.nave=nave===true;
+  var L=casaLista();CASA.cs=L.indexOf(S.cs||"")>=0?(S.cs||""):(L[0]||"");
   var D=casaData();
   if(!D){toast("Primero dibuja paredes o arma un ambiente: con eso se arma la casa");return}
   CASA.d=D;CASA.cx=CASA.cy=null;CASA.z=1;CASA.vy=null;if(typeof CASA.ck==="number")CASA.ck="a";
@@ -45308,7 +45330,7 @@ function frTabla(M){
 /* una hoja carta acostada por pared */
 function frPaginas(){
   var out=[];
-  grPisos().forEach(function(v){
+  grPisos("*").forEach(function(v){
     var ids=detEn(v.i,function(){return frParedes().map(function(w){return w.id})});
     ids.forEach(function(id,n){
       out.push({size:function(){return[1100,850]},draw:function(g){detEn(v.i,function(){
@@ -48527,13 +48549,17 @@ function ptLista(){
   return pages.map(function(_,j){return{size:function(){return[850,1100]},draw:function(g){drawListSheet(g,j,pages)}}});
 }
 function ptCasa(){
-  var D=casaData();if(!D)return[];
-  return casaTodas(D).map(function(p){return{size:function(){return[p.w,p.h]},draw:function(g){p.draw(g)}}});
+  var out=[],antes=CASA.cs,nave=CASA.nave;CASA.nave=false;
+  casaLista().forEach(function(c){
+    CASA.cs=c;var D=casaData();if(!D)return;
+    casaTodas(D).forEach(function(p){out.push({size:function(){return[p.w,p.h]},draw:function(g){var k=CASA.cs;CASA.cs=c;p.draw(g);CASA.cs=k}})});
+  });
+  CASA.cs=antes;CASA.nave=nave;return out;
 }
 /* las paredes de cada ambiente, nivel por nivel: hasta cuatro vistas por hoja */
 function ptParedes(){
   var out=[];
-  grPisos().forEach(function(v){
+  grPisos("*").forEach(function(v){
     var cuartos=detEn(v.i,function(){
       return ambList().map(function(inf){return{id:inf.r.id,n:inf.r.n||"Cuarto",k:ambCaras(inf).length}});
     });
@@ -48978,7 +49004,7 @@ function boot(){
     nave:{pon:navePon,abre:naveOpen,partes:function(id,h){return murPartes(wallOf(id),h)}},
     maq:{pon:maqBloquePon,abre:maqBloqueOpen,bloques:maqBloques},
     calor:calCalc,
-    partes:{zip:ptZip,de:ptDivide,quita:ptQuitaMaquina},
+    partes:{zip:ptZip,lee:ptLee,de:ptDivide,quita:ptQuitaMaquina},
     simi:{abre:simiAbre,toca:simiToca,r:function(){var r=SIMI.r;return r&&{mot:r.mot,on:Object.keys(r.on),corto:r.corto,vibra:r.vibra}},reset:function(){simiReset();simiCalc();simiPinta()}},
     mant:{lista:function(am){return mantLista(am).map(function(q){return Object.assign({n:q.o.n,q:q.o.q,id:q.o.e&&q.o.e.id},q.p)})},abre:mantAbre,docs:ambiDocs,hojas:ambiHojas,todos:gabTodos},
     gab:{pon:function(id,o){return gabPon(id,o||{})},ver:gabVer,arma:function(am){return JSON.parse(JSON.stringify(gabArma(am)))},lista:gabMateriales,bornes:gabBorneLista,numera:gabNumera,granja:gabGranjaPlano,open:gabOpen,redes:function(){return gabRedes(S.esq).map(function(r){return r.length})}},

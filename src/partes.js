@@ -56,7 +56,11 @@ function ptZip(){
   var P=ptDivide(S),files=[];
   function pon(n,o){files.push({name:n,data:utf8(JSON.stringify(o,null,1))})}
   var idx={app:"cadx",tipo:"proyecto",version:1,guardado:new Date().toISOString(),nombre:(S.cj&&S.cj.ob)||"",orden:P.orden,plano:P.base,maquinas:[]};
-  if(P.planta.length){idx.planta="planta/planta.json";pon(idx.planta,{hojas:P.planta})}
+  /* con varias casas, cada una va en su carpeta; lo demás sigue en planta/ */
+  var cs=[],u={};P.planta.forEach(function(q){if(q.cs&&cs.indexOf(q.cs)<0)cs.push(q.cs)});
+  var suelto=P.planta.filter(function(q){return!q.cs});
+  if(cs.length){idx.casas=cs.map(function(c){var f="casas/"+ptSlug(c,u)+"/plano.json";pon(f,{hojas:P.planta.filter(function(q){return q.cs===c})});return{nombre:c,plano:f}})}
+  if(suelto.length){idx.planta="planta/planta.json";pon(idx.planta,{hojas:suelto})}
   if(P.electrico.length){idx.electrico="electrico/electrico.json";pon(idx.electrico,{hojas:P.electrico})}
   P.maquinas.forEach(function(m){
     var d="maquinas/"+m.carpeta+"/",q={nombre:m.nombre,carpeta:d};
@@ -85,7 +89,7 @@ function ptLee(buf,cb){
     var x=T["proyecto.json"];
     if(!x||x.app!=="cadx"||x.tipo!=="proyecto"||!x.plano||!Array.isArray(x.orden))return cb(mal);
     function de(n,k){var f=n&&T[n];return f&&Array.isArray(f[k])?f[k]:[]}
-    cb(null,{base:x.plano,orden:x.orden,nombre:x.nombre||"",planta:de(x.planta,"hojas"),electrico:de(x.electrico,"hojas"),
+    cb(null,{base:x.plano,orden:x.orden,nombre:x.nombre||"",planta:(Array.isArray(x.casas)?x.casas:[]).reduce(function(a,c){return a.concat(de(c&&c.plano,"hojas"))},de(x.planta,"hojas")),electrico:de(x.electrico,"hojas"),
       maquinas:(x.maquinas||[]).map(function(m){return{nombre:String(m.nombre),bloques:de(m.plano,"bloques"),hojas:de(m.electrico,"hojas")}}).filter(function(m){return m.bloques.length||m.hojas.length})});
   }
 }

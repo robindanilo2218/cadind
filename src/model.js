@@ -10,7 +10,7 @@ var onChange=function(){};
    (ppm) y el tamaño de su papel (pw × ph; si no está, 850 × 1100 = carta vertical). Las demás hojas viven completas en
    S.hojas[i]; la hoja activa solo deja ahí su {id, n}. S.cur es el número de la hoja activa.
    Un plano sin S.hojas es de una sola hoja, igual que siempre. */
-var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes","terr","techo","esq"];
+var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes","terr","techo","esq","cs"];
 var mosVer={},mosNoShift=false,mosSwapped=false;   // vista de varias hojas: versión de cada hoja, «no corras la vista» y «hubo cambio de hoja»
 function syncSheet(){PW=(S&&S.pw>0)?S.pw:850;PH=(S&&S.ph>0)?S.ph:1100}
 function putSize(o,w,h){if(w>0&&h>0&&!(w===850&&h===1100)){o.pw=w;o.ph=h}else{delete o.pw;delete o.ph}}
@@ -141,7 +141,7 @@ function detLimpia(d,seq,yo){
   if(d.an)o.an=1;
   if(typeof d.n==="string"&&d.n)o.n=d.n.slice(0,40);
   if(g&&typeof g==="object"&&!Array.isArray(g)){
-    var t={v:1,seq:seq,ppm:g.ppm,nodes:(g.nodes&&typeof g.nodes==="object"&&!Array.isArray(g.nodes))?g.nodes:{},walls:arrOf(g.walls),wins:g.wins,syms:g.syms,txts:g.txts,dims:g.dims,rooms:g.rooms,objs:g.objs,pipes:g.pipes,terr:g.terr,techo:g.techo},z={};
+    var t={v:1,seq:seq,ppm:g.ppm,nodes:(g.nodes&&typeof g.nodes==="object"&&!Array.isArray(g.nodes))?g.nodes:{},walls:arrOf(g.walls),wins:g.wins,syms:g.syms,txts:g.txts,dims:g.dims,rooms:g.rooms,objs:g.objs,pipes:g.pipes,terr:g.terr,techo:g.techo,cs:g.cs},z={};
     ensureShape(t);
     HKEYS.forEach(function(k){if(t[k]!==undefined)z[k]=t[k]});z.ppm=t.ppm;o.g=z;
     if(d.v==="d")o.v="d";
@@ -216,6 +216,8 @@ function ensureShape(st){
     });
     if(!st.rooms.length)delete st.rooms;
   }
+  /* de qué casa es la hoja, cuando el sitio tiene varias */
+  if(st.cs!==undefined){var cs2=typeof st.cs==="string"?st.cs.trim().slice(0,30):"";if(cs2)st.cs=cs2;else delete st.cs}
   /* techo (láminas o losa): lo que se eligió en «Ambientes» › «Techo» */
   if(st.techo!==undefined){var th2=techoClean(st.techo);if(th2)st.techo=th2;else delete st.techo}
   /* gradas y muebles: tipo conocido, centro, tamaño, giro, nombre y (gradas) escalones; sin piezas no queda el campo */
@@ -340,7 +342,7 @@ function ensureShape(st){
         if(hj.det!==undefined){var dt=detLimpia(hj.det,st.seq,hj.id);if(dt)hj.det=dt;else delete hj.det}
         if(i===cu){HKEYS.forEach(function(k){delete hj[k]});delete hj.pw;delete hj.ph;delete hj.ppm;return}
         var t={v:1,seq:st.seq,ppm:hj.ppm,pw:hj.pw,ph:hj.ph,
-          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr,techo:hj.techo,esq:hj.esq};
+          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr,techo:hj.techo,esq:hj.esq,cs:hj.cs};
         ensureShape(t);if(t.seq>st.seq)st.seq=t.seq;
         HKEYS.forEach(function(k){hj[k]=t[k]});
         hj.ppm=t.ppm;delete hj.pw;delete hj.ph;putSize(hj,t.pw,t.ph);

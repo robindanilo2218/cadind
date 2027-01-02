@@ -39,7 +39,7 @@ function blankContent(){
 }
 /* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */
 function cloneContent(){
-  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,techo:S.techo,esq:S.esq}));
+  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,techo:S.techo,esq:S.esq,cs:S.cs}));
   if(c.esq){var em={};c.esq.forEach(function(e){var n=newId("q");em[e.id]=n;e.id=n});c.esq.forEach(function(e){if(em[e.de])e.de=em[e.de]})}
   var nm={},wm={},nodes={};
   Object.keys(c.nodes).forEach(function(k){var n=newId("n");nm[k]=n;nodes[n]=c.nodes[k]});
@@ -77,6 +77,7 @@ function addHoja(copy){
   var c=copy?cloneContent():blankContent();
   var hj={id:newId("h"),n:copy?(S.hojas[S.cur].n+" copia").slice(0,40):nextHojaName()};
   HKEYS.forEach(function(k){hj[k]=c[k]});
+  if(!copy&&S.cs)hj.cs=S.cs;                       // el piso nuevo es de la misma casa
   hj.ppm=S.ppm;putSize(hj,S.pw,S.ph);              // misma escala y mismo papel que la de ahora
   var yo=S.hojas[S.cur],pos=S.cur+1;
   if(copy&&yo.det){hj.det=JSON.parse(JSON.stringify(yo.det));hj.det.an=1;c.txts=hj.txts=[]}
@@ -318,6 +319,10 @@ function openHojas(note,bad){
   function saveName(){renameHoja(nameIn.value);nameIn.value=hojaViews()[S.hojas?S.cur:0].n}
   nameIn.addEventListener("change",saveName);
   nameIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();nameIn.blur()}});
+  var csIn=h("input",{type:"text",maxlength:"30","aria-label":"Casa de esta hoja",placeholder:"Casa 1"});
+  csIn.value=S.cs||"";
+  csIn.addEventListener("change",function(){var v=csIn.value.trim().slice(0,30);makeMulti();if(v&&v!=="Casa 1")S.cs=v;else delete S.cs;csIn.value=S.cs||"";commit();render()});
+  csIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();csIn.blur()}});
   var bCopy=mkBtn("Copiar esta hoja","",function(){var nm=addHoja(true);close();toast("Hoja «"+nm+"» creada","Deshacer",undo)});
   var bPrev=mkBtn("← Antes","",function(){moveHoja(-1);openHojas()});
   var bNext=mkBtn("Después →","",function(){moveHoja(1);openHojas()});
@@ -374,7 +379,7 @@ function openHojas(note,bad){
     h("div",{class:"acts l"},pr),
     h("p",{class:"fine",text:"La vista previa muestra cada hoja con el papel y la escala de abajo, con zoom fijo (100 % = tamaño real) para imprimir."}),
     h("div",{class:"sec",text:"Esta hoja ("+(cur+1)+" de "+n+")"}),
-    h("div",{class:"vrow"},[nameIn])].concat(tipo,[
+    h("div",{class:"vrow"},[nameIn])].concat(tipo,det?[]:[h("div",{class:"vrow"},[h("span",{class:"esl",text:"Casa"}),csIn]),h("p",{class:"fine",text:"Si el sitio tiene varias casas, escribe aquí de cuál es esta hoja (por ejemplo «Casa 2»). Vacío es la primera."})],[
     h("div",{class:"acts l"},[bCopy,bPrev,bNext,bDel]),
     h("div",{class:"sec",text:"Otro plano (un archivo aparte)"}),
     h("div",{class:"acts l"},[mkBtn("Plano nuevo en blanco","",function(){close();planoNuevo()}),mkBtn("Mis planos","",function(){openPlanos()})]),

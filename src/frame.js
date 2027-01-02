@@ -307,7 +307,7 @@ function frTabla(M){
 /* una hoja carta acostada por pared */
 function frPaginas(){
   var out=[];
-  grPisos().forEach(function(v){
+  grPisos("*").forEach(function(v){
     var ids=detEn(v.i,function(){return frParedes().map(function(w){return w.id})});
     ids.forEach(function(id,n){
       out.push({size:function(){return[1100,850]},draw:function(g){detEn(v.i,function(){

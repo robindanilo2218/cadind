@@ -31,13 +31,17 @@ function ptLista(){
   return pages.map(function(_,j){return{size:function(){return[850,1100]},draw:function(g){drawListSheet(g,j,pages)}}});
 }
 function ptCasa(){
-  var D=casaData();if(!D)return[];
-  return casaTodas(D).map(function(p){return{size:function(){return[p.w,p.h]},draw:function(g){p.draw(g)}}});
+  var out=[],antes=CASA.cs,nave=CASA.nave;CASA.nave=false;
+  casaLista().forEach(function(c){
+    CASA.cs=c;var D=casaData();if(!D)return;
+    casaTodas(D).forEach(function(p){out.push({size:function(){return[p.w,p.h]},draw:function(g){var k=CASA.cs;CASA.cs=c;p.draw(g);CASA.cs=k}})});
+  });
+  CASA.cs=antes;CASA.nave=nave;return out;
 }
 /* las paredes de cada ambiente, nivel por nivel: hasta cuatro vistas por hoja */
 function ptParedes(){
   var out=[];
-  grPisos().forEach(function(v){
+  grPisos("*").forEach(function(v){
     var cuartos=detEn(v.i,function(){
       return ambList().map(function(inf){return{id:inf.r.id,n:inf.r.n||"Cuarto",k:ambCaras(inf).length}});
     });

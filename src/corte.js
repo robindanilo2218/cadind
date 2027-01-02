@@ -72,7 +72,7 @@ function naveHay(){return navePisos().some(function(v){return!nivViews().some(fu
 function openNave(){openCasa(true)}
 function casaData(){
   var niv=[],i,g=0;
-  (CASA.nave?navePisos():grPisos()).forEach(function(v){var d=detEn(v.i,function(){return casaNivel(v)});if(d&&d.walls.length)niv.push(d)});
+  (CASA.nave?navePisos():grPisos(CASA.cs)).forEach(function(v){var d=detEn(v.i,function(){return casaNivel(v)});if(d&&d.walls.length)niv.push(d)});
   if(!niv.length)return null;
   while(g<niv.length-1&&CASA_SOT.test(niv[g].n))g++;
   niv[g].z=0;
@@ -918,8 +918,9 @@ function casaChips(lista){
 function casaPantalla(box){
   var D=CASA.d,v=CASA.v;
   var sub=SDG.stack.length>1;      // se llegó desde un ambiente o desde las gradas: «←» regresa allí
-  box.appendChild(sdHead(CASA.nave?"Nave completa":"Casa completa",{back:sub?sdBack:sdClose,backLabel:sub?"Volver":"Volver al plano",right:[mkBtn(DL?"PDF":"Imprimir","on",casaPDF,DL?"Guardar todas las hojas de la casa en PDF":"Imprimir todas las hojas de la casa")]}));
-  var bar=h("div",{class:"casabar"});
+  box.appendChild(sdHead(CASA.nave?"Nave completa":(casaLista().length>1?casaNom(CASA.cs):"Casa completa"),{back:sub?sdBack:sdClose,backLabel:sub?"Volver":"Volver al plano",right:[mkBtn(DL?"PDF":"Imprimir","on",casaPDF,DL?"Guardar todas las hojas de la casa en PDF":"Imprimir todas las hojas de la casa")]}));
+  var bar=h("div",{class:"casabar"}),CL=CASA.nave?[]:casaLista();
+  if(CL.length>1)bar.appendChild(casaChips(CL.map(function(c){return[casaNom(c),CASA.cs===c,function(){var antes=CASA.cs;CASA.cs=c;var D2=casaData();if(!D2){CASA.cs=antes;sdSay("Esa casa todavía no tiene paredes.",true);return}CASA.d=D2;CASA.cx=CASA.cy=null;casaRepinta()},"Ver "+casaNom(c)]})));
   bar.appendChild(mkSeg("",[["pisos","Pisos"],["torre","Torre"],["fach","Fachadas"],["corte","Cortes"]],v,function(x){CASA.v=x;casaRepinta()},"casaseg"));
   if(v==="fach")bar.appendChild(casaChips(CASA_LADOS.map(function(q){return[q[1],CASA.fl===q[0],function(){CASA.fl=q[0];casaRepinta()},"Fachada: "+q[1]]})));
   if(v==="corte"){
@@ -956,6 +957,7 @@ function casaPantalla(box){
 function casaIr(v){CASA.nave=false;CASA.v=v;if(v==="torre")TORRE.q="casa";openCasa()}
 function openCasa(nave){
   CASA.nave=nave===true;
+  var L=casaLista();CASA.cs=L.indexOf(S.cs||"")>=0?(S.cs||""):(L[0]||"");
   var D=casaData();
   if(!D){toast("Primero dibuja paredes o arma un ambiente: con eso se arma la casa");return}
   CASA.d=D;CASA.cx=CASA.cy=null;CASA.z=1;CASA.vy=null;if(typeof CASA.ck==="number")CASA.ck="a";
