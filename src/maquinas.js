@@ -83,7 +83,7 @@ function esqCleanEl(e,st){
   if(Array.isArray(e.bornes)){var b=[esqS(e.bornes[0],10),esqS(e.bornes[1],10)];if(b[0]||b[1])o.bornes=b}
   if(e.au)o.au=1;
   if(okId(e.de))o.de=e.de;
-  esqOpt(o,"eq",esqS(e.eq,40));esqOpt(o,"esp",esqS(e.esp,40));           // equipo, dato, lugar y ancho (gabinete.js)
+  esqOpt(o,"que",esqS(e.que,30));esqOpt(o,"eq",esqS(e.eq,40));esqOpt(o,"esp",esqS(e.esp,40));           // equipo, dato, lugar y ancho (gabinete.js)
   if(e.va==="r"||e.va==="p"||e.va==="c")o.va=e.va;
   if(e.seg)o.seg=1;
   if(e.hi){var hh=mantHist(e.hi);if(hh.length)o.hi=hh}
@@ -168,6 +168,7 @@ function esqTrazos(e){
     var ancho=indMedio(e),hijo=e.t==="simbolo"&&ESQ_SIM[e.s].hijo&&!e.etiqueta&&indMarco();
     if(hijo)out.push({k:"t",x:e.x+ancho,y:e.y+2,s:ESQ_SIM[e.s].hijo+"?",size:17,col:"#9aa3b2",an:"start",mano:1});
     if(e.etiqueta)out.push({k:"t",x:e.x+ancho,y:e.y+2,s:e.etiqueta,size:17,col:INK,an:"start",mano:1});
+    if(e.t==="simbolo"&&indMarco())indQueRenglones(e).forEach(function(t,i,L){out.push({k:"t",x:e.x+ancho,y:e.y-13-(L.length-1-i)*11,s:t,size:11,col:INK,an:"start"})});   // arriba del nombre: abajo van las referencias
     if(e.bornes){
       if(e.bornes[0])out.push({k:"t",x:e.x-5,y:e.y-13,s:e.bornes[0],size:10,col:INK,an:"end"});
       if(e.bornes[1])out.push({k:"t",x:e.x-5,y:e.y+19,s:e.bornes[1],size:10,col:INK,an:"end"});

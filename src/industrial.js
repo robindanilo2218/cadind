@@ -495,6 +495,21 @@ function indRefs(){
   });
   return R;
 }
+/* ---------- la etiqueta de qué es cada cosa ----------
+   Lo que se escribió en «Qué es» (o.que); si no, lo usual del símbolo. «-» la quita. Los contactos se reconocen por su nombre y los motores ya traen su equipo abajo. Las bobinas tampoco: debajo de su nombre van sus contactos. */
+var IND_QUE={pulsador_na:"Marcha",pulsador_nc:"Paro",paro:"Paro emergencia",lampara:"Piloto",guardamotor:"Guardamotor",fusible:"Fusible",sensor:"Sensor",sensor3:"Sensor",variador:"Variador",final_na:"Final de carrera",final_nc:"Final de carrera"};
+function indQueNormal(e){
+  var d=indDef(e);
+  if(d.hijo||d.l==="M"||d.l===""||/^(contacto_|bobina|borne$|tierra$|referencia$|ref_|motor)/.test(e.s))return"";
+  return IND_QUE[e.s]||d.s||"";
+}
+function indQue(e){return e.que?(e.que==="-"?"":e.que):indQueNormal(e)}
+/* en renglones de hasta 12 letras, para que no se meta en la columna de al lado */
+function indQueRenglones(e){
+  var t=indQue(e),L=[];if(!t||/^motor/.test(e.s))return L;
+  t.split(/\s+/).forEach(function(w){var u=L.length?L[L.length-1]+" "+w:w;if(L.length&&u.length<=12)L[L.length-1]=u;else L.push(w)});
+  return L.slice(0,3);
+}
 function indMedio(e){var w=indDef(e).w||0;return Math.max(15,w+6)}
 /* lo que va encima del esquema: referencias y el punto donde un cable se une a otro */
 function indExtras(g,lista){
@@ -551,6 +566,14 @@ function indInspSim(box,o){
     commit();
   });
   box.appendChild(h("label",{class:"f"},["Nombre",inp]));
+  if(!indMarco())return;
+  var q=h("input",{type:"text",class:"wide","aria-label":"Qué es",maxlength:"30",placeholder:indQueNormal(o)||"Nivel del tanque, Marcha banda…"});q.value=o.que||"";
+  q.addEventListener("change",function(){
+    var c=selObj();if(!c)return;var v=q.value.trim();if(v===(c.que||""))return;
+    if(v)c.que=v;else delete c.que;
+    commit();
+  });
+  box.appendChild(h("label",{class:"f"},["Qué es (etiqueta)",q]));
 }
 function indInspCable(box,o){
   indSelColor(box,o.col,function(v){var c=selObj();if(c){indPon(c,"col",v);IND.col=v;indSave();commit()}});

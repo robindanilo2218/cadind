@@ -15210,7 +15210,7 @@ function esqCleanEl(e,st){
   if(Array.isArray(e.bornes)){var b=[esqS(e.bornes[0],10),esqS(e.bornes[1],10)];if(b[0]||b[1])o.bornes=b}
   if(e.au)o.au=1;
   if(okId(e.de))o.de=e.de;
-  esqOpt(o,"eq",esqS(e.eq,40));esqOpt(o,"esp",esqS(e.esp,40));           // equipo, dato, lugar y ancho (gabinete.js)
+  esqOpt(o,"que",esqS(e.que,30));esqOpt(o,"eq",esqS(e.eq,40));esqOpt(o,"esp",esqS(e.esp,40));           // equipo, dato, lugar y ancho (gabinete.js)
   if(e.va==="r"||e.va==="p"||e.va==="c")o.va=e.va;
   if(e.seg)o.seg=1;
   if(e.hi){var hh=mantHist(e.hi);if(hh.length)o.hi=hh}
@@ -15295,6 +15295,7 @@ function esqTrazos(e){
     var ancho=indMedio(e),hijo=e.t==="simbolo"&&ESQ_SIM[e.s].hijo&&!e.etiqueta&&indMarco();
     if(hijo)out.push({k:"t",x:e.x+ancho,y:e.y+2,s:ESQ_SIM[e.s].hijo+"?",size:17,col:"#9aa3b2",an:"start",mano:1});
     if(e.etiqueta)out.push({k:"t",x:e.x+ancho,y:e.y+2,s:e.etiqueta,size:17,col:INK,an:"start",mano:1});
+    if(e.t==="simbolo"&&indMarco())indQueRenglones(e).forEach(function(t,i,L){out.push({k:"t",x:e.x+ancho,y:e.y-13-(L.length-1-i)*11,s:t,size:11,col:INK,an:"start"})});   // arriba del nombre: abajo van las referencias
     if(e.bornes){
       if(e.bornes[0])out.push({k:"t",x:e.x-5,y:e.y-13,s:e.bornes[0],size:10,col:INK,an:"end"});
       if(e.bornes[1])out.push({k:"t",x:e.x-5,y:e.y+19,s:e.bornes[1],size:10,col:INK,an:"end"});
@@ -17310,6 +17311,21 @@ function indRefs(){
   });
   return R;
 }
+/* ---------- la etiqueta de qué es cada cosa ----------
+   Lo que se escribió en «Qué es» (o.que); si no, lo usual del símbolo. «-» la quita. Los contactos se reconocen por su nombre y los motores ya traen su equipo abajo. Las bobinas tampoco: debajo de su nombre van sus contactos. */
+var IND_QUE={pulsador_na:"Marcha",pulsador_nc:"Paro",paro:"Paro emergencia",lampara:"Piloto",guardamotor:"Guardamotor",fusible:"Fusible",sensor:"Sensor",sensor3:"Sensor",variador:"Variador",final_na:"Final de carrera",final_nc:"Final de carrera"};
+function indQueNormal(e){
+  var d=indDef(e);
+  if(d.hijo||d.l==="M"||d.l===""||/^(contacto_|bobina|borne$|tierra$|referencia$|ref_|motor)/.test(e.s))return"";
+  return IND_QUE[e.s]||d.s||"";
+}
+function indQue(e){return e.que?(e.que==="-"?"":e.que):indQueNormal(e)}
+/* en renglones de hasta 12 letras, para que no se meta en la columna de al lado */
+function indQueRenglones(e){
+  var t=indQue(e),L=[];if(!t||/^motor/.test(e.s))return L;
+  t.split(/\s+/).forEach(function(w){var u=L.length?L[L.length-1]+" "+w:w;if(L.length&&u.length<=12)L[L.length-1]=u;else L.push(w)});
+  return L.slice(0,3);
+}
 function indMedio(e){var w=indDef(e).w||0;return Math.max(15,w+6)}
 /* lo que va encima del esquema: referencias y el punto donde un cable se une a otro */
 function indExtras(g,lista){
@@ -17366,6 +17382,14 @@ function indInspSim(box,o){
     commit();
   });
   box.appendChild(h("label",{class:"f"},["Nombre",inp]));
+  if(!indMarco())return;
+  var q=h("input",{type:"text",class:"wide","aria-label":"Qué es",maxlength:"30",placeholder:indQueNormal(o)||"Nivel del tanque, Marcha banda…"});q.value=o.que||"";
+  q.addEventListener("change",function(){
+    var c=selObj();if(!c)return;var v=q.value.trim();if(v===(c.que||""))return;
+    if(v)c.que=v;else delete c.que;
+    commit();
+  });
+  box.appendChild(h("label",{class:"f"},["Qué es (etiqueta)",q]));
 }
 function indInspCable(box,o){
   indSelColor(box,o.col,function(v){var c=selObj();if(c){indPon(c,"col",v);IND.col=v;indSave();commit()}});
@@ -17939,6 +17963,7 @@ function gabLetreros(e){
   if(e.s==="motor6"){if(e.eq)o.push([e.x+30,e.y+15,e.eq,"start"]);if(e.esp)o.push([e.x+30,e.y+28,e.esp,"start"])}
   else if(d.l==="M"){if(e.eq)o.push([e.x,e.y+34,e.eq]);if(e.esp)o.push([e.x,e.y+(e.eq?47:34),e.esp])}
   else if((e.s==="bobina"||e.s==="bobina_t")&&e.eq)o.push([e.x,690,e.eq]);
+  if(d.l==="M"&&e.que&&e.que!=="-"){var m6=e.s==="motor6";o.push(m6?[e.x+30,e.y+41,e.que,"start"]:[e.x,e.y+34+(e.eq?13:0)+(e.esp?13:0),e.que])}
   return o;
 }
 function gabInsp(box,o){

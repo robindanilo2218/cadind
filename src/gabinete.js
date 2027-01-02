@@ -464,6 +464,7 @@ function gabLetreros(e){
   if(e.s==="motor6"){if(e.eq)o.push([e.x+30,e.y+15,e.eq,"start"]);if(e.esp)o.push([e.x+30,e.y+28,e.esp,"start"])}
   else if(d.l==="M"){if(e.eq)o.push([e.x,e.y+34,e.eq]);if(e.esp)o.push([e.x,e.y+(e.eq?47:34),e.esp])}
   else if((e.s==="bobina"||e.s==="bobina_t")&&e.eq)o.push([e.x,690,e.eq]);
+  if(d.l==="M"&&e.que&&e.que!=="-"){var m6=e.s==="motor6";o.push(m6?[e.x+30,e.y+41,e.que,"start"]:[e.x,e.y+34+(e.eq?13:0)+(e.esp?13:0),e.que])}
   return o;
 }
 function gabInsp(box,o){
