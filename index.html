@@ -15161,7 +15161,7 @@ function esqCleanEl(e,st){
   if(!e||typeof e!=="object"||Array.isArray(e)||!ESQ_TIPO_N[e.t])return null;
   if(e.mk)return null;                                           // lo que se dibujó solo para el visor (referencias, cajetín)
   var o={t:e.t,id:okId(e.id)?e.id:"q"+(st.seq++)};
-  if(e.t==="marco"||(e.t==="rect"&&e.marco)){o.t="marco";esqOpt(o,"am",esqS(e.am,30));if(/^(gab|lista|bornes|mant|fallas)$/.test(e.v)){o.v=e.v;if(e.pg>1&&e.pg<40)o.pg=Math.round(e.pg)}return o}     // la hoja con cuadrícula (industrial.js)
+  if(e.t==="marco"||(e.t==="rect"&&e.marco)){o.t="marco";esqOpt(o,"am",esqS(e.am,30));if(/^(gab|lista|bornes|mant|fallas|calor)$/.test(e.v)){o.v=e.v;if(e.pg>1&&e.pg<40)o.pg=Math.round(e.pg)}return o}     // la hoja con cuadrícula (industrial.js)
   if(e.t==="pieza"&&ESQ_SIM[e.s]&&ESQ_SIM[e.s].nuevo){e=Object.assign({},e,{t:"simbolo"});o.t="simbolo"}
   if(okId(e.g))o.g=e.g;
   if(typeof e.ly==="string"&&e.ly)o.ly=e.ly;
@@ -17758,7 +17758,7 @@ function gabTrazos(m){
   function B(x,y,w,hh,col,g){o.push({k:"p",pts:[[x,y],[x+w,y],[x+w,y+hh],[x,y+hh]],cerrado:1,col:col||INK,w:g||1.3})}
   function T(x,y,s,z,an,rot,mano){o.push({k:"t",x:x,y:y,s:String(s),size:z,col:INK,an:an||"middle",rot:rot||0,mano:mano})}
   function L(a,b,c,d,w,dash){o.push({k:"p",pts:[[a,b],[c,d]],col:INK,w:w||1,dash:dash})}
-  if(m.v==="lista")gabTabla(T,L,m.pg||1,m.am);else if(m.v==="bornes")gabBornes(T,L,m.pg||1,m.am);else if(m.v==="mant")mantTabla(T,L,m);else if(m.v==="fallas")mantFallas(T,L,m);else gabDibujo(B,T,L,o,m.am);
+  if(m.v==="lista")gabTabla(T,L,m.pg||1,m.am);else if(m.v==="bornes")gabBornes(T,L,m.pg||1,m.am);else if(m.v==="mant")mantTabla(T,L,m);else if(m.v==="fallas")mantFallas(T,L,m);else if(m.v==="calor")calTabla(T,L,m);else gabDibujo(B,T,L,o,m.am);
   return o;
 }
 function gabCabe(s,w,hh,max){                                // letra que cabe en la caja, acostada o parada
@@ -17967,7 +17967,7 @@ function gabGranjaPlano(){
      ["variador","Ventilador 1","5 HP 460 V"],["variador","Ventilador 2","5 HP 460 V"],["variador","Pegadora de cajas","3 HP 460 V"],["nivel","Bomba de agua","2 HP 460 V"]].forEach(function(q){gabMete(q[0],{eq:q[1],esp:q[2]})});
     GAB_DOCS.forEach(function(q){gabFaltan(q[0],"")});
     /* en orden: fuerza, seguridad, mando y las calculadas */
-    var o=function(q){return/^(Gab|Mat|Bor|Mant|Cau)/.test(q.n)?8:["F","S","M"].indexOf(q.n.charAt(0))};
+    var o=function(q){return/^(Gab|Mat|Bor|Mant|Cau|Cal)/.test(q.n)?8:["F","S","M"].indexOf(q.n.charAt(0))};
     swapTo(S,0);S.hojas=S.hojas.slice(0,1).concat(S.hojas.slice(1).map(function(q,i){return{q:q,i:i}}).sort(function(x,y){return o(x.q)-o(y.q)||x.i-y.i}).map(function(x){return x.q}));
     indNombres();S.cj=Object.assign({},S.cj,{ob:"Granja de ejemplo"});st=S;
   }finally{S=antes;syncSheet()}
@@ -18298,7 +18298,7 @@ function ambiCampo(val){
 /* las hojas de un ambiente ("" = todas las de esquema) para el PDF */
 function ambiHojas(am){return hojaViews().filter(function(v){var m=indMarco(v.esq);return m&&(!am||m.am===am)}).map(function(v){return v.i})}
 function ambiSrc(am){var I=ambiHojas(am),T=ptPlano(),P=I.map(function(i){return T[i]});return{total:P.length,size:function(i){return P[i].size()},draw:function(i,g){P[i].draw(g)},k:1.6,q:.84}}
-var GAB_DOCS=[["gab","Gabinete"],["lista","Materiales"],["bornes","Borneras"],["mant","Mantenimiento"],["fallas","Causas de fallo"]];
+var GAB_DOCS=[["gab","Gabinete"],["lista","Materiales"],["bornes","Borneras"],["mant","Mantenimiento"],["fallas","Causas de fallo"],["calor","Calor y aire"]];
 function ambiDocs(am){
   var d=$("dlg"),U=ambiUsados(),m=indMarco();if(am==null)am=ambiHoja();d.textContent="";
   var msg=h("p",{class:"msg"});function say(t,bad){msg.textContent=t||"";msg.className="msg"+(bad?" bad":"")}
@@ -18311,6 +18311,7 @@ function ambiDocs(am){
     gabTodos(am);ptGuardar(ambiSrc(am),say);
   },"Diagramas, gabinete, materiales, borneras, mantenimiento y causas de fallo en un PDF")]));
   if(am&&maqBloques().some(function(b){return b.n===am}))cont.push(h("div",{class:"acts l"},[mkBtn("Ver en la planta","",function(){maqEnPlanta(am)},"Ir al bloque de «"+am+"»")]));
+  cont.push(h("div",{class:"acts l"},[mkTog("Gabinete hasta 40 °C por dentro",calTmax()===40,function(){if(!S.par)S.par={};if(S.par.tg===40)delete S.par.tg;else S.par.tg=40;commit();render();ambiDocs(am)},"Para calcular el aire: sin marcar, 35 °C por dentro")]));
   cont.push(h("div",{class:"acts l"},[mkTog("Bornes en el diagrama",!(S.par&&S.par.bo===0),function(){if(!S.par)S.par={};if(S.par.bo===0)delete S.par.bo;else S.par.bo=0;commit();render();ambiDocs(am)},"Dibujar en cada cable de campo el borne por donde pasa")]));
   if(m&&!m.v){
     var i=ambiCampo(m.am);i.addEventListener("change",function(){var v=i.value.trim();if(v)m.am=v.slice(0,30);else delete m.am;commit();ambiDocs(m.am||"")});
@@ -18518,6 +18519,68 @@ function maqBloqueOpen(){
     h("p",{class:"fine",text:"Cada máquina tiene su diagrama, su gabinete y su mantenimiento."}),msg,
     h("div",{class:"acts"},[mkBtn("Cancelar","",function(){d.hidden=true}),mkBtn("Poner en el plano","on",pon)])]));
   d.hidden=false;
+}
+
+/* ================= CALOR DEL GABINETE Y AIRE ACONDICIONADO =================
+   Cuánto calor sueltan los aparatos de adentro, a qué temperatura llega el gabinete cerrado y cuánto hay que enfriar.
+   · Calor que sale por las paredes: k · A · (dentro − fuera), con k = 5.5 W/m²K (lámina de acero pintada).
+   · Área que enfría (IEC 60890): mural 1.4·W·(H+D) + 1.8·D·H; de piso 1.8·H·(W+D) + 1.4·W·D.
+   · Pérdidas: valores usuales por tipo de aparato; variador, 3 % de la potencia de su motor.
+   Hoja calculada v:"calor", como las demás del gabinete. Solo guarda S.par.tg cuando se elige 40 °C por dentro. */
+var CAL_K=5.5,CAL_TU=[30,35,40,45];
+var CAL_W={seccionador3:8,breaker1:3,breaker2:6,breaker3:9,guardamotor3:6,guardamotor:6,fusible:3,fusible3:9,bobina:2,bobina_t:2,termico3:6,suave3:25,fuente:20,lampara:1,plc:10};
+function calTmax(){return S.par&&S.par.tg===40?40:35}
+function calKW(t){
+  var m=/(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?\s*(hp|cv|kw)/i.exec(t||"");if(!m)return 0;
+  var n=parseFloat(m[1].replace(",","."));if(m[2])n=n/parseFloat(m[2]);
+  return/kw/i.test(m[3])?n:n*.746;
+}
+/* la potencia del variador: la que dice él, o la del motor de su mismo equipo */
+function calVar(e,am){
+  var k=calKW(e.esp);
+  if(!k&&e.eq)indTodos().some(function(q){if(q.e.eq===e.eq&&(!am||q.am===am)&&/^motor/.test(q.e.s))k=calKW(q.e.esp);return k>0});
+  return k>0?{kw:k,sup:false}:{kw:3.73,sup:true};
+}
+function calCalc(am){
+  var G=gabArma(am),C=gabCosas(am),por={},R=[],P=0,sup=[];
+  function mas(q,w,n){var k=q+"|"+w;if(!por[k]){por[k]={q:q,w:w,c:0,N:[]};R.push(por[k])}por[k].c++;if(n)por[k].N.push(n);P+=w}
+  C.L.forEach(function(o){
+    if(o.va==="c")return;
+    var s=o.e?o.e.s:"plc",w=CAL_W[s],q=o.q;
+    if(s==="variador3"||s==="variador"){var v=calVar(o.e,am),kw=Math.round(v.kw*100)/100;w=Math.max(25,Math.round(v.kw*30));q=o.q+" de "+fmtDec(kw,2,false)+" kW";if(v.sup)sup.push(o.n)}
+    else if(s==="bobina"&&/^Contactor/.test(q))w=9;
+    if(w)mas(q,w,o.n);
+  });
+  var cab=P>0?Math.round(P*.1):0;P+=cab;
+  var out={P:P,cab:cab,R:R,sup:sup,G:G,tmax:calTmax(),T:[]};
+  if(G.nada||G.grande||!P)return out;
+  var W=G.W/1000,H=G.H/1000,D=G.D/1000;
+  out.piso=G.H>1200;out.A=out.piso?1.8*H*(W+D)+1.4*W*D:1.4*W*(H+D)+1.8*D*H;
+  out.T=CAL_TU.map(function(tu){
+    var sin=tu+P/(CAL_K*out.A),q=sin>out.tmax?P+CAL_K*out.A*(tu-out.tmax):0,f=Math.ceil(q*1.2/100)*100;
+    return{tu:tu,sin:Math.round(sin),q:Math.round(q),equipo:f,btu:Math.ceil(f*3.412/100)*100,vent:q>0&&out.tmax-tu>=5?Math.ceil(3.1*P/(out.tmax-tu)/10)*10:0};
+  });
+  return out;
+}
+function calTabla(T,L,m){
+  var C=calCalc(m.am);
+  if(!C.P){T(550,360,"Aquí sale el calor del gabinete y el aire que necesita",22,"middle",0,1);return}
+  T(44,78,"Cant.",12,"start");T(110,78,"Aparato adentro",12,"start");T(520,78,"W c/u",12,"start");T(600,78,"W",12,"start");T(680,78,"Nombres",12,"start");L(40,86,1040,86,1.4);
+  var y=104,paso=Math.min(20,Math.floor(300/(C.R.length+2)));
+  C.R.forEach(function(r){T(44,y,String(r.c),12,"start");T(110,y,mpCorta(r.q,12,400),12,"start");T(520,y,String(r.w),12,"start");T(600,y,String(r.w*r.c),12,"start");T(680,y,mpCorta(r.N.join(", "),11,355),11,"start");y+=paso});
+  T(110,y,"Cables y bornes (10 %)",12,"start");T(600,y,String(C.cab),12,"start");y+=8;L(40,y,1040,y,1);y+=24;
+  T(44,y,"Calor total: "+C.P+" W",16,"start");y+=22;
+  if(C.sup.length){T(44,y,"Sin potencia anotada, tomados como motor de 5 HP: "+C.sup.join(", "),12,"start");y+=20}
+  if(!C.A){T(44,y,"El contenido no cabe en un solo gabinete: repártelo por ambientes.",14,"start");return}
+  T(44,y,"Gabinete "+C.G.W+" × "+C.G.H+" × "+C.G.D+" mm, "+(C.piso?"de piso":"mural")+", lámina pintada: enfría "+fmtDec(C.A,2,false)+" m². Máximo por dentro: "+C.tmax+" °C.",13,"start");y+=34;
+  var X=[[44,"Afuera"],[170,"Adentro sin enfriar"],[360,"Calor a sacar"],[520,"Aire acondicionado, mínimo"],[770,"O ventilador con filtro"]];
+  X.forEach(function(q){T(q[0],y,q[1],12,"start")});L(40,y+8,1040,y+8,1.4);y+=28;
+  C.T.forEach(function(r){
+    T(44,y,r.tu+" °C",14,"start");T(170,y,r.sin+" °C",14,"start");T(360,y,r.q?r.q+" W":"nada",14,"start");
+    T(520,y,r.q?r.equipo+" W ("+r.btu+" BTU/h)":"no hace falta",14,"start");T(770,y,r.q?(r.vent?r.vent+" m³/h":"no alcanza"):"no hace falta",14,"start");
+    L(40,y+8,1040,y+8,.4);y+=26;
+  });
+  T(44,y+6,"Gabinete a la sombra. El aire incluye 20 % de reserva; el caudal del ventilador es al nivel del mar.",11,"start");
 }
 
 /* ================= VARIAS PIEZAS Y GRUPOS =================
@@ -43706,6 +43769,7 @@ function bqItems(){
   a("Lista de materiales del gabinete","partes compra contactores riel canaleta",function(){gabVer("lista")});
   a("Simular el diagrama","probar accionar marcha paro motor gira funcionamiento",function(){simiAbre()});
   a("Mantenimiento de máquinas","revision historial cambio falla plan preventivo fecha",function(){gabVer("mant")});
+  a("Calor del gabinete y aire acondicionado","temperatura btu enfriar ventilador clima",function(){gabVer("calor")});
   a("Causas de fallo de los aparatos","averia problema no arranca",function(){gabVer("fallas")});
   a("Máquina en la planta","bloque maquina corrugadora imprenta equipo planta nave",function(){maqBloqueOpen()});
   a("Documentos por ambiente","pdf gabinete materiales borneras ambiente maquina",function(){ambiDocs()});
@@ -44782,6 +44846,7 @@ function boot(){
     maqPlanos:function(){return JSON.parse(JSON.stringify(maqPlanos()))},maqMezclar:function(M){return maqMezclar(typeof M==="string"?JSON.parse(M):M,maqPlanos())},maqSoloHojas:function(){return maqSoloHojas(maqPlanos())},
     nave:{pon:navePon,abre:naveOpen,partes:function(id,h){return murPartes(wallOf(id),h)}},
     maq:{pon:maqBloquePon,abre:maqBloqueOpen,bloques:maqBloques},
+    calor:calCalc,
     simi:{abre:simiAbre,toca:simiToca,r:function(){var r=SIMI.r;return r&&{mot:r.mot,on:Object.keys(r.on),corto:r.corto,vibra:r.vibra}},reset:function(){simiReset();simiCalc();simiPinta()}},
     mant:{lista:function(am){return mantLista(am).map(function(q){return Object.assign({n:q.o.n,q:q.o.q,id:q.o.e&&q.o.e.id},q.p)})},abre:mantAbre,docs:ambiDocs,hojas:ambiHojas,todos:gabTodos},
     gab:{pon:function(id,o){return gabPon(id,o||{})},ver:gabVer,arma:function(am){return JSON.parse(JSON.stringify(gabArma(am)))},lista:gabMateriales,bornes:gabBorneLista,numera:gabNumera,granja:gabGranjaPlano,open:gabOpen,redes:function(){return gabRedes(S.esq).map(function(r){return r.length})}},

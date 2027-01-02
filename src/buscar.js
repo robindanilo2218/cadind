@@ -81,6 +81,7 @@ function bqItems(){
   a("Lista de materiales del gabinete","partes compra contactores riel canaleta",function(){gabVer("lista")});
   a("Simular el diagrama","probar accionar marcha paro motor gira funcionamiento",function(){simiAbre()});
   a("Mantenimiento de máquinas","revision historial cambio falla plan preventivo fecha",function(){gabVer("mant")});
+  a("Calor del gabinete y aire acondicionado","temperatura btu enfriar ventilador clima",function(){gabVer("calor")});
   a("Causas de fallo de los aparatos","averia problema no arranca",function(){gabVer("fallas")});
   a("Máquina en la planta","bloque maquina corrugadora imprenta equipo planta nave",function(){maqBloqueOpen()});
   a("Documentos por ambiente","pdf gabinete materiales borneras ambiente maquina",function(){ambiDocs()});

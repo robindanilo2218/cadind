@@ -286,7 +286,7 @@ function gabTrazos(m){
   function B(x,y,w,hh,col,g){o.push({k:"p",pts:[[x,y],[x+w,y],[x+w,y+hh],[x,y+hh]],cerrado:1,col:col||INK,w:g||1.3})}
   function T(x,y,s,z,an,rot,mano){o.push({k:"t",x:x,y:y,s:String(s),size:z,col:INK,an:an||"middle",rot:rot||0,mano:mano})}
   function L(a,b,c,d,w,dash){o.push({k:"p",pts:[[a,b],[c,d]],col:INK,w:w||1,dash:dash})}
-  if(m.v==="lista")gabTabla(T,L,m.pg||1,m.am);else if(m.v==="bornes")gabBornes(T,L,m.pg||1,m.am);else if(m.v==="mant")mantTabla(T,L,m);else if(m.v==="fallas")mantFallas(T,L,m);else gabDibujo(B,T,L,o,m.am);
+  if(m.v==="lista")gabTabla(T,L,m.pg||1,m.am);else if(m.v==="bornes")gabBornes(T,L,m.pg||1,m.am);else if(m.v==="mant")mantTabla(T,L,m);else if(m.v==="fallas")mantFallas(T,L,m);else if(m.v==="calor")calTabla(T,L,m);else gabDibujo(B,T,L,o,m.am);
   return o;
 }
 function gabCabe(s,w,hh,max){                                // letra que cabe en la caja, acostada o parada
@@ -495,7 +495,7 @@ function gabGranjaPlano(){
      ["variador","Ventilador 1","5 HP 460 V"],["variador","Ventilador 2","5 HP 460 V"],["variador","Pegadora de cajas","3 HP 460 V"],["nivel","Bomba de agua","2 HP 460 V"]].forEach(function(q){gabMete(q[0],{eq:q[1],esp:q[2]})});
     GAB_DOCS.forEach(function(q){gabFaltan(q[0],"")});
     /* en orden: fuerza, seguridad, mando y las calculadas */
-    var o=function(q){return/^(Gab|Mat|Bor|Mant|Cau)/.test(q.n)?8:["F","S","M"].indexOf(q.n.charAt(0))};
+    var o=function(q){return/^(Gab|Mat|Bor|Mant|Cau|Cal)/.test(q.n)?8:["F","S","M"].indexOf(q.n.charAt(0))};
     swapTo(S,0);S.hojas=S.hojas.slice(0,1).concat(S.hojas.slice(1).map(function(q,i){return{q:q,i:i}}).sort(function(x,y){return o(x.q)-o(y.q)||x.i-y.i}).map(function(x){return x.q}));
     indNombres();S.cj=Object.assign({},S.cj,{ob:"Granja de ejemplo"});st=S;
   }finally{S=antes;syncSheet()}
