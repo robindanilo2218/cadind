@@ -9,7 +9,7 @@ def ok(n, c, x=''):
 
 PT3 = [(-20, -20), (0, -20), (20, -20), (-20, 20), (0, 20), (20, 20)]
 PT2 = [(-20, -20), (20, -20), (-20, 20), (20, 20)]
-PT = dict(motor3=PT3[:3], motor1m=PT2[:2], breaker2=PT2, contactor2=PT2, trafo=PT2, fuente=PT2, **{k: PT3 for k in ('seccionador3', 'breaker3', 'guardamotor3', 'contactor3', 'motor6', 'variador3', 'suave3')})
+PT = dict(motor3=PT3[:3], motor1m=PT2[:2], breaker2=PT2, contactor2=PT2, trafo=PT2, fuente=PT2, pf525=[(-20, -80), (0, -80), (20, -80), (-20, 80), (0, 80), (20, 80)], **{k: PT3 for k in ('seccionador3', 'breaker3', 'guardamotor3', 'contactor3', 'motor6', 'variador3', 'suave3')})
 def puntas(e): return [(e['x'] + a, e['y'] + b) for a, b in PT.get(e['s'], [(0, -20), (0, 20)])]
 def toca(c, z):
     for a, b in zip(c['p'], c['p'][1:]):
@@ -92,9 +92,13 @@ with sync_playwright() as p:
         M = [x for x in s if x['s'].startswith('motor')][0]
         return [next((l for l in ('L1', 'L2', 'L3') if R.linea(l) == R.en(z)), None) for z in puntas(M)]
     Q = ('guardamotor3', 'breaker3', 'breaker2')
+    def variador_ok():                          # las tres fases llegan a R S T, y U V W van al motor
+        R, s = parte('Ventilador 1'); R.une([x['id'] for x in s if x['s'] in Q])
+        u = [x for x in s if x['s'] == 'pf525'][0]; M = [x for x in s if x['s'] == 'motor3'][0]; P = puntas(u)
+        return [R.en(z) for z in P[:3]] == [R.linea(l) for l in ('L1', 'L2', 'L3')] and [R.en(z) for z in P[3:6]] == [R.en(z) for z in puntas(M)]
     ok('directo: L1 L2 L3 al motor solo con el contactor cerrado', fases('Conveyor 2', Q + ('contactor3',)) == ['L1', 'L2', 'L3'] and fases('Conveyor 2', Q) == [None] * 3)
     ok('monofásico: L1 y L3', fases('Extractor', Q + ('contactor2',)) == ['L1', 'L3'], fases('Extractor', Q + ('contactor2',)))
-    ok('variador y arrancador suave: pasan las tres', fases('Ventilador 1', Q + ('variador3',)) == ['L1', 'L2', 'L3'] and fases('Bomba 2', Q + ('suave3',)) == ['L1', 'L2', 'L3'])
+    ok('variador y arrancador suave: pasan las tres', variador_ok() and fases('Bomba 2', Q + ('suave3',)) == ['L1', 'L2', 'L3'])
     _, s = parte('Elevador'); ka, kb = [x['etiqueta'] for x in sorted([x for x in s if x['s'] == 'contactor3'], key=lambda x: x['x'])]
     ok('inversión: un contactor da L1 L2 L3 y el otro L3 L2 L1', (fases('Elevador', Q + (ka,)), fases('Elevador', Q + (kb,))) == (['L1', 'L2', 'L3'], ['L3', 'L2', 'L1']), (fases('Elevador', Q + (ka,)), fases('Elevador', Q + (kb,))))
     _, s = parte('Mezcladora'); kl, kt, ke = [x['etiqueta'] for x in sorted([x for x in s if x['s'] == 'contactor3'], key=lambda x: (x['y'], x['x']))]
@@ -107,11 +111,13 @@ with sync_playwright() as p:
         ids = [x['id'] for x in R.S if (x['s'] in nc or x.get('eq') == 'Seguridad' or x['etiqueta'].startswith('Q')) and x['id'] not in abiertos] + list(cerrados)
         R.une(ids); b = sorted([x for x in s if x['s'] == 'bobina'], key=lambda x: x['x'])[cual]; a, c = puntas(b)
         return R.en(a) == R.linea('+24V') and R.en(c) == R.linea('0V')
-    for eq in ('Conveyor 1', 'Conveyor 2', 'Extractor', 'Elevador', 'Mezcladora', 'Ventilador 1', 'Bomba 2'):
+    for eq in ('Conveyor 1', 'Conveyor 2', 'Extractor', 'Elevador', 'Mezcladora', 'Bomba 2'):
         R, s = parte(eq, True); mar = sorted([x for x in s if x['s'] == 'pulsador_na'], key=lambda x: x['x'])[0]['id']; par = [x for x in s if x['s'] == 'pulsador_nc'][0]['id']
         bo = sorted([x for x in s if x['s'] == 'bobina'], key=lambda x: x['x'])[0]; sos = sorted([x for x in s if x.get('de') == bo['id'] and x['s'] == 'contacto_na'], key=lambda x: x['x'])[0]['id']
         sg = [x['id'] for x in R.S if x.get('eq') == 'Seguridad']
         ok(eq + ': arranca con marcha, se sostiene, y lo paran su paro y el de emergencia', len(sg) == 1 and prende(eq, (), [mar]) and not prende(eq) and prende(eq, (), [sos]) and not prende(eq, [par], [mar, sos]) and not prende(eq, sg, [mar, sos]), (len(sg), prende(eq, (), [mar]), prende(eq), prende(eq, (), [sos])))
+    vs = [(n, L) for n, L in hojas() if any(x.get('eq') == 'Ventilador 1' for x in L)]
+    ok('el variador va solo en su hoja, con potencia, mando y el paro de emergencia', len(vs) == 1 and sorted(x['s'] for x in vs[0][1] if x['t'] == 'simbolo') == ['breaker3', 'contacto_na', 'lampara', 'motor3', 'pf525', 'pulsador_na', 'pulsador_nc'], [(n, [x.get('s') for x in L]) for n, L in vs])
     R, s = parte('Elevador', True); nc = sorted([x for x in s if x['s'] == 'contacto_nc'], key=lambda x: x['x'])[0]; m1 = sorted([x for x in s if x['s'] == 'pulsador_na'], key=lambda x: x['x'])[0]['id']
     ok('inversión: un sentido bloquea al otro', not prende('Elevador', [nc['id']], [m1]))
     T = [(x['s'], n, x['x'], x['y']) for n, L in hojas() for x in L if x['t'] == 'simbolo']
@@ -166,7 +172,7 @@ with sync_playwright() as p:
     ok('por el archivo de máquina también vuelven gabinete, materiales y borneras', rr.get('hojas') and {'gab', 'lista', 'bornes'} <= set(mv), (rr, mv))
     # ---- 9) la granja
     g = api("window.__plano.gab.granja()")
-    ok('la granja trae sus hojas', [h['n'] for h in g['hojas']] == ['Portada', 'Fuerza 1', 'Fuerza 2', 'Seguridad 1', 'Mando 1', 'Mando 2', 'Mando 3', 'Mando 4', 'Gabinete', 'Gabinete 2', 'Materiales', 'Materiales 2', 'Borneras', 'Mantenimiento', 'Causas de fallo', 'Calor y aire'], [h['n'] for h in g['hojas']])
+    ok('la granja trae sus hojas', [h['n'] for h in g['hojas']] == ['Portada', 'Fuerza 1', 'Fuerza 2', 'Variador 1', 'Variador 2', 'Variador 3', 'Seguridad 1', 'Mando 1', 'Mando 2', 'Mando 3', 'Gabinete', 'Gabinete 2', 'Gabinete 3', 'Materiales', 'Materiales 2', 'Borneras', 'Mantenimiento', 'Causas de fallo', 'Calor y aire'], [h['n'] for h in g['hojas']])
     ok('sin errores de JavaScript', not err, err)
     e.close()
 print('== t_gabinete  FAIL=%d' % bad)

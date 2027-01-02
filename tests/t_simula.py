@@ -34,7 +34,8 @@ with sync_playwright() as p:
     toca('Elevador', 'pulsador_nc'); toca('Elevador', 'pulsador_na', 1); ok('después del paro gira al revés', mot('Elevador') == 'gira al revés', mot('Elevador'))
     toca('Mezcladora', 'pulsador_na'); a = mot('Mezcladora'); pg.wait_for_timeout(3300); b = mot('Mezcladora')
     ok('arranca en estrella y a los 3 segundos pasa a triángulo', (a, b) == ('gira · estrella', 'gira · triángulo'), (a, b))
-    toca('Ventilador 1', 'pulsador_na'); ok('el variador mueve su motor', mot('Ventilador 1') == 'gira')
+    toca('Ventilador 1', 'pulsador_na'); ok('el variador mueve su motor', mot('Ventilador 1') == 'gira', mot('Ventilador 1'))
+    toca('Ventilador 1', 'pulsador_nc'); a = mot('Ventilador 1'); toca('Ventilador 1', 'pulsador_na'); ok('el paro del variador lo detiene y marcha lo vuelve a arrancar', (a, mot('Ventilador 1')) == (None, 'gira'), (a, mot('Ventilador 1')))
     toca('Bomba', 'selector'); a = mot('Bomba'); toca('Bomba', 'flotador'); ok('la bomba espera al flotador', a is None and mot('Bomba') == 'gira', (a, mot('Bomba')))
     e.shot('simula')
     toca('Elevador', 'guardamotor3'); ok('guardamotor abierto: se cae solo su motor', mot('Elevador') is None and mot('Mezcladora') and mot('Bomba'))
@@ -81,7 +82,7 @@ with sync_playwright() as p:
     n0 = len(api("window.__plano.gab.arma()")['L'])
     pon('directo', 'Banda A', 'Empaque'); pon('paro', 'Seguridad', 'Empaque'); pon('variador', 'Pegadora', 'Empaque')
     H = dict(hojas()); em = [n for n, L in H.items() if any(x['t'] == 'marco' and x.get('am') == 'Empaque' for x in L)]
-    ok('el ambiente tiene sus propias hojas y su propio paro', sorted(em) == ['Empaque · Fuerza 1', 'Empaque · Mando 1', 'Empaque · Portada', 'Empaque · Seguridad 1'], em)
+    ok('el ambiente tiene sus propias hojas y su propio paro', sorted(em) == ['Empaque · Fuerza 1', 'Empaque · Mando 1', 'Empaque · Portada', 'Empaque · Seguridad 1', 'Empaque · Variador 1'], em)
     A = api("window.__plano.gab.arma('Empaque')"); T = api("window.__plano.gab.arma()")
     eq = {x['id']: x.get('eq') for _, L in hojas() for x in L}
     ok('su gabinete lleva solo lo suyo', {a['e']['eq'] for a in A['L']} == {'Banda A', 'Pegadora', 'Seguridad'} and len(T['L']) == n0 + len(A['L']), {a['e'].get('eq') for a in A['L']})

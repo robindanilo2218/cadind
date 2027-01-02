@@ -24,7 +24,7 @@ function calCalc(am){
   C.L.forEach(function(o){
     if(o.va==="c")return;
     var s=o.e?o.e.s:"plc",w=CAL_W[s],q=o.q;
-    if(s==="variador3"||s==="variador"){var v=calVar(o.e,am),kw=Math.round(v.kw*100)/100;w=Math.max(25,Math.round(v.kw*30));q=o.q+" de "+fmtDec(kw,2,false)+" kW";if(v.sup)sup.push(o.n)}
+    if(s==="variador3"||s==="variador"||s==="pf525"){var v=calVar(o.e,am),kw=Math.round(v.kw*100)/100;w=Math.max(25,Math.round(v.kw*30));q=o.q+" de "+fmtDec(kw,2,false)+" kW";if(v.sup)sup.push(o.n)}
     else if(s==="bobina"&&/^Contactor/.test(q))w=9;
     if(w)mas(q,w,o.n);
   });

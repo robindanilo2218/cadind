@@ -13,12 +13,17 @@
     contactor2:{n:"Contactor: contactos de fuerza, 2 polos",s:"Contactor 2P",hijo:"K",w:24,pt:IND_PF,k:"arrancador monofasico",f:x2(function(x){return indNA(x).concat(indLazo(x))}).concat([["d",-25,0,15,0]])},
     motor6:{n:"Motor trifásico de 6 puntas",s:"Motor 6 puntas",l:"M",w:24,pt:IND_P3,k:"estrella triangulo bomba ventilador",f:[["l",-20,-20,-12,-10],["l",0,-20,0,-15],["l",20,-20,12,-10],["l",-20,20,-12,10],["l",0,20,0,15],["l",20,20,12,10],["c",0,0,15],["t",0,1,"M",13],["t",0,10,"3~",8]]},
     hmi:{n:"HMI (pantalla de operación)",s:"HMI",l:"P",w:28,pt:[[0,-20],[0,20]],k:"pantalla tactil panel operador consola touch",f:[["l",0,-20,0,-12],["p",[[-24,-12],[24,-12],[24,12],[-24,12]],1],["l",0,12,0,20],["t",0,4,"HMI",12]]},
+    pf525:{n:"Variador con bornes de mando (tipo PowerFlex 525)",s:"PowerFlex 525",l:"U",own:1,w:36,k:"drive vfd powerflex bornes cableado control",
+      pt:[[-20,-80],[0,-80],[20,-80],[-20,80],[0,80],[20,80],[-130,-60],[-130,-35],[-130,-10],[-130,15],[-130,40],[-130,62]],
+      f:[["p",[[-130,-70],[36,-70],[36,70],[-130,70]],1]].concat([-20,0,20].reduce(function(a,x,i){return a.concat([["l",x,-80,x,-70],["l",x,70,x,80],["t",x,-56,["R","S","T"][i],9],["t",x,64,["U","V","W"][i],9]])},[]),
+        [["11","+24V",-60],["01","STOP",-35],["02","START",-10],["R1","RELAY",15],["R2","RELAY",40],["04","COM",62]].reduce(function(a,q){return a.concat([["c",-126,q[2],3],["t",-112,q[2]+3,q[0],9],["t",-82,q[2]+3,q[1],9]])},[]),
+        [["t",-10,-8,"PF 525",14],["t",-10,10,"VFD",11]])},
     ent_var:{n:"Entrada de un equipo (variador o arrancador suave)",s:"Entrada equipo",hijo:"U",w:22,pt:[[0,-20],[0,20]],k:"di marcha run borne variador",f:[["l",0,-20,0,-10],["l",0,10,0,20]].concat(indCaja("RUN",20,10,12))}
   };
   Object.keys(N).forEach(function(k){
     N[k].nuevo=1;ESQ_SIM[k]=N[k];TOOLLAYER["i:"+k]="esq";HINTS["i:"+k]="Toca el cuadro donde va: "+N[k].n.toLowerCase();
   });
-  var F=IND_GRUPOS[0][1];F.splice(F.indexOf("breaker3")+1,0,"breaker2","breaker4");F.splice(F.indexOf("contactor3")+1,0,"contactor2");F.splice(F.indexOf("motor3")+1,0,"motor6");IND_GRUPOS[1][1].push("hmi","ent_var");
+  var F=IND_GRUPOS[0][1];F.splice(F.indexOf("breaker3")+1,0,"breaker2","breaker4");F.splice(F.indexOf("contactor3")+1,0,"contactor2");F.splice(F.indexOf("motor3")+1,0,"motor6");IND_GRUPOS[1][1].push("hmi","ent_var");F.splice(F.indexOf("variador3")+1,0,"pf525");
 })();
 
 /* ---------- circuitos preparados ---------- */
@@ -52,8 +57,12 @@ var GAB_CIRC=[
         [[180,240],[180,225],[220,225],[220,240]],[[200,240],[200,225]]]},
    M:{w:5,s:[["contacto_na",0,1,"qa","Q"],["pulsador_nc",0,2,"S0"],["pulsador_na",0,3,"S1"],["bobina",0,6,"K"],["contacto_na",1,3,"k1","K"],["bobina_t",2,6,"KT"],["tempo_nc",3,4,"t1","KT"],["contacto_nc",3,5,"c3","K3"],["bobina",3,6,"K2"],["tempo_na",4,4,"t2","KT"],["contacto_nc",4,5,"c2","K2"],["bobina",4,6,"K3"]],
       a:[0],b:[0,2,3,4],l:gabSello(1,3,300,380).concat([[[200,560],[200,380],[100,380]],[[300,400],[300,380],[200,380]],[[400,400],[400,380],[300,380]]])}},
-  {id:"variador",n:"Motor con variador",d:"Velocidad variable: ventilador, mezclador, pegadora, conveyor",pre:"Ventilador",ic:"variador3",k:"drive vfd pegadora cajas velocidad frecuencia",mot:1,
-   F:{w:1,s:[["breaker3",0,1,"Q"],["variador3",0,3,"T"],["motor3",0,4,"M"]],a:[0]},M:GAB_RUN},
+  {id:"variador",n:"Motor con variador",d:"Una hoja por variador, con sus bornes y cables: ventilador, mezclador, pegadora, conveyor",pre:"Ventilador",ic:"pf525",k:"drive vfd powerflex pegadora cajas velocidad frecuencia",mot:1,
+   F:{w:9,drv:1,s:[["breaker3",4,1,"Q"],["pf525",4,3,"U"],["motor3",4,6,"M"],["pulsador_nc",0,4,"S0"],["pulsador_na",1,4,"S1"],["lampara",2,5,"P"]],a:[4],
+      /* 11 = +24 V del variador: paro y marcha lo devuelven a 01 y 02; el relé R1-R2 enciende el piloto, que cierra en 04 */
+      l:[[[270,280],[0,280],[0,400]],[[100,280],[100,400]],
+        [[0,440],[0,470],[250,470],[250,305],[270,305]],[[100,440],[100,460],[220,460],[220,330],[270,330]],
+        [[270,355],[230,355],[230,280]],[[270,380],[200,380],[200,480]],[[200,520],[200,540],[260,540],[260,402],[270,402]]]}},
   {id:"suave",n:"Motor con arrancador suave",d:"Arranque sin golpe: bomba o compresor",pre:"Bomba",ic:"suave3",k:"soft starter compresor",mot:1,
    F:{w:1,s:[["breaker3",0,1,"Q"],["suave3",0,3,"T"],["motor3",0,4,"M"]],a:[0]},M:GAB_RUN},
   {id:"nivel",n:"Bomba con flotador",d:"Arranca y para sola según el nivel del tanque",pre:"Bomba de agua",ic:"flotador",k:"cisterna tanque nivel agua pozo",mot:1,
@@ -99,7 +108,8 @@ function gabPaso24(esq,de){
 function gabProtege(de,am){
   var no=[];
   hojaViews().forEach(function(v){
-    var m=indMarco(v.esq);if(!m||m.v||(m.am||"")!==(am||"")||!gabRiel(v.esq,"+24V")||v.esq.some(function(e){return e.seg}))return;
+    var m=indMarco(v.esq);if(m&&m.drv&&(m.am||"")===(am||"")&&!v.esq.some(function(e){return e.t==="simbolo"&&e.de===de}))gabVarSeg(v.esq,de);
+    if(!m||m.v||(m.am||"")!==(am||"")||!gabRiel(v.esq,"+24V")||v.esq.some(function(e){return e.seg}))return;
     var mv=v.esq.filter(function(e){return e!==m&&!(e.t==="linea"&&e.grosor)}),lim=IND_G.x+IND_G.cw*(IND_G.nc-1);
     if(mv.some(function(e){return e.p?e.p.some(function(z){return z[0]>=lim}):e.x>=lim})){no.push(v.n);return}
     mv.forEach(function(e){if(e.p)e.p.forEach(function(z){z[0]+=IND_G.cw});else e.x+=IND_G.cw;if(e.canales)e.canales.forEach(function(c){c.x+=IND_G.cw})});
@@ -110,7 +120,7 @@ function gabProtege(de,am){
 function gabLugar(w,fza,seg,am){
   var out=null,rele=fza||seg?"":gabRele(am),linea=fza?"L1":(rele?"+24S":"+24V");
   if(!seg)hojaViews().forEach(function(v){
-    if(out||!indMarco(v.esq)||indMarco(v.esq).v||(indMarco(v.esq).am||"")!==(am||"")||!gabRiel(v.esq,linea))return;
+    if(out||!indMarco(v.esq)||indMarco(v.esq).v||indMarco(v.esq).drv||(indMarco(v.esq).am||"")!==(am||"")||!gabRiel(v.esq,linea))return;
     var oc={},c,k,x0=IND_G.x;
     v.esq.forEach(function(e){if(e.t==="simbolo"||e.t==="modulo")oc[indCelda(e.x,e.y).c]=1;else if(e.t==="linea"&&Math.abs(e.p[0][0]-e.p[e.p.length-1][0])<870){
       var xs=e.p.map(function(q){return q[0]}),a=indCelda(Math.min.apply(null,xs),0).c,b=indCelda(Math.max.apply(null,xs),0).c;for(;a<=b;a++)oc[a]=1}});       // un cable que cruza también ocupa sus columnas
@@ -123,8 +133,26 @@ function gabLugar(w,fza,seg,am){
   if(rele){gabPaso24(S.esq,rele);return 1}
   return 0;
 }
+/* el variador va solo en su hoja: arriba las tres fases */
+function gabHojaDrv(o){
+  gabHoja(gabNombreHoja((o.am?o.am+" · ":"")+"Variador"),"",1,o.am);
+  indMarco().drv=1;
+  var G=IND_G,a=G.x+10,b=G.x+G.cw*G.nc-10;
+  [["L1",86],["L2",100],["L3",114]].forEach(function(q){S.esq.push({t:"linea",id:newId("q"),p:[[a,q[1]],[b,q[1]]],cable:q[0],grosor:2.4})});
+  return 0;
+}
+/* el paro de emergencia en el variador: un contacto del relé de seguridad antes del botón de paro */
+function gabVarSeg(esq,de){
+  var X=IND_G.x+indOx(),L=esq.filter(function(e){var z=e.p&&e.p[e.p.length-1];return e.t==="linea"&&z&&Math.abs(z[0]-X)<1&&Math.abs(z[1]-400)<1&&e.p.length===3})[0];
+  if(!L||!de)return false;
+  L.p[2]=[X,320];
+  esq.push({t:"linea",id:newId("q"),p:[[X,360],[X,400]],col:"az"});
+  esq.push({t:"simbolo",id:newId("q"),s:"contacto_na",x:X,y:340,bornes:gabBorne(de,"contacto_na"),de:de,eq:"Seguridad"});
+  return true;
+}
 function gabParte(P,fza,o,ids){
-  var c0=gabLugar(P.w,fza,P.seg,o.am),X=IND_G.x+indOx()+IND_G.cw*c0,nuevos=[],col=fza?"ne":"az";
+  var c0=P.drv?gabHojaDrv(o):gabLugar(P.w,fza,P.seg,o.am),X=IND_G.x+indOx()+IND_G.cw*c0,nuevos=[],col=fza?"ne":"az";
+  var ctl=P.drv?"az":col;
   function cab(p){p=indLimpia(p);if(p.length>1)S.esq.push({t:"linea",id:newId("q"),p:p,col:col})}
   P.s.forEach(function(q){
     var d=ESQ_SIM[q[0]],e={t:"simbolo",id:newId("q"),s:q[0],x:X+IND_G.cw*q[1],y:IND_G.y+IND_G.ch*(q[2]+.5)};
@@ -145,7 +173,8 @@ function gabParte(P,fza,o,ids){
     if((P.a||[]).indexOf(c)>=0)lado(L[0],-1).forEach(function(z){cab([[z.x,z.y],[z.x,fza?100+(z.x<L[0].x-1?-14:(z.x>L[0].x+1?14:0)):100]])});
     if((P.b||[]).indexOf(c)>=0)lado(L[L.length-1],1).forEach(function(z){cab([[z.x,z.y],[z.x,660]])});
   }
-  (P.l||[]).forEach(function(p){cab(p.map(function(z){return[X+z[0],z[1]]}))});
+  (P.l||[]).forEach(function(p){var c0=col;col=ctl;cab(p.map(function(z){return[X+z[0],z[1]]}));col=c0});
+  if(P.drv)gabVarSeg(S.esq,gabRele(o.am));
   (P.t||[]).forEach(function(q){S.esq.push({t:"texto",id:newId("q"),x:X+q[0],y:q[1],s:q[2],tam:11,ancla:"middle"})});
   return{h:S.hojas[S.cur].id,n:S.hojas[S.cur].n,L:nuevos};
 }
@@ -219,7 +248,7 @@ function gabOpen(){SDG.stack=[];sdGo(gabPick)}
 /* [ancho, alto en mm, dónde va (r placa, p puerta, c campo), grupo de la placa, puntas que llegan a borneras] */
 var GAB_MM={
   seccionador3:[90,100,"r",0],breaker1:[18,85,"r",0],breaker2:[36,85,"r",0],breaker3:[54,85,"r",0],breaker4:[72,85,"r",0],guardamotor3:[45,90,"r",0],guardamotor:[45,90,"r",0],fusible:[18,80,"r",0],fusible3:[54,80,"r",0],
-  bobina:[18,80,"r",1],bobina_t:[18,80,"r",1],termico3:[45,80,"r",1],variador3:[90,180,"r",2],variador:[90,180,"r",2],suave3:[55,160,"r",2],
+  bobina:[18,80,"r",1],bobina_t:[18,80,"r",1],termico3:[45,80,"r",1],variador3:[90,180,"r",2],pf525:[72,152,"r",2],variador:[90,180,"r",2],suave3:[55,160,"r",2],
   trafo:[100,90,"r",3],fuente:[50,125,"r",3],plc:[110,90,"r",3],borne:[6,50,"r",4],
   paro:[40,40,"p"],hmi:[220,160,"p"],pulsador_na:[30,30,"p"],pulsador_nc:[30,30,"p"],selector:[30,30,"p"],lampara:[30,30,"p"],
   motor3:[0,0,"c",0,3],motor1m:[0,0,"c",0,2],motor6:[0,0,"c",0,6],motor:[0,0,"c",0,3],sensor3:[0,0,"c",0,3],fotocelda:[0,0,"c",0,3],sensor:[0,0,"c",0,2],final_na:[0,0,"c",0,2],final_nc:[0,0,"c",0,2],
@@ -542,7 +571,7 @@ function ampSugiere(e,am){
   if(!m&&!e.eq){var abajo=(S.esq||[]).filter(function(q){return q.t==="simbolo"&&/^motor/.test(q.s)&&Math.abs(q.x-e.x)<1&&q.y>e.y});if(abajo.length===1)m={e:abajo[0]}}
   var fla=m?ampMotor(m.e):0;if(!fla)return 0;
   if(/^(guardamotor|termico)/.test(e.s))return fla;
-  var conv=e.eq&&T.some(function(q){return q.e.eq===e.eq&&/^(variador3|suave3)$/.test(q.e.s)});
+  var conv=e.eq&&T.some(function(q){return q.e.eq===e.eq&&/^(variador3|suave3|pf525)$/.test(q.e.s)});
   return motStd((conv?1.25:(/^fusible/.test(e.s)?1.75:2.5))*fla);
 }
 function ampTexto(e,am){
@@ -596,7 +625,7 @@ function gabGranjaPlano(){
      ["variador","Ventilador 1","5 HP 460 V"],["variador","Ventilador 2","5 HP 460 V"],["variador","Pegadora de cajas","3 HP 460 V"],["nivel","Bomba de agua","2 HP 460 V"]].forEach(function(q){gabMete(q[0],{eq:q[1],esp:q[2]})});
     GAB_DOCS.forEach(function(q){gabFaltan(q[0],"")});
     /* en orden: fuerza, seguridad, mando y las calculadas */
-    var o=function(q){return/^(Gab|Mat|Bor|Mant|Cau|Cal)/.test(q.n)?8:["F","S","M"].indexOf(q.n.charAt(0))};
+    var o=function(q){return/^(Gab|Mat|Bor|Mant|Cau|Cal)/.test(q.n)?8:["F","V","S","M"].indexOf(q.n.charAt(0))};
     swapTo(S,0);S.hojas=S.hojas.slice(0,1).concat(S.hojas.slice(1).map(function(q,i){return{q:q,i:i}}).sort(function(x,y){return o(x.q)-o(y.q)||x.i-y.i}).map(function(x){return x.q}));
     gabPortMueve("");indNombres();S.cj=Object.assign({},S.cj,{ob:"Granja de ejemplo"});st=S;
   }finally{S=antes;syncSheet()}

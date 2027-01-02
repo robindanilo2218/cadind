@@ -35,7 +35,7 @@ function esqCleanEl(e,st){
   if(!e||typeof e!=="object"||Array.isArray(e)||!ESQ_TIPO_N[e.t])return null;
   if(e.mk)return null;                                           // lo que se dibujó solo para el visor (referencias, cajetín)
   var o={t:e.t,id:okId(e.id)?e.id:"q"+(st.seq++)};
-  if(e.t==="marco"||(e.t==="rect"&&e.marco)){o.t="marco";esqOpt(o,"am",esqS(e.am,30));if(/^(port|gab|lista|bornes|mant|fallas|calor)$/.test(e.v)){o.v=e.v;if(e.pg>1&&e.pg<40)o.pg=Math.round(e.pg)}if(e.v==="port"&&e.d){var pd={};["ds","cl","vo","sn"].forEach(function(k){var t=esqS(e.d[k],60);if(t)pd[k]=t});if(Object.keys(pd).length)o.d=pd}return o}     // la hoja con cuadrícula (industrial.js)
+  if(e.t==="marco"||(e.t==="rect"&&e.marco)){o.t="marco";esqOpt(o,"am",esqS(e.am,30));if(e.drv)o.drv=1;if(/^(port|gab|lista|bornes|mant|fallas|calor)$/.test(e.v)){o.v=e.v;if(e.pg>1&&e.pg<40)o.pg=Math.round(e.pg)}if(e.v==="port"&&e.d){var pd={};["ds","cl","vo","sn"].forEach(function(k){var t=esqS(e.d[k],60);if(t)pd[k]=t});if(Object.keys(pd).length)o.d=pd}return o}     // la hoja con cuadrícula (industrial.js)
   if(e.t==="pieza"&&ESQ_SIM[e.s]&&ESQ_SIM[e.s].nuevo){e=Object.assign({},e,{t:"simbolo"});o.t="simbolo"}
   if(okId(e.g))o.g=e.g;
   if(typeof e.ly==="string"&&e.ly)o.ly=e.ly;

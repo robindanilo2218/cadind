@@ -20,7 +20,7 @@ with sync_playwright() as p:
     m = [q for q in f1 if q['s'] == 'motor6'][0]
     k = [q for q in f1 if q['s'] == 'contactor3' and m['x'] <= q['x'] <= m['x'] + 200]
     ok('los tres contactores de estrella-triángulo al mismo nivel', len(k) == 3 and len(set(q['y'] for q in k)) == 1, k)
-    ok('bobinas y pilotos abajo, junto al común', all(q['y'] == 580 for q in S if q['s'] in ('bobina', 'lampara')))
+    ok('bobinas y pilotos abajo, junto al común', all(q['y'] == 580 for v in V if 'Variador' not in v['n'] for q in v['s'] if q['s'] in ('bobina', 'lampara')))
     def ir(h): pg.evaluate("window.__plano.goHoja(%d)" % n.index(h)); pg.wait_for_timeout(500)
     ir('Alimento · Fuerza 1'); t = textos(pg)
     ok('en inglés de entrada', all(x in t for x in ['Project', 'Feed · Power 1', 'Mixer', 'From utility']), t[-40:])
@@ -66,7 +66,11 @@ with sync_playwright() as p:
     ok('se puede mandar a una consola', pg.locator('input[aria-label="Consola"]').count() >= 1)
     h = pg.evaluate("window.__plano.ind.poner('hmi',800,300)"); pg.wait_for_timeout(300)
     ok('hay símbolo de HMI', any(q.get('s') == 'hmi' for _, L in hojas() for q in L))
-    pg.evaluate("window.__plano.goHoja(%d)" % n.index('Alimento · Gabinete 2')); pg.wait_for_timeout(600); t = textos(pg)
+    pg.evaluate("window.__plano.gab.ver('gab','Alimento')"); pg.wait_for_timeout(600)
+    todo = []
+    for h2 in [v['n'] for v in pg.evaluate("window.__plano.hv()") if v['n'].startswith('Alimento · Gabinete ')]:
+        pg.evaluate("window.__plano.goHoja(%d)" % [v['n'] for v in pg.evaluate("window.__plano.hv()")].index(h2)); pg.wait_for_timeout(600); todo += textos(pg)
+    t = todo
     ok('la consola sale aparte con lo suyo', 'Console 1' in t and 'HMI' in t, t[:40])
     e.shot('consola')
     ok('sin errores', not e.errs, e.errs[:3])

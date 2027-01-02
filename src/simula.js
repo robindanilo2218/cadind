@@ -48,7 +48,7 @@ function simiPasa(q,act){
     if(!o)on=false;
     else if(/^tempo/.test(s))on=!!(act[o.e.id]&&SIMI.listo[o.e.id]);
     else if(/^bobina/.test(os))on=!!act[o.e.id];
-    else if(/^(variador3|suave3)$/.test(os))on=!!act[o.e.id];
+    else if(/^(variador3|suave3|pf525)$/.test(os))on=!!act[o.e.id];
     else on=!SIMI.tog[o.e.id];
     return/_nc$/.test(s)?!on:on;
   }
@@ -79,7 +79,8 @@ function simiPaso(act){
     var s=q.e.s,a=act[q.e.id];
     if(s==="trafo"&&a){pon(q.p[2],"X1"+q.e.id);pon(q.p[3],"X2"+q.e.id)}
     if(s==="fuente"&&a){pon(q.p[2],"+");pon(q.p[3],"0")}
-    if((s==="variador3"||s==="suave3")&&a)for(i=0;i<3;i++)pon(q.p[i+3],a[i]?a[i]+"·"+q.e.id:"");
+    if(s==="pf525"){pon(q.p[6],"24"+q.e.id);pon(q.p[11],"0"+q.e.id);if(a)une(q.p[9],q.p[10])}      // sus 24 V propios y el relé de «en marcha»
+    if((s==="variador3"||s==="suave3"||s==="pf525")&&a)for(i=0;i<3;i++)pon(q.p[i+3],a[i]?a[i]+"·"+q.e.id:"");
     if(s==="plc_s"&&SIMI.tog[q.e.id])pon(q.p[0],"+");
   });
   S2.forEach(function(s){if(!s[1])return;var k=r(s[0]);if(!F[k])F[k]=[];if(F[k].indexOf(s[1])<0)F[k].push(s[1])});
@@ -96,6 +97,10 @@ function simiPaso(act){
     else if(s==="variador3"||s==="suave3"){
       var E=R.el.filter(function(z){return z.e.s==="ent_var"&&z.e.de===id});
       v=fases(P)&&(!E.length||E.some(function(z){var w=z.p.map(f);return w[0]&&w[1]&&w[0]!==w[1]}))?P.slice(0,3):0;
+    }else if(s==="pf525"){
+      /* arranque de tres hilos: 02 la arranca y se queda; 01 abierto la para */
+      var para=r(q.p[6])===r(q.p[7]),marcha=r(q.p[6])===r(q.p[8]);
+      v=fases(P)&&para&&(marcha||act[id])?P.slice(0,3):0;
     }else if(s==="motor1m"){v=P[0]&&P[1]&&P[0]!==P[1]?1:0;if(v)res.mot[id]="gira"}
     else if(s==="motor3"||s==="motor6"){
       if(fases(P)){
