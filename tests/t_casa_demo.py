@@ -10,10 +10,14 @@ def total_syms(pg):
 
 with sync_playwright() as p:
     # ---------- 1. la primera vez que se abre la app sale la casa de cuatro niveles con su instalación
-    e = Ed(p, mobile=False, w=900, h=1100, croquis=False).open(1000)
+    e = Ed(p, mobile=False, w=900, h=1100, croquis=False, granja=True).open(1000)
     pg = e.pg
     hv = pg.evaluate("window.__plano.hv()")
-    ok('cuatro hojas con nombre', [v['n'] for v in hv] == ['Planta baja', 'Segundo piso', 'Tercer piso', 'Sótano'], [v['n'] for v in hv])
+    ok('cuatro pisos, la granja y sus diagramas', [v['n'] for v in hv][:5] == ['Planta baja', 'Segundo piso', 'Tercer piso', 'Sótano', 'Granja'] and len(hv) > 12, [v['n'] for v in hv])
+    maq = [b['n'] for b in pg.evaluate("window.__plano.maq.bloques()")]
+    ok('la granja trae sus tres máquinas', maq == ['Alimento', 'Pegadora de cajas', 'Bomba de agua'], maq)
+    ok('la grande trae gabinete y «Calor y aire»', {'Alimento · Gabinete', 'Alimento · Calor y aire'} <= set(v['n'] for v in hv))
+    hv = hv[:4]
     ok('símbolos en cada nivel', all(v['syms'] >= 10 for v in hv), [v['syms'] for v in hv])
     ok('paredes en cada nivel', all(v['walls'] >= 4 for v in hv) and hv[0]['walls'] >= 20, [v['walls'] for v in hv])
     ok('escala en pies y pulgadas', e.S()['par']['un'] == 'fi' and abs(e.S()['ppm'] - 110) < 0.01)
@@ -71,7 +75,7 @@ with sync_playwright() as p:
     pg.click('#menu button:has-text("Volver al plano de ejemplo")'); pg.wait_for_timeout(60)
     ok('pide confirmar', pg.is_visible('#menu') and total_syms(pg) == n0 + 1)
     pg.click('#menu button:has-text("Toca otra vez")'); pg.wait_for_timeout(250)
-    ok('vuelve a la casa de ejemplo', total_syms(pg) == n0 and len(pg.evaluate("window.__plano.hv()")) == 4, total_syms(pg))
+    ok('vuelve a la casa de ejemplo', total_syms(pg) == n0 and len(pg.evaluate("window.__plano.hv()")) > 12, total_syms(pg))
     pg.click('#bUndo'); pg.wait_for_timeout(120)
     ok('deshacer trae la edición de vuelta', total_syms(pg) == n0 + 1, total_syms(pg))
     ok('sin errores tras restaurar', not [x for x in e.errs if 'accounts.google' not in x[1]], e.errs)
@@ -103,7 +107,7 @@ with sync_playwright() as p:
     pg3.add_init_script("try{localStorage.setItem('plano-editor-v1','{\"v\":1,\"walls\":\"esto no es un plano\"')}catch(_){}")
     pg3.goto(URL); pg3.wait_for_timeout(1200)
     hv3 = pg3.evaluate("window.__plano.hv()")
-    ok('guardado dañado: arranca con la casa', len(hv3) == 4 and sum(v['syms'] for v in hv3) > 100, [v['syms'] for v in hv3])
+    ok('guardado dañado: arranca con la casa', len(hv3) > 12 and sum(v['syms'] for v in hv3) > 100, [v['syms'] for v in hv3])
     ok('guardado dañado: sin errores de página', not errs3, errs3)
     ctx.browser.close()
 

@@ -1570,7 +1570,8 @@ function planoEjemplo(){
   if(window.__planoDefault!=="croquis"){
     try{st=ensureShape(JSON.parse(CASA_EJEMPLO))}catch(_){st=null}
   }
-  return st||initialState();
+  /* las pruebas de la casa sola piden window.__planoDefault="casa" */
+  return st?(window.__planoDefault==="casa"?st:ejGranja(st)):initialState();
 }
 
 function okN(v){return typeof v==="number"&&isFinite(v)}
@@ -15318,6 +15319,8 @@ function esqAny(){return!!(S&&S.esq&&S.esq.length)}
 /* una hoja que solo lleva el esquema de una máquina no es un piso de la casa: no cuenta en «⌂ Casa», Torre ni Entre niveles (si todas son así, se dejan) */
 function esqFuera(L){
   var c=L.filter(function(v){return!(v.esq&&v.esq.length&&!(v.walls||[]).length&&!(v.rooms||[]).length)});
+  /* una planta de máquinas sin cuartos tampoco es un piso, si el plano ya tiene pisos con cuartos */
+  if(c.some(function(v){return(v.rooms||[]).length}))c=c.filter(function(v){return(v.rooms||[]).length||!(v.objs||[]).some(function(o){return o.t===MAQ_T})});
   return c.length?c:L;
 }
 function drawEsq(g,lista){
@@ -17974,6 +17977,37 @@ function gabGranjaPlano(){
   return st;
 }
 function gabGranja(){abrirAparte(gabGranjaPlano(),"machote")}
+/* ---------- la granja junto a la casa, en el plano de ejemplo ----------
+   Una hoja de planta con sus máquinas y, por cada máquina, sus diagramas; las hojas calculadas, solo de la grande (las otras salen al tocar «Gabinete»). Si algo falla queda la casa sola. */
+var EJ_GRANJA=[
+  {am:"Alimento",docs:1,x:6,y:3,l:9,w:3,c:[["entrada","Entrada",""],["control","Control 24 V",""],["paro","Seguridad",""],["directo","Conveyor 1","3 HP 460 V"],["directo","Conveyor 2","3 HP 460 V"],["inversion","Elevador de grano","5 HP 460 V"],["estrella","Mezcladora","25 HP 460 V"],["variador","Ventilador 1","5 HP 460 V"],["variador","Ventilador 2","5 HP 460 V"]]},
+  {am:"Pegadora de cajas",x:4.5,y:7,l:5,w:2,c:[["entrada","Entrada",""],["control","Control 24 V",""],["paro","Seguridad",""],["variador","Pegadora","3 HP 460 V"]]},
+  {am:"Bomba de agua",x:12,y:7,l:1.5,w:1,c:[["entrada","Entrada",""],["control","Control 24 V",""],["paro","Seguridad",""],["nivel","Bomba","2 HP 460 V"]]}
+];
+function ejGranja(casa){
+  var antes=S,st=JSON.parse(JSON.stringify(casa));
+  try{
+    S=st;syncSheet();makeMulti();
+    /* la planta: nave de 16 × 10 m a escala 1:100, paredes de lámina */
+    var c=blankContent(),hj={id:newId("h"),n:"Granja"},ppm=ESC_PX/100,x0=260,y0=160;
+    HKEYS.forEach(function(k){hj[k]=c[k]});hj.ppm=ppm;putSize(hj,1100,800);
+    S.hojas.push(hj);swapTo(S,S.hojas.length-1);syncSheet();
+    var P=[[0,0],[16,0],[16,10],[0,10]].map(function(q){var id=newId("n");S.nodes[id]={x:r1(x0+q[0]*ppm),y:r1(y0+q[1]*ppm)};return id});
+    P.forEach(function(a,i){var q={id:newId("w"),a:a,b:P[(i+1)%4]};S.walls.push(q);murPon(q,"lam")});
+    S.txts=[{id:newId("t"),x:x0,y:90,s:"Granja",sz:40,an:"start",col:"ink",hand:1,rot:0,ch:1,ul:1,jit:.4},
+      {id:newId("t"),x:x0,y:126,s:"Toca una máquina para ver su diagrama, su gabinete y su mantenimiento",sz:15,an:"start",col:"ink",hand:0,rot:0,ch:1,ul:0,jit:.5}];
+    S.objs=EJ_GRANJA.map(function(m){return{id:newId("o"),t:MAQ_T,x:r1(x0+m.x*ppm),y:r1(y0+m.y*ppm),w:r1(m.l*ppm),h:r1(m.w*ppm),n:m.am}});
+    EJ_GRANJA.forEach(function(m){
+      swapTo(S,S.hojas.length-1);syncSheet();
+      m.c.forEach(function(q){gabMete(q[0],{eq:q[1],esp:q[2],am:m.am})});
+      if(m.docs)GAB_DOCS.forEach(function(q){gabFaltan(q[0],m.am)});
+    });
+    swapTo(S,0);syncSheet();indNombres();
+    return st;
+  }catch(e){if(window.console)console.error(e);return casa}
+  finally{S=antes||st;syncSheet();if(!antes)S=antes}
+}
+
 
 /* ================= SIMULAR el diagrama industrial =================
    Herramienta «i:sim». Con ella un toque acciona lo que se toca (marcha, paro, selector, flotador, breaker…) y se ve qué queda con tensión, qué bobinas jalan y qué motores giran.

@@ -126,7 +126,8 @@ function planoEjemplo(){
   if(window.__planoDefault!=="croquis"){
     try{st=ensureShape(JSON.parse(CASA_EJEMPLO))}catch(_){st=null}
   }
-  return st||initialState();
+  /* las pruebas de la casa sola piden window.__planoDefault="casa" */
+  return st?(window.__planoDefault==="casa"?st:ejGranja(st)):initialState();
 }
 
 function okN(v){return typeof v==="number"&&isFinite(v)}

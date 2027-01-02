@@ -192,6 +192,8 @@ function esqAny(){return!!(S&&S.esq&&S.esq.length)}
 /* una hoja que solo lleva el esquema de una máquina no es un piso de la casa: no cuenta en «⌂ Casa», Torre ni Entre niveles (si todas son así, se dejan) */
 function esqFuera(L){
   var c=L.filter(function(v){return!(v.esq&&v.esq.length&&!(v.walls||[]).length&&!(v.rooms||[]).length)});
+  /* una planta de máquinas sin cuartos tampoco es un piso, si el plano ya tiene pisos con cuartos */
+  if(c.some(function(v){return(v.rooms||[]).length}))c=c.filter(function(v){return(v.rooms||[]).length||!(v.objs||[]).some(function(o){return o.t===MAQ_T})});
   return c.length?c:L;
 }
 function drawEsq(g,lista){
