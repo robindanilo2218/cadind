@@ -11,7 +11,7 @@ function saveMeasPrefs(){measPref=true;try{localStorage.setItem(MUKEY,measUnit);
 
 /* P1, P2… para paredes y V1, V2… para ventanas: siguen el orden en que están en el plano */
 function wallLabs(){var m={};S.walls.forEach(function(w,i){m[w.id]="P"+(i+1)});return m}
-function winLabs(){var m={},nv=0,nd=0;S.wins.forEach(function(v){m[v.id]=winIsDoor(v)?"D"+(++nd):"V"+(++nv)});return m}
+function winLabs(){var m={},nv=0,nd=0,nb=0;S.wins.forEach(function(v){m[v.id]=winKind(v)==="b"?"B"+(++nb):winIsDoor(v)?"D"+(++nd):"V"+(++nv)});return m}
 
 /* "1.8 m", "40 cm", "2.93" → metros (sin unidad: menos de 30 son metros, 30 o más son cm); null si no es un número */
 function parseMeasText(s){
@@ -51,7 +51,7 @@ function measData(){
     var desde=wd.flip?s.L-(s.off+s.len):s.off;
     var x1=X(s.x1),y1=Y(s.y1),x2=X(s.x2),y2=Y(s.y2);
     var wq={id:v.id,lab:vl[v.id],wall:wd.lab,desde:desde/ppm,ancho:s.len/ppm,resto:(s.L-desde-s.len)/ppm,x1:x1,y1:y1,x2:x2,y2:y2,cx:(x1+x2)/2,cy:(y1+y2)/2,
-      k:winKind(v),al:winAl(v),an:winAn(v)};
+      k:winKind(v),al:winAl(v),an:winAn(v),ar:winArco(v)};
     if(wq.k==="d"){var dl=doorLeaf(v,s);wq.hx=X(dl.Hx);wq.hy=Y(dl.Hy);wq.ox=X(dl.Ox);wq.oy=Y(dl.Oy);wq.ex=X(dl.Ex);wq.ey=Y(dl.Ey)}
     D.wins.push(wq);
   });
@@ -98,7 +98,7 @@ function measSections(D,flat){
     rows:D.walls.map(function(w){return flat?[w.lab,mf(w.x1),mf(w.y1),mf(w.x2),mf(w.y2),mf(w.L)]:[w.lab,mpt(w.x1,w.y1),mpt(w.x2,w.y2),mf(w.L)]})});
   sec.push({k:"wins",title:"Ventanas y puertas ("+D.wins.length+")",
     head:["Pieza","Tipo","Pared","Desde","Ancho","Alto","Antep.","Resto"],al:"lllrrrrr",
-    rows:D.wins.map(function(v){return[v.lab,winKindName({k:v.k}),v.wall,mf(v.desde),mf(v.ancho),mf(v.al),(v.k==="v"||v.k==="f")?mf(v.an):"—",mf(v.resto)]})});
+    rows:D.wins.map(function(v){return[v.lab,winKindName({k:v.k})+(v.ar?", "+arcoNombre(v.ar):""),v.wall,mf(v.desde),mf(v.ancho),mf(v.al),winHasSill(v.k)?mf(v.an):"—",mf(v.resto)]})});
   var rsec=rmSection(flat);if(rsec)sec.push(rsec);
   terrSecs(D,flat).forEach(function(q){sec.push(q)});
   var osec=obSection(D);if(osec)sec.push(osec);
@@ -247,10 +247,10 @@ function makeZip(files){
   function u16(n){return[n&255,(n>>8)&255]}
   function u32(n){return[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]}
   files.forEach(function(f){
-    var nm=latin1(f.name),crc=crc32(f.data),sz=f.data.length;
-    var lh=[0x50,0x4b,3,4].concat(u16(20),u16(0),u16(0),u16(tm),u16(dt),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0));
-    parts.push(new Uint8Array(lh),nm,f.data);
-    cd.push(new Uint8Array([0x50,0x4b,1,2].concat(u16(20),u16(20),u16(0),u16(0),u16(tm),u16(dt),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),nm);
+    var nm=utf8(f.name),uf=nm.length>f.name.length?0x800:0,crc=crc32(f.data),body=f.comp||f.data,met=f.comp?8:0,sz=body.length,real=f.data.length;   // f.comp: ya comprimido (deflate)
+    var lh=[0x50,0x4b,3,4].concat(u16(20),u16(uf),u16(met),u16(tm),u16(dt),u32(crc),u32(sz),u32(real),u16(nm.length),u16(0));
+    parts.push(new Uint8Array(lh),nm,body);
+    cd.push(new Uint8Array([0x50,0x4b,1,2].concat(u16(20),u16(20),u16(uf),u16(met),u16(tm),u16(dt),u32(crc),u32(sz),u32(real),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),nm);
     off+=lh.length+nm.length+sz;
   });
   var cdSize=0;cd.forEach(function(p){cdSize+=p.length});
@@ -275,7 +275,7 @@ function dxfEsc(s){
   }
   return o;
 }
-var DXFLAY=[["TUB_AGUA_FRIA",5],["TUB_AGUA_CALIENTE",1],["TUB_DRENAJE",30],["TUB_PLUVIAL",3],["TUB_VENTILACION",8],["0",7],["PAREDES_EJE",7],["VENTANAS",3],["PUERTAS",40],["CUARTOS",150],["TERRENO",30],["MUEBLES",140],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["FLECHAS",3],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
+var DXFLAY=[["TUB_AGUA_FRIA",5],["TUB_AGUA_CALIENTE",1],["TUB_DRENAJE",30],["TUB_PLUVIAL",3],["TUB_VENTILACION",8],["0",7],["PAREDES_EJE",7],["FRAME",32],["VENTANAS",3],["PUERTAS",40],["CUARTOS",150],["TERRENO",30],["MUEBLES",140],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["FLECHAS",3],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
 function buildDXF(D,unit){
   var f=MU[unit].f,dec={m:4,cm:3,mm:2,ft:4,"in":3}[unit],ppm=S.ppm,E=[],ex={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
   function F(v){var n=v*f;if(Math.abs(n)<Math.pow(10,-dec-1))n=0;return n.toFixed(dec)}
@@ -290,7 +290,9 @@ function buildDXF(D,unit){
     if(rot)e(50,(Math.round(rot*1000)/1000).toFixed(3));
     if(just){e(72,just);e(11,F(x));e(21,F(y));e(31,F(0))}
   }
-  var HT=WH/ppm;   // mitad del grueso de pared, en metros
+  var HT=cotaHalf()/S.ppm;   // mitad del grueso de pared, en metros
+  /* el frame: cada paral visto desde arriba (paredes de madera y de tabla yeso), a su tamaño */
+  framePlanta().forEach(function(r){r.pts.forEach(function(a,i){var b=r.pts[(i+1)%r.pts.length];line("FRAME",D.X(a[0]),D.Y(a[1]),D.X(b[0]),D.Y(b[1]))})});
   /* paredes (ejes) y sus números */
   D.walls.forEach(function(w){
     line("PAREDES_EJE",w.x1,w.y1,w.x2,w.y2);
@@ -438,7 +440,7 @@ function readmeText(Ds,unit){
     "Unidades: "+u+". Al importar elige \""+u.charAt(0).toUpperCase()+u.slice(1)+"\".",
     "Origen (0,0): esquina de abajo a la izquierda de las paredes. X hacia la derecha, Y hacia arriba.",
     "Las paredes vienen como líneas por su eje (el centro de la pared); el grueso lo pones tú al dibujar.",
-    "","Capas: PAREDES_EJE, VENTANAS, PUERTAS, CUARTOS, MUEBLES (gradas y muebles), TOMAS, LUCES, INTERRUPTORES, TABLERO, EQUIPOS (aire acondicionado, ventilador, ducha…), CAJAS (registros de paso, octagonales, rectangulares y de concreto), TACHADOS, COTAS, FLECHAS, TEXTOS, NUMEROS (P = pared, V = ventana), RECORRIDO y ORIGEN.",
+    "","Capas: PAREDES_EJE, FRAME (los parales de las paredes de madera y tabla yeso, vistos desde arriba), VENTANAS, PUERTAS, CUARTOS, MUEBLES (gradas y muebles), TOMAS, LUCES, INTERRUPTORES, TABLERO, EQUIPOS (aire acondicionado, ventilador, ducha…), CAJAS (registros de paso, octagonales, rectangulares y de concreto), TACHADOS, COTAS, FLECHAS, TEXTOS, NUMEROS (P = pared, V = ventana), RECORRIDO y ORIGEN.",
     ].concat(multi?["","Hay un archivo por hoja (nivel): "+Ds.map(function(q){return q.n}).join(", ")+". Todos empiezan en su propio 0,0; si vas a apilarlos, súbelos en Z o muévelos tú."]:[]).concat([
     "","Capa RECORRIDO: el recorrido de tubería (una línea por tramo), solo si estaba a la vista en el plano.",
     "Capas TUB_AGUA_FRIA, TUB_AGUA_CALIENTE, TUB_DRENAJE, TUB_PLUVIAL y TUB_VENTILACION: la tubería de agua y drenaje (una línea por tramo, con el diámetro en pulgadas escrito al lado).",

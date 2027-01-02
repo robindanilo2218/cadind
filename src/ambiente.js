@@ -54,6 +54,7 @@ function ambView(root){
       c.addEventListener("click",function(){AMB.id=q.r.id;paint()});chips.appendChild(c);
     });
     b.appendChild(chips);
+    var tsa=tsAviso(inf,paint);if(tsa)b.appendChild(tsa);      // el de al lado tiene techo a un agua: ¿seguirlo aquí?
     var mm=miniAmb(inf,paint);if(mm)b.appendChild(mm);
     b.appendChild(mkSeg("",AMB_TABS.map(function(t){return[t[0],t[1],"Ver "+t[1]]}),AMB.tab,function(v){AMB.tab=v;paint()},"ambtabs"));
     b.appendChild(h("p",{class:"sdi ambsz",text:ambSize(inf)}));
@@ -177,8 +178,19 @@ function ambIso(sv,inf,rot){
     alzPoly(g,[Q(w.a,H),Q(w.b,H),Q(w.ob,H),Q(w.oa,H)],"#bdb6a6","#77808f",1);
     w.ops.forEach(function(o){
       var v=o.v,k=winKind(v),door=winIsDoor(v),an=door?0:Math.min(winAn(v),H),top=Math.min(an+winAl(v),H),a=on(w,o.s.x1,o.s.y1),b=on(w,o.s.x2,o.s.y2);
-      quad(g,a,b,an,top,k==="h"?"#cfc8b8":(door&&k!=="c"?ALZ_C.door:ALZ_C.glass),door&&k!=="c"?ALZ_C.doorS:ALZ_C.glassS);
-      if(!door||k==="c"){var mm=[(a[0]+b[0])/2,(a[1]+b[1])/2],x=Q(mm,an),y=Q(mm,top);el(g,"line",{x1:f1(x[0]),y1:f1(x[1]),x2:f1(y[0]),y2:f1(y[1]),stroke:ALZ_C.glassS,"stroke-width":1})}
+      var fll=k==="h"||k==="b"?"#cfc8b8":(door&&k!=="c"?ALZ_C.door:k==="m"?"#dfe4ea":ALZ_C.glass),stk=door&&k!=="c"?ALZ_C.doorS:k==="m"?"#4d586b":ALZ_C.glassS;
+      if(winArco(v)){
+        var pz=arcoPts(winArco(v),v.len/ppm,an,an+winAl(v),v.fl,H,20).map(function(p){var q=Q([a[0]+(b[0]-a[0])*p[0],a[1]+(b[1]-a[1])*p[0]],p[1]);return f1(q[0])+","+f1(q[1])});
+        el(g,"polygon",{points:pz.join(" "),fill:fll,stroke:stk,"stroke-width":1,"stroke-linejoin":"round","data-arco":winArco(v)});
+        top=Math.min(an+winAl(v)-winFlecha(v),H);
+      }else quad(g,a,b,an,top,fll,stk);
+      if(k==="l"||k==="m")alzRejas3(g,function(u,z){return Q([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],an+(top-an)*z)},Math.hypot(b[0]-a[0],b[1]-a[1])/ppm,top-an,k);
+      else if(k==="b"){
+        /* la losa de la barra, de un lado al otro de la media pared y lo que vuela */
+        var sd=v.sd===-1?-1:1,ux=o.s.nx*sd,uy=o.s.ny*sd,far=half+winOv(v)*ppm;
+        var pts=[[o.s.x1-ux*half,o.s.y1-uy*half],[o.s.x2-ux*half,o.s.y2-uy*half],[o.s.x2+ux*far,o.s.y2+uy*far],[o.s.x1+ux*far,o.s.y1+uy*far]].map(function(p){return Q(p,an)});
+        el(g,"polygon",{points:pts.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:"#e4c89a",stroke:"#8a6d3b","stroke-width":1.2,"stroke-linejoin":"round"});
+      }else if(!door||k==="c"){var mm=[(a[0]+b[0])/2,(a[1]+b[1])/2],x=Q(mm,an),y=Q(mm,top);el(g,"line",{x1:f1(x[0]),y1:f1(x[1]),x2:f1(y[0]),y2:f1(y[1]),stroke:ALZ_C.glassS,"stroke-width":1})}
     });
   });
   /* interruptores, tomas y demás en las paredes de atrás; luces en el techo */
@@ -208,7 +220,7 @@ function ambIso(sv,inf,rot){
   })});
   /* los muebles, por piezas, de lo más lejano a lo más cercano */
   var solids=[];
-  S.objs.forEach(function(o){
+  (S.objs||[]).forEach(function(o){
     if(!rmIn(poly,o.x,o.y)||o.t==="vano")return;
     var az=alzObAz(o),ht=alzObH(o),m=alzModel(o,ht,az),M=obMap(o),parts=m&&m.p&&m.p.length?m.p:[{x1:-o.w/2,x2:o.w/2,y1:-o.h/2,y2:o.h/2,z1:0,z2:ht,k:"c"}];
     parts.forEach(function(p){
@@ -229,9 +241,16 @@ function ambIso(sv,inf,rot){
     var r=ambMuroRect(m.g),f=[[r.x0,r.y0],[r.x1,r.y0],[r.x1,r.y1],[r.x0,r.y1]].map(function(p){return uv(p[0],p[1])}),u=f.map(function(q){return q[0]}),v=f.map(function(q){return q[1]});
     solids.push({f:f,z1:0,z2:H,k:"muro",u1:Math.min.apply(null,u),u2:Math.max.apply(null,u),v1:Math.min.apply(null,v),v2:Math.max.apply(null,v),id:m.w.id});
   });
+  /* las columnas de las esquinas de este cuarto */
+  var cn=colNodos(),cl=colLado()/2;
+  Object.keys(cn).forEach(function(id){
+    var p=S.nodes[id];if(!p||!cor.some(function(c){return Math.hypot(c[0]-p.x,c[1]-p.y)<4}))return;
+    var f=[[p.x-cl,p.y-cl],[p.x+cl,p.y-cl],[p.x+cl,p.y+cl],[p.x-cl,p.y+cl]].map(function(q){return uv(q[0],q[1])}),u=f.map(function(q){return q[0]}),v=f.map(function(q){return q[1]});
+    solids.push({f:f,z1:0,z2:H,k:"col",u1:Math.min.apply(null,u),u2:Math.max.apply(null,u),v1:Math.min.apply(null,v),v2:Math.max.apply(null,v),id:id});
+  });
   var order=dzvIsoOrder(solids.map(function(s){return{x1:s.u1*1000,x2:s.u2*1000,y1:-s.v2*1000,y2:-s.v1*1000,z1:s.z1*1000,z2:s.z2*1000}}),1);
   order.forEach(function(k){
-    var s=solids[k],col=s.k==="muro"?"#ded8c8":(ALZ_MC[s.k]||ALZ_C.ob),op=s.k==="g"?.4:(s.k==="muro"?.93:1),ex=op<1?{"fill-opacity":op}:null;
+    var s=solids[k],col=s.k==="muro"?"#ded8c8":(s.k==="col"?"#a7b0c6":(ALZ_MC[s.k]||ALZ_C.ob)),op=s.k==="g"?.4:(s.k==="muro"?.93:1),ex=op<1?{"fill-opacity":op}:null;
     if(s.r&&s.r!==1){alzIsoRound(g,function(x,y,z){return P(x,y,z)},{x1:s.u1,x2:s.u2,y1:s.v1,y2:s.v2,z1:s.z1,z2:s.z2,r:s.r,pk:"obj",id:s.id},col,op);return}
     if(s.r===1){ambDisco(s.f,s.z1,s.z2,col,ex);return}
     var f=s.f,n=f.length,A=0,caras=[],j,a,b;
@@ -247,7 +266,12 @@ function ambIso(sv,inf,rot){
     alzPoly(g,f.map(function(q){return P(q[0],q[1],s.z2)}),s.k==="muro"?"#bdb6a6":dzvShade(col,1.15),"#4f5f93",.8,ex);
   });
   /* las hojas de las puertas abiertas y las paredes de adelante, bajitas */
-  walls.forEach(function(w){w.ops.forEach(function(o){if(o.leaf)quad(g,[o.leaf.Hx,o.leaf.Hy],[o.leaf.Ex,o.leaf.Ey],0,Math.min(winAl(o.v),H),ALZ_C.door,ALZ_C.doorS,{"fill-opacity":.45})})});
+  walls.forEach(function(w){w.ops.forEach(function(o){
+    if(!o.leaf)return;
+    if(!winArco(o.v)){quad(g,[o.leaf.Hx,o.leaf.Hy],[o.leaf.Ex,o.leaf.Ey],0,Math.min(winAl(o.v),H),ALZ_C.door,ALZ_C.doorS,{"fill-opacity":.45});return}
+    var a=[o.leaf.Hx,o.leaf.Hy],b=[o.leaf.Ex,o.leaf.Ey],pts=arcoPts(winArco(o.v),o.v.len/ppm,0,winAl(o.v),o.v.fl,H,20).map(function(p){var q=Q([a[0]+(b[0]-a[0])*p[0],a[1]+(b[1]-a[1])*p[0]],p[1]);return f1(q[0])+","+f1(q[1])});
+    el(g,"polygon",{points:pts.join(" "),fill:ALZ_C.door,stroke:ALZ_C.doorS,"stroke-width":1,"fill-opacity":.45,"stroke-linejoin":"round","data-arco":winArco(o.v)});
+  })});
   walls.forEach(function(w){
     if(!w.front)return;
     var ex=w.b[0]-w.a[0],ey=w.b[1]-w.a[1],l=Math.hypot(ex,ey)||1;ex/=l;ey/=l;

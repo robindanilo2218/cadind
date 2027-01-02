@@ -125,6 +125,7 @@ function planoEjemplo(){
   /* las pruebas viejas piden el croquis de siempre con window.__planoDefault="croquis" */
   if(window.__planoDefault!=="croquis"){
     try{st=ensureShape(JSON.parse(CASA_EJEMPLO))}catch(_){st=null}
+    if(st)try{escAdopta(st)}catch(_){}
   }
   return st||initialState();
 }
@@ -162,7 +163,7 @@ function ensureShape(st){
   st.wins=arrOf(st.wins).filter(function(v){return v&&okId(v.id)&&wid[v.w]&&okN(v.off)&&okN(v.len)});
   st.wins.forEach(winClean);
   st.syms=arrOf(st.syms).filter(function(s){return s&&okId(s.id)&&SYMNAME[s.t]&&okN(s.x)&&okN(s.y)});
-  st.syms.forEach(function(s){motClean(s);tfClean(s);if(!tsOk(s.ts))delete s.ts;else s.ts=Math.round(s.ts*100)/100;if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah;if(s.rg!=="s"&&s.rg!=="n")delete s.rg});
+  st.syms.forEach(function(s){motClean(s);tfClean(s);lzClean(s);if(!tsOk(s.ts))delete s.ts;else s.ts=Math.round(s.ts*100)/100;if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah;if(s.rg!=="s"&&s.rg!=="n")delete s.rg});
   st.txts=arrOf(st.txts).filter(function(t){return t&&okId(t.id)&&typeof t.s==="string"&&okN(t.x)&&okN(t.y)});
   st.txts.forEach(function(t){
     if(!okN(t.sz)||t.sz<4||t.sz>200)t.sz=17;
@@ -202,6 +203,7 @@ function ensureShape(st){
       if(r.zona!=="c"&&r.zona!=="p")delete r.zona;                              // área común o privada
       if(r.piso&&!(typeof r.piso==="object"&&r.piso.l>=5&&r.piso.l<=300&&r.piso.a>=5&&r.piso.a<=300))delete r.piso;
       if(r.cielo!=="61"&&r.cielo!=="122"&&r.cielo!=="ty")delete r.cielo;
+      lzCleanRoom(r);                                                          // para qué es y los colores, para el cálculo de luz
       /* techo inclinado: tk 1 = una agua, 2 = dos aguas, 3 = cuatro aguas; hb el otro alto (m); td cuál borde es el bajo (una agua: 1, 2 o 3; sin él, el de arriba) o hacia dónde corre la cumbrera (dos aguas: 1, vertical; sin él, horizontal) */
       if(r.ex||!(r.tk===1||r.tk===2||r.tk===3)){delete r.tk;delete r.hb;delete r.td}
       else{
@@ -219,7 +221,7 @@ function ensureShape(st){
   if(st.objs!==undefined){
     st.objs=arrOf(st.objs).filter(function(o){return o&&okId(o.id)&&OB_T[o.t]&&okN(o.x)&&okN(o.y)&&okN(o.w)&&okN(o.h)&&o.w>=2&&o.w<=4000&&o.h>=2&&o.h<=4000});
     st.objs.forEach(function(o){
-      o.w=r1(o.w);o.h=r1(o.h);delete o.g;
+      o.w=r1(o.w);o.h=r1(o.h);
       if(!okN(o.rot)||!normRot(o.rot))delete o.rot;else o.rot=normRot(o.rot);
       o.n=typeof o.n==="string"?o.n.trim().slice(0,24):"";if(!o.n)delete o.n;
       if(o.t==="gra"&&typeof o.ns==="number"&&o.ns>=2&&o.ns<=60)o.ns=Math.round(o.ns);else delete o.ns;
@@ -280,6 +282,8 @@ function ensureShape(st){
   if(!(st.par.dc===0||st.par.dc===1||st.par.dc===2||st.par.dc===3)||st.par.dc===unDecDef(st.par.un||"m"))delete st.par.dc;
   if(!unFrOk(st.par.fr)||st.par.fr===unFrDef(st.par.un||"m"))delete st.par.fr;
   if(st.par.zc)st.par.zc=1;else delete st.par.zc;
+  /* cuánto va el piso de abajo sobre el terreno (metros); 15 cm es lo normal y no se guarda */
+  if(st.par.npt!==undefined){var npt=Math.round(st.par.npt*100)/100;if(npt>=0&&npt<=1.5&&npt!==.15)st.par.npt=npt;else delete st.par.npt}
   if(st.par.cortes!==undefined){   // cortes guardados de «⌂ Casa»: [eje "a"|"b", posición en metros]
     var cts=(Array.isArray(st.par.cortes)?st.par.cortes:[]).filter(function(q){return Array.isArray(q)&&(q[0]==="a"||q[0]==="b")&&typeof q[1]==="number"&&Math.abs(q[1])<1000}).slice(0,40).map(function(q){return[q[0],Math.round(q[1]*100)/100]});
     if(cts.length)st.par.cortes=cts;else delete st.par.cortes;
@@ -304,6 +308,8 @@ function ensureShape(st){
   }else delete st.par.gr;
   /* grueso real de la pared (cm) que usan las cotas por fuera y por dentro; sin él se usa el dibujado */
   if(!(st.par.gw>=4&&st.par.gw<=80))delete st.par.gw;else st.par.gw=Math.round(st.par.gw*10)/10;
+  /* lado de las columnas que quedan en las esquinas (cm); 0 = sin columnas, sin el dato = 15 */
+  if(!(typeof st.par.col==="number"&&st.par.col>=0&&st.par.col<=60))delete st.par.col;else st.par.col=Math.round(st.par.col);
   /* color de todas las cotas y medidas (el morado es el de entrada y no se guarda) */
   if(!dimColRow(st.par.dcol)||st.par.dcol===DIMCOLS[0][0])delete st.par.dcol;
   /* cuadrícula de apoyo: separación en metros, letras y números (se guarda solo si se apagan) y si sale en el PDF */
@@ -317,7 +323,7 @@ function ensureShape(st){
   if(!(st.par.py>=1&&st.par.py<=500))delete st.par.py;else st.par.py=Math.round(st.par.py*1000)/1000;
   if(!(st.ppm>0))st.ppm=75;if(!(st.seq>0))st.seq=1000;
   if(typeof st.listNotes!=="string")st.listNotes="";
-  [st.syms,st.txts,st.dims,st.walls,st.wins].forEach(function(a){a.forEach(function(o){if(typeof o.g!=="string"||!o.g||o.g.length>=40)delete o.g})});
+  [st.syms,st.txts,st.dims,st.walls,st.wins,st.objs||[]].forEach(function(a){a.forEach(function(o){if(o.g!==undefined&&(typeof o.g!=="string"||!o.g||o.g.length>=40))delete o.g})});
   /* tamaño del papel y hojas (niveles) */
   fixSize(st);
   if(st.hojas!==undefined){
@@ -376,7 +382,7 @@ function ensureShape(st){
 }
 /* un grupo necesita al menos 2 piezas: si queda una sola, se suelta */
 function cleanGroupsIn(st){
-  var cnt={},arrs=[st.syms,st.txts,st.dims,st.walls,st.wins,st.esq||[]];
+  var cnt={},arrs=[st.syms,st.txts,st.dims,st.walls,st.wins,st.esq||[],st.objs||[]];
   arrs.forEach(function(a){a.forEach(function(o){if(o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
   arrs.forEach(function(a){a.forEach(function(o){if(o.g&&cnt[o.g]<2)delete o.g})});
   cleanGroupNames(st);
@@ -434,7 +440,7 @@ function cleanGroupNames(st){
   var src=(st.gn&&typeof st.gn==="object"&&!Array.isArray(st.gn))?st.gn:{},out={},cnt={};
   [st].concat(Array.isArray(st.hojas)?st.hojas:[]).forEach(function(c){
     if(!c||typeof c!=="object")return;
-    ["syms","txts","dims","walls","wins","esq"].forEach(function(k){(Array.isArray(c[k])?c[k]:[]).forEach(function(o){if(o&&o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
+    ["syms","txts","dims","walls","wins","esq","objs"].forEach(function(k){(Array.isArray(c[k])?c[k]:[]).forEach(function(o){if(o&&o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
   });
   Object.keys(src).forEach(function(g){
     var v=src[g];if(typeof v==="string"&&v.trim()&&cnt[g]>=2)out[g]=v.trim().slice(0,40);
@@ -520,7 +526,10 @@ function splitWall(w,nodeId){
   if(w.g)w2.g=w.g;
   murCopia(w,w2);
   if(w.cu)w2.cu=w.cu;
+  if(w.lk)w2.lk=1;
+  if(w.ly)w2.ly=w.ly;
   if(w.mv)w2.mv=JSON.parse(JSON.stringify(w.mv));
+  if(w.cv)w2.cv=w.cv;
   w.b=nodeId;S.walls.push(w2);
   S.wins.forEach(function(v){
     if(v.w!==w.id)return;

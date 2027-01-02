@@ -7,7 +7,7 @@
    Lo de «Mover» (flechas con la medida que escribes, a la pared, alinear y girar) y los cuadros de medida NO quedan detrás de una pestaña:
    salen juntos en la primera página al elegir la pieza («f»). Cada pieza nueva que se elige abre en esa primera página. */
 var TJ={pg:{},sk:null};
-var TJ_PG=[["f","Mover"],["p","Pieza"],["m","Medidas"],["v","Mover"],["c","Estilo"],["h","Altura"],["k","Cabe"],["r","Recorrido"]];
+var TJ_PG=[["f","Mover"],["p","Pieza"],["z","Luz"],["m","Medidas"],["v","Mover"],["c","Estilo"],["h","Altura"],["k","Cabe"],["r","Recorrido"]];
 /* qué páginas se juntan en la primera, en este orden, y cómo se llama su pestaña. Lo que no está aquí sigue en su propia página */
 var TJ_FU={
   sym:{k:["v"],n:"Mover"},              // flechas con su medida, a la pared, alinear y girar; el tipo y «Contar» quedan en «Pieza»
@@ -23,9 +23,12 @@ function tjPage(c){
   if(sel&&sel.kind==="esq")return"p";        // lo de un esquema (nombre, de quién es, color, calibre) cabe en una sola página
   var t=(c.textContent||"").replace(/\s+/g," ").trim(),cl=" "+(c.className||"")+" ",tn=c.tagName;
   if(cl.indexOf(" adjw ")>=0)return"v";
+  if(cl.indexOf(" matseg ")>=0||cl.indexOf(" matg ")>=0)return"p";      // de qué es la pared y su grueso
+  if(cl.indexOf(" cvw ")>=0)return"m";                                   // curvar la pared va con sus medidas
   if(cl.indexOf(" tabfit ")>=0)return"k";
   if(cl.indexOf(" tsz ")>=0)return"m";
   if(cl.indexOf(" dcols ")>=0)return"c";
+  if(cl.indexOf(" lzbox ")>=0)return"z";
   if(cl.indexOf(" acts ")>=0)return"m";
   if(tn==="SELECT"||tn==="INPUT")return"p";
   if(tn==="LABEL"){
@@ -35,6 +38,7 @@ function tjPage(c){
   }
   if(tn==="BUTTON"){
     if(/^Altura normal/.test(t))return"h";
+    if(/^(De esquina a esquina|Barra al otro lado)/.test(t))return"m";        // van con las medidas, a la vista
     if(/^Ver pared/.test(t))return sel&&sel.kind==="sym"?"h":"m";               // en una pieza va con su altura; en las demás, en la primera página
     if(/^(Luces que prende|Su interruptor|Circuito|Edificio aparte)/.test(t))return"r";
     if(/Girar/.test(t))return"v";
@@ -175,7 +179,7 @@ function recVer(k,o){
 }
 function tjBuild(){
   var box=$("insp");if(!box||box.hidden||!sel)return;
-  var kids=[].slice.call(box.children),ti=null,pages={},late=[],cur,i,c,t,hb=null;
+  var kids=[].slice.call(box.children),ti=null,pages={},late=[],cur,i,c,t,hb=null,lkb=[];
   for(i=0;i<kids.length;i++)if(kids[i].classList.contains("ti")){ti=kids[i];break}
   if(!ti)return;
   hb=ti.querySelector(".hb");
@@ -189,6 +193,7 @@ function tjBuild(){
   });
   kids.forEach(function(k){
     if(k===ti||k.classList.contains("xp"))return;
+    if(k.classList.contains("lkfila")){lkb=[].slice.call(k.children);box.removeChild(k);return}      // «Bloquear» y «Grupo o capa»: van al encabezado, como iconos
     t=(k.textContent||"").replace(/\s+/g," ").trim();
     if(k.tagName==="BUTTON"){
       if(t==="Duplicar"||t==="Borrar"){
@@ -204,6 +209,13 @@ function tjBuild(){
     var pk=tjPage(k);(pages[pk]||(pages[pk]=[])).push(k);box.removeChild(k);
   });
   late.forEach(function(b){(pages.m||(pages.m=[])).push(b)});
+  /* el candado y las capas, antes del basurero: quedan a la vista en todas las páginas sin que la tarjeta crezca */
+  lkb.forEach(function(b){
+    var nom=(b.textContent||"").trim();
+    [].slice.call(b.childNodes).forEach(function(n){if(n.nodeType===3)b.removeChild(n)});
+    b.classList.add("ic");b.classList.add("lkic");b.setAttribute("aria-label",nom);
+    hb.insertBefore(b,hb.querySelector('[aria-label="Borrar esta pieza"]'));
+  });
   /* en pies y pulgadas el cuadro ya lleva ' y ": el «(ft in)» del rótulo sobra y le quita lugar al número */
   Object.keys(pages).forEach(function(k){pages[k].forEach(function(n){
     var f=n.tagName==="LABEL"?n.firstChild:null;
@@ -235,7 +247,7 @@ function tjBuild(){
     ensureVisible();
   }
   keys.forEach(function(q){
-    var nm=q[0]==="f"?fl:((q[0]==="m"&&kind==="sym")?"Tamaño":q[1]);
+    var nm=q[0]==="f"?fl:((q[0]==="m"&&kind==="sym")?"Tamaño":(q[0]==="p"&&kind==="wall"?"Material":q[1]));
     var b=h("button",{type:"button",class:"tjb1",role:"tab","data-pg":q[0],text:nm});
     b.addEventListener("click",function(){show(q[0])});
     tabs.appendChild(b);btns[q[0]]=b;

@@ -236,7 +236,7 @@ function rmInfos(){
       ops.forEach(function(op){
         var q=distSeg(op.mx,op.my,c1[0],c1[1],c2[0],c2[1]);
         if(q.d>3.5)return;
-        var al=winAl(op.v),an=winAn(op.v),hx=roof?rmRoofH(r,bb,op.mx,op.my):ht,top=Math.min(an+al,hx),hh=Math.max(0,top-Math.min(an,hx)),a=op.w*hh;
+        var al=winAl(op.v),an=winAn(op.v),hx=roof?rmRoofH(r,bb,op.mx,op.my):ht,top=Math.min(an+al,hx),hh=Math.max(0,top-Math.min(an,hx)),a=op.w*hh*winLleno(op.v);
         fc.items.push({id:op.v.id,lab:op.lab,k:winKind(op.v),w:op.w,h:hh,area:a});fc.open+=a;
       });
       fc.net=Math.max(0,fc.gross-fc.open);
@@ -348,16 +348,46 @@ function drawRoomLabels(g,screen){
       return;
     }
     if(inf.dup)return;
-    var xs=inf.poly.map(function(p){return p[0]}),ys=inf.poly.map(function(p){return p[1]});
-    var bw=Math.max.apply(null,xs)-Math.min.apply(null,xs),bh=Math.max.apply(null,ys)-Math.min.apply(null,ys);
-    var sz=clamp(Math.min(bw,bh)*.14,12,23),w=textW(nm,sz,true);
-    if(w>bw*.86)sz=Math.max(9,sz*bw*.86/w);
-    var lx=inf.lab[0],ly=inf.lab[1],s2=clamp(sz*.62,10,14.5),big=bw>=64&&bh>=46;
+    var L=rmLabGeom(inf),sz=L.sz,lx=inf.lab[0],ly=inf.lab[1],s2=L.s2,big=L.big,bw=L.bw;
     tx(g,lx,ly-(big?12:2),nm,{size:sz,cls:"hand",anchor:"middle",fill:INK,jit:.4,halo:3});
     var at=rmA(inf.area)+" "+rmAU(),zt=r.zona?at+" · "+(r.zona==="p"?"privada":"común"):at;
     if(big)tx(g,lx,ly+s2-6,textW(zt,s2)<bw*.95?zt:at,{size:s2,anchor:"middle",fill:"#667089",jit:.3,halo:3});
     if(big&&inf.roof)tx(g,lx,ly+s2*2-3,"techo "+rmL(rmHt(r))+" a "+rmL(rmHb(r))+" "+unAb(),{size:Math.max(9.5,s2*.88),anchor:"middle",fill:"#8a5a1e",jit:.2,halo:3});
   });
+}
+/* tamaño del letrero de un cuarto cerrado */
+function rmLabGeom(inf){
+  var nm=inf.r.n||"Cuarto",xs=inf.poly.map(function(p){return p[0]}),ys=inf.poly.map(function(p){return p[1]});
+  var bw=Math.max.apply(null,xs)-Math.min.apply(null,xs),bh=Math.max.apply(null,ys)-Math.min.apply(null,ys);
+  var sz=clamp(Math.min(bw,bh)*.14,12,23),w=textW(nm,sz,true);
+  if(w>bw*.86){sz=Math.max(9,sz*bw*.86/w);w=textW(nm,sz,true)}
+  return{sz:sz,w:w,bw:bw,s2:clamp(sz*.62,10,14.5),big:bw>=64&&bh>=46};
+}
+/* ¿el dedo cayó en las letras del nombre (o su área) de un cuarto? */
+function roomNameHit(p){
+  if(LAY.hide.room||LAY.lock.room||DET_RECORTE)return null;
+  var infos=rmInfos(),pad=3/view.k,i;
+  for(i=0;i<infos.length;i++){
+    var inf=infos[i];if(!inf.ok||inf.dup)continue;
+    var L=rmLabGeom(inf),lx=inf.lab[0],ly=inf.lab[1],w=Math.max(L.w,L.big?L.sz*3.2:0)/2+pad;
+    if(Math.abs(p.x-lx)<=w&&p.y>=ly-(L.big?12:2)-L.sz*.8-pad&&p.y<=(L.big?ly+L.s2-3:ly-2+L.sz*.25)+pad)return inf.r;
+  }
+  return null;
+}
+/* en el nombre de un cuarto, ¿gana el cuarto sobre la pieza que está allí? Sí sobre muebles y terreno; sobre una lámpara u otro símbolo, si se tocó fuera de su dibujo */
+function roomNameWins(o,p){
+  if(sel&&sel.kind===o.kind&&sel.id===o.id||ms&&msHas(o))return false;
+  if(o.kind!=="obj"&&o.kind!=="ter"&&o.kind!=="sym")return false;
+  if(!roomNameHit(p))return false;
+  if(o.kind!=="sym")return true;
+  var s=byId(S.syms,o.id);return!!s&&dist(p.x,p.y,s.x,s.y)>symHalf(s);
+}
+/* el cuarto cerrado donde cae un punto (el más chico, si hay uno dentro de otro) */
+function roomAt(p){
+  if(LAY.hide.room||LAY.lock.room||DET_RECORTE)return null;
+  var best=null,ba=1e18;
+  rmInfos().forEach(function(inf){if(inf.ok&&!inf.dup&&inf.area<ba&&rmIn(inf.poly,p.x,p.y)){best=inf.r;ba=inf.area}});
+  return best;
 }
 /* ¿se tocó el nombre de un cuarto? */
 function roomLabelAt(p){
@@ -410,44 +440,7 @@ function roomsAuto(){
 function roomDel(id){S.rooms=rooms().filter(function(r){return r.id!==id});if(!S.rooms.length)delete S.rooms;commit();render()}
 
 /* ---------- la ventana de un cuarto ---------- */
-var ROOM_KIND={v:"Ventana",f:"Ventana fija",d:"Puerta",c:"Puerta corrediza",h:"Hueco"};
-/* el cuarto visto desde arriba: el borde bajo del techo en azul, el alto (o la cumbrera) en naranja, y flechas hacia donde sube */
-function rmRoofFig(r){
-  var sv=el(null,"svg",{viewBox:"0 0 220 92",width:"220",height:"92",role:"img","aria-label":"El cuarto visto desde arriba con el borde bajo del techo en azul y el alto en naranja"}),
-      X0=60,X1=160,Y0=22,Y1=68,lo=rmL(rmHt(r))+" "+unAb(),hi=rmL(rmHb(r))+" "+unAb(),B="#2563eb",O="#c2410c",G="#667089",td=r.td|0;
-  function ln(x1,y1,x2,y2,c,w,dash){el(sv,"line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w,"stroke-linecap":"round","stroke-dasharray":dash||"none"})}
-  function tx(x,y,t,c,a){el(sv,"text",{x:x,y:y,"font-size":"11","font-weight":"600",fill:c,"text-anchor":a||"middle","font-family":"inherit"},t)}
-  function ar(x1,y1,x2,y2){
-    var a=Math.atan2(y2-y1,x2-x1),s=5;ln(x1,y1,x2,y2,G,1.6);
-    ln(x2,y2,x2-s*Math.cos(a-.5),y2-s*Math.sin(a-.5),G,1.6);ln(x2,y2,x2-s*Math.cos(a+.5),y2-s*Math.sin(a+.5),G,1.6);
-  }
-  el(sv,"rect",{x:X0,y:Y0,width:X1-X0,height:Y1-Y0,fill:"#f4f6fb",stroke:"#aab2c5","stroke-width":1});
-  if(r.tk===3){
-    var q=rmInfoOf(r.id),b=q&&q.cor?rmBB(q.cor):null,ver=b&&(b.y1-b.y0)>(b.x1-b.x0)*1.02,mx=(X0+X1)/2,my=(Y0+Y1)/2;
-    var p1=ver?[mx,Y0+12]:[X0+23,my],p2=ver?[mx,Y1-12]:[X1-23,my];
-    ln(X0,Y0,X1,Y0,B,4);ln(X0,Y1,X1,Y1,B,4);ln(X0,Y0,X0,Y1,B,4);ln(X1,Y0,X1,Y1,B,4);
-    (ver?[[X0,Y0,p1],[X1,Y0,p1],[X0,Y1,p2],[X1,Y1,p2]]:[[X0,Y0,p1],[X0,Y1,p1],[X1,Y0,p2],[X1,Y1,p2]]).forEach(function(k){ln(k[0],k[1],k[2][0],k[2][1],O,2)});
-    ln(p1[0],p1[1],p2[0],p2[1],O,3);
-    tx(X0-4,my+4,lo,B,"end");tx(X1+4,my+4,lo,B,"start");tx(mx,Y0-6,hi+" (cumbrera)",O);
-  }else if(r.tk===2){
-    if(td===1){                                       // cumbrera vertical: los aleros son los lados izquierdo y derecho
-      ln(X0,Y0,X0,Y1,B,4);ln(X1,Y0,X1,Y1,B,4);ln((X0+X1)/2,Y0,(X0+X1)/2,Y1,O,3,"5 4");
-      ar(X0+6,(Y0+Y1)/2,(X0+X1)/2-6,(Y0+Y1)/2);ar(X1-6,(Y0+Y1)/2,(X0+X1)/2+6,(Y0+Y1)/2);
-      tx(X0-4,(Y0+Y1)/2+4,lo,B,"end");tx(X1+4,(Y0+Y1)/2+4,lo,B,"start");tx((X0+X1)/2,Y0-6,hi+" (cumbrera)",O);
-    }else{                                            // cumbrera horizontal: los aleros son arriba y abajo
-      ln(X0,Y0,X1,Y0,B,4);ln(X0,Y1,X1,Y1,B,4);ln(X0,(Y0+Y1)/2,X1,(Y0+Y1)/2,O,3,"5 4");
-      ar((X0+X1)/2,Y0+6,(X0+X1)/2,(Y0+Y1)/2-5);ar((X0+X1)/2,Y1-6,(X0+X1)/2,(Y0+Y1)/2+5);
-      tx((X0+X1)/2,Y0-6,lo,B);tx((X0+X1)/2,Y1+14,lo,B);tx(X1+4,(Y0+Y1)/2+4,hi,O,"start");tx(X0-4,(Y0+Y1)/2+4,"cumbrera",O,"end");
-    }
-  }else{
-    var cx=(X0+X1)/2,cy=(Y0+Y1)/2;
-    if(td===0){ln(X0,Y0,X1,Y0,B,4);ln(X0,Y1,X1,Y1,O,4);ar(cx,Y0+6,cx,Y1-6);tx(cx,Y0-6,lo+" (bajo)",B);tx(cx,Y1+14,hi+" (alto)",O)}
-    else if(td===2){ln(X0,Y1,X1,Y1,B,4);ln(X0,Y0,X1,Y0,O,4);ar(cx,Y1-6,cx,Y0+6);tx(cx,Y1+14,lo+" (bajo)",B);tx(cx,Y0-6,hi+" (alto)",O)}
-    else if(td===1){ln(X1,Y0,X1,Y1,B,4);ln(X0,Y0,X0,Y1,O,4);ar(X1-6,cy,X0+6,cy);tx(X1+4,cy+4,lo,B,"start");tx(X0-4,cy+4,hi,O,"end")}
-    else{ln(X0,Y0,X0,Y1,B,4);ln(X1,Y0,X1,Y1,O,4);ar(X0+6,cy,X1-6,cy);tx(X0-4,cy+4,lo,B,"end");tx(X1+4,cy+4,hi,O,"start")}
-  }
-  return sv;
-}
+var ROOM_KIND={v:"Ventana",f:"Ventana fija",l:"Celosía",m:"Malla",d:"Puerta",c:"Puerta corrediza",h:"Hueco",b:"Desayunador"};
 function roomDlg(id,fresh){
   var d=$("dlg");d.textContent="";
   var r=null;rooms().forEach(function(x){if(x.id===id)r=x});
@@ -477,48 +470,28 @@ function roomDlg(id,fresh){
   }
   var ht=mkNum(rmL(rmHt(r)),function(n){
     var m=n;if(!(m>=1&&m<=12)){toast("El techo va de "+lenTextM(1)+" a "+lenTextM(12));return}
-    var def=(S.par&&S.par.ht>0)?S.par.ht:2.6;
+    var def=(S.par&&S.par.ht>0)?S.par.ht:2.6,g=tsGrupo(id);
     if(Math.abs(m-def)<.0005)delete r.ht;else r.ht=Math.round(m*1000)/1000;
-    commit();render();later();
+    tsAcomoda(id,g);commit();render();later();
   },"Alto del techo en "+unName(),"len");
-  /* forma del techo: plano (de siempre), a una agua o a dos aguas. Con techo inclinado el cuarto lleva dos altos: el de los bordes bajos y el del borde alto o la cumbrera */
+  /* con techo independiente el cuarto lleva dos altos: el de los bordes bajos y el del borde alto o la cumbrera */
   var tk=rmRoofOn(r)?r.tk:0;
-  function setRoof(k){
-    if(k){r.tk=k;if(!(r.hb>0))r.hb=Math.round((rmHt(r)+1)*1000)/1000;if(k===3||(k===2&&(r.td|0)>1))delete r.td}
-    else{delete r.tk;delete r.td;delete r.hb}
-    commit();render();roomDlg(id);
-  }
-  function setDir(n){if(n)r.td=n;else delete r.td;commit();render();roomDlg(id)}
-  if(!r.ex){
-    kids.push(h("div",{class:"sec",text:"Forma del techo"}));
-    kids.push(h("div",{class:"acts l"},[
-      mkBtn("Plano","mini"+(!tk?" on":""),function(){setRoof(0)},"Un solo alto en todo el cuarto (casa con terraza o losa)"),
-      mkBtn("A una agua","mini"+(tk===1?" on":""),function(){setRoof(1)},"El techo sube de un borde del cuarto al borde de enfrente"),
-      mkBtn("A dos aguas","mini"+(tk===2?" on":""),function(){setRoof(2)},"El techo sube desde dos bordes hasta la cumbrera, en el centro"),
-      mkBtn("A cuatro aguas","mini"+(tk===3?" on":""),function(){setRoof(3)},"El techo sube desde los cuatro bordes hasta la cumbrera")
-    ]));
-    if(inf&&inf.ok)kids.push(h("div",{class:"acts l"},[mkBtn("Láminas de este techo","mini",function(){cerrar();techoOpen(id)},"Cuántas láminas, capote y costaneras lleva este techo")]));
+  if(!r.ex){      // forma, caída, cumbrera y láminas viven en «Techo»: aquí solo los altos
+    kids.push(h("div",{class:"sec",text:"Techo"}));
+    kids.push(mkSeg("",[["casa","Corrido con la casa"],["uno","Aparte"]],tk?"uno":"casa",function(v){if(techoAparte(id,v==="uno"))roomDlg(id)}));
+    if(tk)kids.push(h("p",{class:"fine",text:"Su propio "+rmRoofTxt(r)+"."}));
+    kids.push(h("div",{class:"acts l"},[mkBtn("Cumbrera y láminas ›","mini",function(){cerrar();TQ.solo=!!tk;ambOpen(id,"techo")},"La forma del techo, hacia dónde cae, dónde va la cumbrera y cuántas láminas")]));
   }
   kids.push(h("label",{class:"f"},[(tk===1?"Alto en el borde bajo (":(tk?"Alto en los bordes, los aleros (":"Alto del techo ("))+unAb()+")",ht]));
   if(tk){
     var hb=mkNum(rmL(rmHb(r)),function(n){
       if(!(n>=1&&n<=12)){toast("El techo va de "+lenTextM(1)+" a "+lenTextM(12));return}
-      r.hb=Math.round(n*1000)/1000;commit();render();later();
+      var g=tsGrupo(id);r.hb=Math.round(n*1000)/1000;tsAcomoda(id,g);commit();render();later();
     },(tk===1?"Alto en el borde alto en ":"Alto en la cumbrera, el centro, en ")+unName(),"len");
     kids.push(h("label",{class:"f"},[(tk===1?"Alto en el borde alto (":"Alto en el centro, la cumbrera (")+unAb()+")",hb]));
-    if(tk!==3)kids.push(h("div",{class:"sec",text:tk===1?"¿Cuál es el borde bajo?":"¿Hacia dónde corre la cumbrera?"}));
-    if(tk!==3)kids.push(h("div",{class:"acts l"},tk===1?[
-      mkBtn("Arriba","mini"+((r.td|0)===0?" on":""),function(){setDir(0)},"El borde de arriba es el más bajo; el techo sube hacia abajo"),
-      mkBtn("Derecha","mini"+((r.td|0)===1?" on":""),function(){setDir(1)},"El borde de la derecha es el más bajo; el techo sube hacia la izquierda"),
-      mkBtn("Abajo","mini"+((r.td|0)===2?" on":""),function(){setDir(2)},"El borde de abajo es el más bajo; el techo sube hacia arriba"),
-      mkBtn("Izquierda","mini"+((r.td|0)===3?" on":""),function(){setDir(3)},"El borde de la izquierda es el más bajo; el techo sube hacia la derecha")
-    ]:[
-      mkBtn("Horizontal ↔","mini"+((r.td|0)===0?" on":""),function(){setDir(0)},"La cumbrera corre de izquierda a derecha; el techo baja hacia arriba y hacia abajo"),
-      mkBtn("Vertical ↕","mini"+((r.td|0)===1?" on":""),function(){setDir(1)},"La cumbrera corre de arriba a abajo; el techo baja hacia la izquierda y hacia la derecha")
-    ]));
-    kids.push(h("div",{style:"text-align:center;margin:2px 0 6px"},[rmRoofFig(r)]));
-    kids.push(h("p",{class:"fine",text:"Se ve el cuarto desde arriba, como en la hoja: arriba, derecha, abajo e izquierda son los lados del dibujo. Azul es lo bajo y naranja lo alto; las flechas van hacia donde sube el techo. Las bajadas del recorrido, el volumen y la pintura usan el alto de cada punto del cuarto, medido de pared a pared."}));
   }
+  tsSeccion(id,kids);          // hasta dónde sube cada pared y los ambientes de al lado (techoseg.js)
+  lzSeccion(id,kids);          // cuántas luces, cuánta luz y el mapa (luz.js)
   kids.push(h("div",{class:"acts l"},[
     mkBtn("Interior","mini"+(!r.ex?" on":""),function(){delete r.ex;commit();render();roomDlg(id)},"Un cuarto con techo"),
     mkBtn("Exterior (patio, balcón)","mini"+(r.ex?" on":""),function(){r.ex=1;commit();render();roomDlg(id)},"Sin techo: no cuenta pintura de techo")

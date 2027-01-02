@@ -24,11 +24,25 @@ function computeBOM(){
   function rng(t){var l=on.filter(function(s){return s.t===t});if(!l.length)return"";var a=refs[l[0].id],b=refs[l[l.length-1].id];return l.length>1?a+"–"+b:a}
   var A=[],Bq=[],Cq=[],D=[];
   function alt(ts){return alturaTxt(on.filter(function(s){return ts.indexOf(s.t)>=0}))}
+  /* las luces salen por sus vatios: cuántas de cuántos (luz.js); las sin datos, en su renglón de siempre */
+  function refsDe(l){                                   // «L1–L3, L5»
+    var out=[],ini=null,fin=null,n=null;
+    function cierra(){if(ini!=null)out.push(ini===fin?ini:ini+"–"+fin)}
+    l.forEach(function(s){var m=/^(\D*)(\d+)$/.exec(refs[s.id]||""),k=m?+m[2]:null;if(ini!=null&&k!=null&&n!=null&&k===n+1)fin=refs[s.id];else{cierra();ini=fin=refs[s.id]}n=k});
+    cierra();return out.join(", ");
+  }
+  function luces(t,base){
+    lzFilas(on.filter(function(s){return s.t===t})).forEach(function(g){
+      A.push({k:t+g.k,q:String(g.l.length),d:g.d?base.replace(/ \(.*\)$/,"")+" · "+lzDesc(g.d):base,r:refsDe(g.l),a:alturaTxt(g.l)});
+    });
+  }
   if(c.t120)A.push({k:"t120",q:String(c.t120),d:"Tomacorriente doble con tierra, 15 A / 125 V",r:rng("t120"),a:alt(["t120"])});
   if(c.t240)A.push({k:"t240",q:String(c.t240),d:"Tomacorriente 240 V con tierra, 30 A",r:rng("t240"),a:alt(["t240"])});
   if(c.sw)A.push({k:"sw",q:String(c.sw),d:"Interruptor sencillo, 15 A",r:rng("sw"),a:alt(["sw"])});
-  if(c.luz)A.push({k:"luz",q:String(c.luz),d:"Luminaria de techo (plafón LED o portalámpara + foco)",r:rng("luz"),a:alt(["luz"])});
-  xs.forEach(function(t){A.push({k:t,q:String(c[t]),d:SYMX[t].bd,r:rng(t),a:alt([t])})});
+  if(c.luz)luces("luz","Luminaria de techo (plafón LED o portalámpara + foco)");
+  xs.forEach(function(t){
+    if(LZ_T[t]&&on.some(function(s){return s.t===t&&s.fm}))luces(t,SYMX[t].bd);else A.push({k:t,q:String(c[t]),d:SYMX[t].bd,r:rng(t),a:alt([t])});
+  });
   function xbox(b){return xs.filter(function(t){return SYMX[t].box===b})}
   var nR=c.t120+c.sw+X.R;
   if(nR){
@@ -152,7 +166,7 @@ function computeBOM(){
   if(MTB.length)secs.push({k:"I",title:"I · Motores e instalación industrial o de granja",rows:MTB,sub:"Compra cada pieza con la placa del motor en la mano (corriente, volts y fases). La pastilla y el cable de cada motor salen en el tablero (sección C)."});
   var PIP=pipeListRows();
   var OBR=obraBOM();
-  if(OBR.length)secs.push({k:"O",title:"Obra: piso, cielo, block y techo"+(nivViews().length>1?" (todos los niveles)":""),rows:OBR,sub:"Sale de lo que elegiste en «Ambientes» (piso, cielo, block y techo). Son cantidades aproximadas para comprar."});
+  if(OBR.length)secs.push({k:"O",title:"Obra: piso, cielo, paredes y techo"+(nivViews().length>1?" (todos los niveles)":""),rows:OBR,sub:"Sale de lo que elegiste en «Ambientes» (piso, cielo, block y techo) y de las paredes de madera. Son cantidades aproximadas para comprar."});
   if(PIP.length)secs.push({k:"T",title:"Tubería de agua y drenaje (del plano)",rows:PIP,sub:"Tubo en piezas de 6 m con "+S.par.mar+" % de desperdicio. Los codos y tees salen de las uniones entre tramos del mismo tipo."});
   var pre=[],post=[];
   if(off.length===1)pre.push("El símbolo tachado ("+refs[off[0].id]+") no está contado. Si es una toma, suma toma, caja y placa.");

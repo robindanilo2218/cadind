@@ -101,13 +101,19 @@ function escalarDibujo(f,cx,cy,keep){
     if(was[i]&&!keep)d.s=dimRelabel(d);
   });
   S.wins.forEach(function(v){v.off=R(v.off*f);v.len=R(v.len*f)});
-  rooms().forEach(function(r){r.x=X(r.x);r.y=Y(r.y)});
+  rooms().forEach(function(r){r.x=X(r.x);r.y=Y(r.y);if(r.ld)r.ld=[R(r.ld[0]*f),R(r.ld[1]*f)]});
+  trPuntos(function(p){return[X(p[0]),Y(p[1])]});
   objsList().forEach(function(o){o.x=X(o.x);o.y=Y(o.y);o.w=R(o.w*f);o.h=R(o.h*f)});
   (S.pipes||[]).forEach(function(q){q.x1=X(q.x1);q.y1=Y(q.y1);q.x2=X(q.x2);q.y2=Y(q.y2)});
   terrScale(X,Y);
   var F=fondoAct();
   if(F&&F.g){F.g.x=R(cx+(F.g.x-cx)*f);F.g.y=R(cy+(F.g.y-cy)*f);F.g.k=Math.round(clamp(F.g.k*f,.005,30)*10000)/10000}
   if(!keep)normWins();      // con keep, paredes y ventanas escalan juntas: siguen siendo válidas y no se redondea nada
+}
+/* los puntos de los ductos dibujados a mano (S.tr[caja].w), solo de las cajas de esta hoja */
+function trPuntos(fn){
+  var T=S.tr;if(!T)return;
+  S.syms.forEach(function(s){var t=T[s.id];if(t&&t.w)t.w=t.w.map(fn)});
 }
 /* el papel de ahora, o el más chico (de los de «Hojas y tamaño del papel») que alcance para w × hh, o null si ni el más grande */
 function papelPara(w,hh){
@@ -123,7 +129,7 @@ function papelPara(w,hh){
   return null;
 }
 var CAL_MX=36,CAL_MT=44,CAL_MB=36;    // los mismos márgenes que usa «Traer el dibujo a la hoja»
-function calGeoSnap(){return JSON.stringify({nodes:S.nodes,syms:S.syms,txts:S.txts,dims:S.dims,wins:S.wins,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,fd:S.fd,pw:S.pw,ph:S.ph})}
+function calGeoSnap(){return JSON.stringify({nodes:S.nodes,syms:S.syms,txts:S.txts,dims:S.dims,wins:S.wins,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,fd:S.fd,tr:S.tr,pw:S.pw,ph:S.ph})}
 function calGeoBack(j){
   var o=JSON.parse(j);
   S.nodes=o.nodes;S.syms=o.syms;S.txts=o.txts;S.dims=o.dims;S.wins=o.wins;
@@ -132,6 +138,7 @@ function calGeoBack(j){
   if(o.pipes)S.pipes=o.pipes;else delete S.pipes;
   if(o.terr)S.terr=o.terr;else delete S.terr;
   if(o.fd)S.fd=o.fd;else delete S.fd;
+  if(o.tr)S.tr=o.tr;else delete S.tr;
   if(o.pw){S.pw=o.pw;S.ph=o.ph}else{delete S.pw;delete S.ph}
   syncSheet();
 }
@@ -172,22 +179,112 @@ function ajustarMedida(Lref,nM,cx,cy,soloEscala){
   return true;
 }
 /* ---------- escala de la hoja (1:N) ----------
-   100 px del papel son 1 pulgada, así que 1 m del plano a escala 1:N mide 3937 / N px (la escala de siempre, 75 px por metro, es 1:52).
+   100 px del papel son 1 pulgada, así que 1 m del plano a escala 1:N mide 3937 / N px.
    Cada hoja tiene la suya. Cambiarla achica o agranda el dibujo junto con la escala: las medidas no cambian, solo cuánto papel ocupan. */
 var ESC_PX=3937,ESC_MIN=10,ESC_MAX=1000;
 function escN(){return S.ppm>0?ESC_PX/S.ppm:0}
+/* ---------- las escalas del escalímetro ----------
+   Un plano nuevo sale a 1:50 (1 m = 2 cm en el papel). Lo guardado a una escala que el escalímetro no trae (las de antes:
+   1:52 y 1:36) pasa al abrirlo a la más parecida que sí: las medidas no cambian, solo cuánto papel ocupa el dibujo. */
+var ESC_CAL=[20,25,50,75,100,125,200,250,300,400,500,750,1000],ESC_PIES=[12,24,48,96,120,240,480,600],ESC_DEF=3937/50;
+function escViejo(){return!!window.__escVieja}          // las pruebas de antes cuentan con 75 px por metro
+function escEsCal(ppm){
+  var n=ppm>0?3937/ppm:0;
+  return ESC_CAL.concat(ESC_PIES).some(function(v){return Math.abs(n-v)<v*.004});
+}
+/* Pro: hojas que se quedan con su escala: las de esquema de máquina (no tienen medidas), las de una máquina sola, sin paredes (sus rótulos son
+   textos de la hoja y no se mueven con el dibujo) y los dibujos más grandes que 1:10 (la placa de un gabinete) */
+function escSuelta(v){return!!(v.esq&&v.esq.length)||3937/v.ppm<ESC_MIN||(!(v.walls||[]).length&&!!(v.objs&&v.objs.length))}
+function escCerca(ppm){
+  var n=3937/ppm,best=50,d=1e9;
+  ESC_CAL.forEach(function(v){var q=Math.abs(Math.log(n/v));if(q<d){d=q;best=v}});
+  return best;
+}
+/* la escala de un plano nuevo: la que se pida si es de escalímetro; si no, 1:50 */
+function escNueva(ppm){return escViejo()?(ppm>0?ppm:75):(ppm>0&&escEsCal(ppm)?ppm:ESC_DEF)}
+/* ¿tiene alguna hoja a una escala que no es de escalímetro? Se mira una sola vez por plano (st.escv) */
+function escFalta(st){
+  if(!st||st.escv||escViejo())return false;
+  return hojaViews(st).some(function(v){return!(st.hojas&&st.hojas[v.i].det)&&v.ppm>0&&!escEsCal(v.ppm)&&!escSuelta(v)});
+}
+/* pasa las hojas de st a escala de escalímetro; true si cambió algo. Todos los niveles se mueven igual (gradas y vanos siguen
+   uno encima del otro) y, si el dibujo ya no cabe en el papel, el papel crece */
+function escAdopta(st){
+  var falta=escFalta(st);
+  if(!st||escViejo())return false;
+  st.escv=1;
+  if(!falta)return false;
+  /* las paredes conservan su grueso real (dibujadas medían 11 px a la escala de antes), así los m² de cada ambiente no cambian */
+  if(!(st.par&&st.par.gw>0))hojaViews(st).some(function(v){
+    if((st.hojas&&st.hojas[v.i].det)||!(v.ppm>0)||escEsCal(v.ppm)||escSuelta(v))return false;
+    st.par=st.par||{};st.par.gw=Math.round(clamp(WT/v.ppm*100,4,80)*10)/10;return true;
+  });
+  var prev=S,pw=PW,ph=PH,n=st.hojas?st.hojas.length:1,L=[],U=null,V=null,i;
+  function en(i,fn){
+    S=viewHoja(i,st);syncSheet();fn();
+    if(S!==st){var hj=st.hojas[i];hj.ppm=S.ppm;putSize(hj,PW,PH)}
+  }
+  function dentro(c){return!c||(c.x0>=2&&c.y0>=2&&c.x1<=PW-2&&c.y1<=PH-2)}
+  try{
+    for(i=0;i<n;i++)en(i,function(){
+      if(!(S.ppm>0)||escEsCal(S.ppm)||escSuelta(S))return;
+      if(st.hojas&&st.hojas[i].det){S.ppm=3937/escCerca(S.ppm);return}     // un detalle se arma solo desde su nivel
+      var c=hjCaja();L.push({i:i,c:c,ok:dentro(c)});if(c)U=hjUne(U,c);
+    });
+    var ax=U?(U.x0+U.x1)/2:0,ay=U?U.y0:0;
+    L.forEach(function(q){en(q.i,function(){
+      var p2=3937/escCerca(S.ppm);
+      if(q.c)escalarDibujo(p2/S.ppm,ax,ay,true);
+      S.ppm=p2;
+    })});
+    var fuera=false;
+    L.forEach(function(q){en(q.i,function(){var c=hjCaja();if(c)V=hjUne(V,c);if(q.ok&&!dentro(c))fuera=true})});
+    if(fuera&&V){
+      var p=null;
+      L.forEach(function(q){en(q.i,function(){
+        if(p)return;
+        var dx=V.x1>PW-4?PW-4-V.x1:(V.x0<4?4-V.x0:0),dy=V.y1>PH-4?PH-4-V.y1:0;
+        if(V.x1-V.x0<=PW-8&&V.y0+dy>=Math.min(V.y0,hjArriba())&&V.y1+dy<=PH-4)p={w:PW,h:PH,dx:r1(dx),dy:r1(dy)};
+        else p=hjPapel(V,PW*PH,hjArriba());
+      })});
+      if(p)L.forEach(function(q){en(q.i,function(){
+        if(p.w!==PW||p.h!==PH)sheetApply(p.w,p.h);
+        if(p.dx||p.dy)moveAll(p.dx,p.dy,true);
+      })});
+    }
+  }finally{S=prev;PW=pw;PH=ph;if(prev===st)syncSheet()}
+  return true;
+}
+var ESC_HECHO="";      // lo que falta decir en el aviso de «otro plano», que sale después y taparía este
+var ESC_AVISO="Tu plano pasó a 1:50, la escala de tu escalímetro. Las medidas no cambian.";
+function escAvisoDe(st){var n=st&&st.ppm>0?Math.round(3937/st.ppm):50;return ESC_AVISO.replace("1:50","1:"+n)}
+/* pasa a escala de escalímetro lo que ya estaba guardado. Es un arreglo de la app, no un cambio de la persona: no cuenta como
+   trabajo sin copia ni cambia la hora con la que se compara con la nube (at), así una copia más nueva de otro aparato se sigue
+   trayendo. «Deshacer» sí lo devuelve */
+function escArregla(at){
+  try{
+    S.escv=0;
+    if(!escAdopta(S))return false;
+    syncSheet();hist=hist.slice(0,hi+1);hist.push(snapshot());hi=hist.length-1;
+    resetObjHist();mosGen++;
+    if(at>0)saveLocal(at);
+    onChange(false);fitBox(planBox());
+    toast(escAvisoDe(S),"Deshacer",undo);
+    return true;
+  }catch(_){S.escv=1;return false}
+}
 function escTxt(){var n=escN();return n?"1:"+Math.round(n):"—"}
 /* las escalas redondas que se ofrecen: en metros 1:20 a 1:500; en pies y pulgadas las de arquitectura (1/4" = 1' es 1:48) */
 function escOpts(){
   var k=unKey();
-  if(k==="ft"||k==="fi"||k==="in")return[["1/2\" = 1'",24],["1/4\" = 1'",48],["1/8\" = 1'",96],["1\" = 20'",240],["1\" = 50'",600]];
-  return[["1:20",20],["1:50",50],["1:100",100],["1:200",200],["1:500",500]];
+  if(k==="ft"||k==="fi"||k==="in")return[["1/2\" = 1'",24],["1/4\" = 1'",48],["1/8\" = 1'",96],["1\" = 20'",240],["1\" = 50'",600],["1:50",50],["1:75",75],["1:100",100]];
+  return[["1:20",20],["1:25",25],["1:50",50],["1:75",75],["1:100",100],["1:125",125],["1:200",200],["1:250",250],["1:500",500]];
 }
 /* las que usa «Meter todo en la hoja», de la más grande a la más chica */
 function escStd(){
   var k=unKey();
   if(k==="ft"||k==="fi"||k==="in")return[12,24,48,96,120,240,480,600,1000];
-  return[10,20,25,50,75,100,125,150,200,250,300,400,500,750,1000];
+  return ESC_CAL;
 }
 /* el espacio libre de la hoja para el dibujo: sin los márgenes, sin el título de arriba y sin las marcas del cajetín de abajo */
 function escLibre(){

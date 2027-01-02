@@ -240,6 +240,11 @@ function alzScene(wid,sg,todo){
     sc.ops.push({k:"win",id:v.id,v:v,kd:k,door:door,x0:sg>0?a:L-b,x1:sg>0?b:L-a,an:door?0:winAn(v),al:winAl(v),lab:labs[v.id]||""});
   });
   sc.ops.sort(function(a,b){return a.x0-b.x0});
+  /* columnas en las puntas de la pared: media columna entra en cada esquina */
+  var cn=colNodos(),cw=colLado()/2/ppm;
+  sc.cols=[];
+  if(cn[w.a])sc.cols.push(sg>0?[0,cw]:[L-cw,L]);
+  if(cn[w.b])sc.cols.push(sg>0?[L-cw,L]:[0,cw]);
   /* símbolos de pared (toma, interruptor, tablero…) y de techo (luces, cajas de paso) */
   var Rr=null;try{Rr=recResult()}catch(_){Rr=null}
   walls=S.walls;
@@ -264,7 +269,7 @@ function alzScene(wid,sg,todo){
       ref:refs[s.id]||"",d:Math.max(0,dd-hw)/ppm,both:Math.abs(dd)<=hw,name:SYMNAME[s.t]||s.t,dr:alzDrop(s,Rr)});
   });
   /* muebles: los que están delante de esta pared, hasta la distancia elegida */
-  S.objs.forEach(function(o){
+  (S.objs||[]).forEach(function(o){
     if(o.t==="vano")return;                             // el hueco de la losa no es un bulto
     var cs=obCorners(o,0),smin=1e9,smax=-1e9,dmin=1e9,dmax=-1e9,az,ht,x0,x1,it,q;
     cs.forEach(function(p){var f=alzFr(g,p[0],p[1]),dd=f.d*sg-hw;smin=Math.min(smin,f.s);smax=Math.max(smax,f.s);dmin=Math.min(dmin,dd);dmax=Math.max(dmax,dd)});
@@ -367,6 +372,7 @@ function alzCrop(sc,xa,xb){
   sc.top.forEach(function(q){if(q.x>xa+.01&&q.x<xb-.01)top.push({x:q.x-xa,h:q.h})});
   top.push({x:L,h:alzHAt(sc,xb)});
   sc.ops=sc.ops.filter(function(o){return o.x1>xa+.02&&o.x0<xb-.02}).map(function(o){var c={},p;for(p in o)c[p]=o[p];c.x0=Math.max(0,o.x0-xa);c.x1=Math.min(L,o.x1-xa);return c});
+  sc.cols=(sc.cols||[]).filter(function(c){return c[1]>xa+.001&&c[0]<xb-.001}).map(function(c){return[Math.max(0,c[0]-xa),Math.min(L,c[1]-xa)]});
   sc.ob=sc.ob.filter(function(o){return o.x1>xa+.06&&o.x0<xb-.06});
   sc.ob.forEach(function(o){o.x0-=xa;o.x1-=xa;if(o.parts)o.parts.forEach(function(p){p.x0-=xa;p.x1-=xa;if(p.pg)p.pg.forEach(function(q){q[0]-=xa})});if(o.foot)o.foot.forEach(function(lp){lp.forEach(function(q){q[0]-=xa})})});
   sc.sy=sc.sy.filter(function(q){return q.x>=xa-.02&&q.x<=xb+.02});
@@ -457,17 +463,17 @@ function alzSymShift(s,sc,ox,oy,ds){
   s.x=x;s.y=y;
 }
 /* corre algo por la pared: ds en px (+ hacia el nodo B) */
-function alzShiftObj(o,sc,ds,ox,oy){o.x=r1(ox+sc.g.ux*ds);o.y=r1(oy+sc.g.uy*ds)}
+function alzShiftObj(o,sc,ds,ox,oy){if(lkDice(o))return;o.x=r1(ox+sc.g.ux*ds);o.y=r1(oy+sc.g.uy*ds)}
 function alzSetWinX(v,sc,x0){
   var s=winSpan(v),len=s.len,a=ALZ.sg>0?x0*sc.ppm:sc.g.L-x0*sc.ppm-len;
   v.off=r1(clamp(a,0,Math.max(0,sc.g.L-len)));
 }
 function alzDragStart(pk,id,p,sc){
   var it=alzFind(sc,{k:pk,id:id}),d;
-  if(!it)return null;
+  if(!it||lkDice(pk==="sym"?it.s:(pk==="win"?it.v:it.o)))return null;
   d={t:"item",k:pk,id:id,x:p.x,y:p.y,moved:0,sel0:ALZ.sel&&ALZ.sel.k===pk&&ALZ.sel.id===id,undo:null};
   if(pk==="sym"){d.ox=it.s.x;d.oy=it.s.y;d.ah=it.s.ah;d.z0=it.z;d.xs=it.x;d.sw=it.w}
-  else if(pk==="win"){d.off=it.v.off;d.an=it.v.an;d.z0=it.an;d.x0=it.x0;d.canZ=it.kd==="v"||it.kd==="f"}
+  else if(pk==="win"){d.off=it.v.off;d.an=it.v.an;d.z0=it.an;d.x0=it.x0;d.canZ=winHasSill(it.kd)}
   else{d.ox=it.o.x;d.oy=it.o.y;d.az=it.o.az;d.z0=it.az;d.canZ=it.col;d.A=alzObGeo(sc,it.o);d.sp=alzSpView(it.o,sc);d.obs=alzObstaculos(sc,it.o.id)}
   return d;
 }
@@ -613,6 +619,26 @@ function alzSymBox(s,X,Z,k){
   var zc=s.tec&&!s.own?s.z-s.h/2:s.z;
   return{cx:X(s.x),cy:Z(zc),pw:Math.max(s.w*k,15),ph:Math.max(s.h*k,17)};
 }
+/* malla: rayas cruzadas dentro de un rectángulo */
+function alzRayas(g,x,y,w,h,paso,col){
+  function seg(s){
+    for(var c=paso;c<w+h;c+=paso){
+      var u0=Math.max(0,c-h),u1=Math.min(w,c);if(u1<=u0)continue;
+      var a=[x+(s>0?u0:w-u0),y+(c-u0)],b=[x+(s>0?u1:w-u1),y+(c-u1)];
+      alzLn(g,a[0],a[1],b[0],b[1],col,.9);
+    }
+  }
+  seg(1);seg(-1);
+}
+/* celosía (tablillas) o malla (cuadros) sobre una cara en perspectiva: P(u,z) con u y z de 0 a 1 */
+function alzRejas3(g,P,largo,alto,kd){
+  var i,n,a,b;
+  n=Math.max(2,Math.round(alto/(kd==="l"?.12:.2)));
+  for(i=1;i<n;i++){a=P(0,i/n);b=P(1,i/n);alzLn(g,a[0],a[1],b[0],b[1],kd==="l"?ALZ_C.glassS:"#66738a",kd==="l"?1.5:.9)}
+  if(kd!=="m")return;
+  n=Math.max(2,Math.round(largo/.2));
+  for(i=1;i<n;i++){a=P(i/n,0);b=P(i/n,1);alzLn(g,a[0],a[1],b[0],b[1],"#66738a",.9)}
+}
 function alzOpBox(sc,op,X,Z){
   var zt=Math.min(op.an+op.al,alzHAt(sc,(op.x0+op.x1)/2)),ya=Z(op.an),yb=Z(zt),x0=X(op.x0),x1=X(op.x1);
   return{x0:x0,x1:x1,ya:ya,yb:yb,w:x1-x0,h:ya-yb};
@@ -712,23 +738,40 @@ function alzDraw2(sv,W,Hh,sc){
     alzLn(gi,cx,ya,cx,yb,s.dr.col,isS?2.6:1.7,"5 3");
     el(gi,"circle",{cx:f1(cx),cy:f1(ya),r:isS?3.2:2.6,fill:s.dr.col});
   });
-  alzTx(g,X(0)+4,tz+14,"Techo "+lenNumM(sc.top[0].h),{an:"start",fs:10.5,col:ALZ_C.mut});
+  alzTx(g,X((sc.cols||[]).reduce(function(a,c){return c[0]<.01?c[1]:a},0))+4,tz+14,"Techo "+lenNumM(sc.top[0].h),{an:"start",fs:10.5,col:ALZ_C.mut});
   if(sc.Hmax-sc.Hmin>.02)alzTx(g,X(sc.L)-4,Z(sc.top[sc.top.length-1].h)+14,lenNumM(sc.top[sc.top.length-1].h),{an:"end",fs:10.5,col:ALZ_C.mut});
   /* puertas y ventanas */
   sc.ops.forEach(function(op){
     var b=alzOpBox(sc,op,X,Z),x0=b.x0,x1=b.x1,ya=b.ya,yb=b.yb,w=b.w,h=b.h,isSel=sel&&sel.k==="win"&&sel.id===op.id;
     gi=el(g,"g",{"data-pk":"win","data-id":op.id,style:"cursor:grab"});
+    var ar=winArco(op.v),zt=Math.min(op.an+op.al,alzHAt(sc,(op.x0+op.x1)/2)),fa=ar?arcoFlecha(ar,op.x1-op.x0,zt-op.an,op.v.fl):0,ys=fa?Z(zt-fa):yb;
+    /* el contorno: recto o con arco (alzHueco dibuja uno u otro) */
+    var alzHueco=function(fill,stroke,sw,ex){
+      if(!fa){alzRect(gi,x0,yb,w,h,fill,stroke,sw,ex);return}
+      var pts=arcoPts(ar,op.x1-op.x0,op.an,zt,op.v.fl,null,24).map(function(p){return[x0+p[0]*w,Z(p[1])]});
+      var at={points:pts.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:fill,stroke:stroke,"stroke-width":sw,"stroke-linejoin":"round","data-arco":ar},k_;
+      for(k_ in ex||{})at[k_]=ex[k_];el(gi,"polygon",at);
+    };
     if(op.kd==="h"){
-      alzRect(gi,x0,yb,w,h,"#fffefb","#7a8399",1.6,{"stroke-dasharray":"5 4"});
+      alzHueco("#fffefb","#7a8399",1.6,{"stroke-dasharray":"5 4"});
+    }else if(op.kd==="b"){
+      alzRect(gi,x0,yb,w,h,"#fffefb","#7a8399",1.4,{"stroke-dasharray":"5 4"});
+      alzRect(gi,x0-2,ya,w+4,Math.max(4,.06*k),"#d9c7a3","#8a6d3b",1.2);            // la losa de la barra
     }else if(op.door){
-      alzRect(gi,x0,yb,w,h,ALZ_C.door,ALZ_C.doorS,1.8);
-      if(op.kd==="c"){alzRect(gi,x0+w*.5,yb+3,w*.5-3,h-3,"#f1dfba",ALZ_C.doorS,1.2);alzLn(gi,x0+w*.2,yb+h*.5,x0+w*.42,yb+h*.5,ALZ_C.doorS,1.6)}
-      else{alzRect(gi,x0+w*.12,yb+h*.1,w*.76,h*.34,"none",ALZ_C.doorS,1);alzRect(gi,x0+w*.12,yb+h*.54,w*.76,h*.36,"none",ALZ_C.doorS,1);
-        el(gi,"circle",{cx:f1(x1-Math.min(12,w*.12)),cy:f1(yb+h*.52),r:3.2,fill:ALZ_C.doorS})}
+      alzHueco(ALZ_C.door,ALZ_C.doorS,1.8);
+      var hr=ya-ys,yp=ys;      // la parte recta de la hoja
+      if(fa)alzLn(gi,x0,ys,x1,ys,ALZ_C.doorS,1.2);
+      if(op.kd==="c"){alzRect(gi,x0+w*.5,yp+3,w*.5-3,hr-3,"#f1dfba",ALZ_C.doorS,1.2);alzLn(gi,x0+w*.2,yp+hr*.5,x0+w*.42,yp+hr*.5,ALZ_C.doorS,1.6)}
+      else{alzRect(gi,x0+w*.12,yp+hr*.1,w*.76,hr*.34,"none",ALZ_C.doorS,1);alzRect(gi,x0+w*.12,yp+hr*.54,w*.76,hr*.36,"none",ALZ_C.doorS,1);
+        el(gi,"circle",{cx:f1(x1-Math.min(12,w*.12)),cy:f1(yp+hr*.52),r:3.2,fill:ALZ_C.doorS})}
     }else{
-      alzRect(gi,x0,yb,w,h,ALZ_C.glass,ALZ_C.glassS,2);
+      alzHueco(op.kd==="m"?"#e4e8ee":ALZ_C.glass,op.kd==="m"?"#4d586b":ALZ_C.glassS,2);
+      var hr2=ya-ys;
+      if(fa)alzLn(gi,x0,ys,x1,ys,ALZ_C.glassS,1.4);      // el travesaño donde arranca el arco
       if(op.kd==="v"&&w>34)alzLn(gi,(x0+x1)/2,yb,(x0+x1)/2,ya,ALZ_C.glassS,1.4);
-      alzLn(gi,x0+w*.14,ya-h*.2,x0+w*.3,ya-h*.6,"#fff",2);
+      if(op.kd==="l")for(var yy=ys+Math.max(6,.1*k);yy<ya-2;yy+=Math.max(6,.1*k)){alzLn(gi,x0+1.5,yy,x1-1.5,yy,ALZ_C.glassS,1.6);alzLn(gi,x0+1.5,yy+2.2,x1-1.5,yy+2.2,"#fff",1.2)}
+      else if(op.kd==="m")alzRayas(gi,x0,ys,w,hr2,Math.max(7,.1*k),"#66738a");
+      else alzLn(gi,x0+w*.14,ya-hr2*.2,x0+w*.3,ya-hr2*.6,"#fff",2);
       alzRect(gi,x0-3,ya,w+6,Math.max(3,.03*k),"#d9d3c3",ALZ_C.wallS,1);
     }
     if(isSel)alzRect(gi,x0-3,yb-3,w+6,h+6,"none",ALZ_C.sel,2.4,{rx:3});
@@ -737,6 +780,7 @@ function alzDraw2(sv,W,Hh,sc){
       if(tg.med&&w>58&&h>38)alzTx(gi,(x0+x1)/2,yb+Math.min(h/2+4,16)+13,lenNumM(op.x1-op.x0)+" × "+lenNumM(op.al),{fs:10,fw:600,col:ALZ_C.mut});
     }
   });
+  (sc.cols||[]).forEach(function(c){var t_=alzHAt(sc,(c[0]+c[1])/2);alzRect(g,X(c[0]),Z(t_),Math.max(3,X(c[1])-X(c[0])),Z(0)-Z(t_),"#aab2c6",ALZ_C.wallS,1.4,{"pointer-events":"none"})});
   /* líneas guía: las alturas de siempre */
   gds.forEach(function(q,j){
     var y=Z(q[0]);
@@ -898,12 +942,27 @@ function alzDrawIso(sv,W,Hh,sc){
     if(op.an>0)alzPoly(gi,[Q(op.x0,0,op.an),Q(op.x1,0,op.an),Q(op.x1,T,op.an),Q(op.x0,T,op.an)],dzvShade(ALZ_C.wall,1.25),ALZ_C.wallS,.9);
     if(op.kd==="h"){
       alzPoly(gi,[Q(op.x0,0,op.an),Q(op.x1,0,op.an),Q(op.x1,0,zt),Q(op.x0,0,zt)],"none","#7a8399",1.4,{"stroke-dasharray":"5 4"});
+    }else if(op.kd==="b"){
+      /* la losa de la barra: hacia este lado si vuela para acá */
+      var ov=winOv(op.v),aca=(op.v.sd===-1?-1:1)*sc.sg>0,y0b=aca?-ov:0,y1b=aca?T:T,z1b=op.an,z0b=op.an-.06;
+      alzPoly(gi,[Q(op.x0,0,op.an),Q(op.x1,0,op.an),Q(op.x1,0,zt),Q(op.x0,0,zt)],"none","#7a8399",1.4,{"stroke-dasharray":"5 4"});
+      alzPoly(gi,[Q(op.x0,y0b,z1b),Q(op.x1,y0b,z1b),Q(op.x1,y1b,z1b),Q(op.x0,y1b,z1b)],"#e4c89a","#8a6d3b",1.2);
+      alzPoly(gi,[Q(op.x0,y0b,z0b),Q(op.x1,y0b,z0b),Q(op.x1,y0b,z1b),Q(op.x0,y0b,z1b)],"#cfae78","#8a6d3b",1.2);
+      var xc=m>0?op.x1:op.x0;
+      alzPoly(gi,[Q(xc,y0b,z0b),Q(xc,y1b,z0b),Q(xc,y1b,z1b),Q(xc,y0b,z1b)],"#b9955f","#8a6d3b",1);
     }else if(op.door){
       alzPoly(gi,[Q(op.x0,ym,0),Q(op.x1,ym,0),Q(op.x1,ym,zt),Q(op.x0,ym,zt)],ALZ_C.door,ALZ_C.doorS,1.4,{"fill-opacity":.95});
     }else{
-      alzPoly(gi,[Q(op.x0,ym,op.an),Q(op.x1,ym,op.an),Q(op.x1,ym,zt),Q(op.x0,ym,zt)],ALZ_C.glass,ALZ_C.glassS,1.6,{"fill-opacity":.7});
+      alzPoly(gi,[Q(op.x0,ym,op.an),Q(op.x1,ym,op.an),Q(op.x1,ym,zt),Q(op.x0,ym,zt)],op.kd==="m"?"#dfe4ea":ALZ_C.glass,op.kd==="m"?"#4d586b":ALZ_C.glassS,1.6,{"fill-opacity":.7});
+      if(op.kd==="l"||op.kd==="m")alzRejas3(gi,function(u,z){return Q(op.x0+(op.x1-op.x0)*u,ym,op.an+(zt-op.an)*z)},op.x1-op.x0,zt-op.an,op.kd);
     }
     if(isSel)alzPoly(gi,[Q(op.x0,0,op.an),Q(op.x1,0,op.an),Q(op.x1,0,zt),Q(op.x0,0,zt)],ALZ_C.sel,ALZ_C.sel,2.6,{"fill-opacity":.22});
+  });
+  (sc.cols||[]).forEach(function(c){
+    var h_=alzHAt(sc,(c[0]+c[1])/2),fz=-.025,x0=c[0],x1=c[1];      // sale un poco de la cara de la pared
+    alzPoly(g,[Q(x0,fz,0),Q(x1,fz,0),Q(x1,fz,h_),Q(x0,fz,h_)],"#aab2c6",ALZ_C.wallS,1.2,{"pointer-events":"none"});
+    var xl=m>0?x1:x0;
+    alzPoly(g,[Q(xl,fz,0),Q(xl,0,0),Q(xl,0,h_),Q(xl,fz,h_)],"#8a93ac",ALZ_C.wallS,1,{"pointer-events":"none"});
   });
   for(i=0;i<top.length-1;i++)alzPoly(g,[Q(top[i].x,0,top[i].h),Q(top[i+1].x,0,top[i+1].h),Q(top[i+1].x,T,top[i+1].h),Q(top[i].x,T,top[i].h)],dzvShade(ALZ_C.wall,1.3),ALZ_C.wallS,1,{"pointer-events":"none"});
   var ex=m>0?L:0,eh=m>0?top[top.length-1].h:top[0].h;
@@ -983,7 +1042,7 @@ function alzTitle(sc){
 }
 function alzItemName(it){
   if(it.k==="sym")return(it.name||"Pieza")+(it.ref?" · "+it.ref:"");
-  if(it.k==="win")return(it.v.k==="d"||it.kd==="d"?"Puerta":(it.kd==="c"?"Puerta corrediza":(it.kd==="h"?"Hueco":(it.kd==="f"?"Ventana fija":"Ventana"))))+" · "+it.lab;
+  if(it.k==="win")return(it.kd==="h"?"Hueco":winKindName(it.v))+" · "+it.lab;
   return it.name;
 }
 function alzField(txt,inp){return sdField(txt,inp)}
@@ -1002,6 +1061,7 @@ function alzNudge(dir,paso){
   if(cm==null||!(cm>0)){toast("Escribe cuánto mover: "+unNudgeEj());return}
   sp=alzSpan(sc,it);n=clamp(sp.x+dir*cm/100,sp.lo,sp.hi);
   o=it.k==="sym"?it.s:(it.k==="win"?it.v:it.o);bx=o.x;by=o.y;bo=o.off;
+  if(lkDice(o))return;
   if(it.k==="sym")alzSymShift(o,sc,bx,by,(n-it.x)*sg*sc.ppm);
   else if(it.k==="win"){alzSetWinX(o,sc,n);normWins()}
   else alzShiftObj(o,sc,(n-it.x0)*sg*sc.ppm,bx,by);
@@ -1058,7 +1118,7 @@ function alzCard(box,sc,it){
   }else if(it.k==="win"){
     a=it.v;
     gr.appendChild(alzField("Alto ("+unAb()+")",alzNum(it.al,function(n){winSetAl(a,n)},"Alto de la abertura en "+unName())));
-    if(it.kd==="v"||it.kd==="f")gr.appendChild(alzField("Antepecho ("+unAb()+")",alzNum(it.an,function(n){winSetAn(a,n)},"Del piso al borde de abajo, en "+unName())));
+    if(winHasSill(it.kd))gr.appendChild(alzField((it.kd==="b"?"Alto de la barra (":"Antepecho (")+unAb()+")",alzNum(it.an,function(n){winSetAn(a,n)},"Del piso al borde de abajo, en "+unName())));
     gr.appendChild(alzField("Desde la izquierda ("+unAb()+")",alzNum(it.x0,function(n){alzSetWinX(a,sc,n);normWins()},"Distancia desde la esquina izquierda, en "+unName())));
   }else{
     a=it.o;
@@ -1086,6 +1146,8 @@ function alzCard(box,sc,it){
   if(it.k==="obj")txt.textContent=(ALZ.v==="iso"?"Muévelo con las flechas de arriba; ":(ALZ.tg.top?"En «Desde arriba» arrástralo a donde quieras: se pega solo a lo que tenga cerca. ":"Arrástralo a los lados (se pega solo a lo que tenga cerca); para moverlo en fondo enciende «Desde arriba». "))+
     (it.col&&ALZ.v!=="iso"?"En el dibujo de frente, súbelo o bájalo para cambiar su altura.":"")+(window.matchMedia&&matchMedia("(pointer:fine)").matches?" Con las flechas del teclado también se mueve: 1 paso, con Ctrl 10 pasos y con Mayús lo escrito en «Mover».":"");
   if(it.k==="win"&&it.door)txt.textContent="Arrástrala a los lados para correrla; o escribe cuánto moverla y toca Izquierda o Derecha. El alto se escribe aquí.";
+  var lo=it.k==="sym"?it.s:(it.k==="win"?it.v:it.o);          // el candado también se pone y se quita desde aquí
+  acts.appendChild(lkBoton(lo.lk?"Soltar candado":"Bloquear",lo.lk?LYI.abierto:LYI.cerrado,function(){if(lo.lk)delete lo.lk;else lo.lk=1;commit();render();alzRender()},lo.lk?"Dejar que se mueva otra vez":"Que no se mueva ni se elija sin querer"));
   card.appendChild(acts);card.appendChild(txt);
   box.appendChild(card);
 }

@@ -94,7 +94,7 @@ function initCaps(){
       if(snap.exists){
         try{var dd=snap.data();da=Number(dd.at)||0;st=ensureShape(JSON.parse(dd.json))}catch(_){st=null}
       }
-      if(st&&!userEdited&&da>la){S=st;resetHistory();sel=null;ms=null;saveLocal(da);onChange(false)}
+      if(st&&!userEdited&&da>la){var ev=escFalta(st);st.escv=1;S=st;resetHistory();sel=null;ms=null;saveLocal(da);if(!(ev&&escArregla(da)))onChange(false)}
       dbReady=true;dbState="cloud";setSaveSt();
       vSync();mcSync();
       /* si lo guardado en este aparato es más nuevo que la nube (o la nube está vacía), la nube se pone al día */
@@ -110,9 +110,10 @@ function initCaps(){
 function boot(){
   stage=$("stage");svgEl=$("svg");
   simLoad();
-  var st=loadLocal();
+  var st=loadLocal(),stAt=localAt();
   SLOT_NUEVO=!st&&SLOT>1;                                          // una casilla sin plano guardado: empieza en blanco
-  S=st||(SLOT>1?slotBlank():planoEjemplo());resetHistory();      // una pestaña que no es la primera empieza con su plano en blanco
+  S=st||(SLOT>1?slotBlank():planoEjemplo());      // una pestaña que no es la primera empieza con su plano en blanco
+  var escAntes=st&&escFalta(st);if(st)st.escv=1;resetHistory();          // lo guardado a una escala que el escalímetro no trae
   vLoadLocal();mcLoadLocal();
   loadLayers();loadMeasPrefs();prLoad();fdLoad();
   gBg=el(svgEl,"g",{id:"gBg"});gDyn=el(svgEl,"g",{id:"gDyn"});gOv=el(svgEl,"g",{id:"gOv"});
@@ -197,11 +198,13 @@ function boot(){
   initCaps();
   bkInit();
   rvPronto();
+  var porEnlace=location.hash.indexOf("#p=")===0;enlAlAbrir();window.addEventListener("hashchange",enlAlAbrir);   // si se llegó tocando un enlace del plano
+  if(escAntes&&escArregla(stAt))ESC_HECHO="Pasó a "+escTxt()+" (escalímetro); las medidas no cambian.";
   slotTitle();slotSyncBind();setTimeout(function(){slotAviso(0)},500);
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]).then(function(){render()},function(){});
   }
-  if(!st&&SLOT===1&&!tourSeen())tourAuto();                 // la primera vez en este aparato: «Primeros pasos»
+  if(!st&&SLOT===1&&!porEnlace&&!tourSeen())tourAuto();                 // la primera vez en este aparato: «Primeros pasos»
   else if(!st)setHint(COARSE?"Un dedo desplaza el plano. Para mover una pieza, mantenla presionada un momento":"Toca un símbolo para moverlo",6500);
   window.__plano={
     state:function(){return JSON.stringify(S)},medidas:medAbrir,medPoner:medPoner,
@@ -221,7 +224,7 @@ function boot(){
     arGeom:function(id){var d=objOf("dim",id),G=d&&arGeom(d);return G?{L:G.L,sh:G.sh,cv:G.cv,P1:G.P1,P2:G.P2}:null},
     symw:function(){return SYMW.map(function(w){return{id:w.id,mk:w.mk,sym:w.sym,x:w.x,y:w.y,d:w.e.getAttribute("display"),t:(w.e.getAttribute("transform")||"").slice(0,24)}})},
     snOn:function(){return snOn()},snSet:function(v){snSet(v);render()},snForma:function(){return snF()},snFormaSet:function(v){snFSet(v);render()},snLead:function(id){for(var i=0;i<SNL.length;i++)if(SNL[i].id===id&&SNL[i].ld)return{fm:SNL[i].ld.fm,pts:SNL[i].ld.pts,L:SNL[i].ld.L,hs:SNL[i].hs};return null},
-    pwFace:function(){return PW_FACE},dock:function(){return{on:dockOn(),wide:dockWide(),lv:DK.lv,cat:DK.cat,top:DK.top,mode:PAN.dock,strip:DKEL?[].map.call(DKEL.strip.querySelectorAll(".db"),function(b){return(b.getAttribute("data-tool")||"")+"|"+b.textContent}):[]}},dockSet:function(v){dockSet(v)},dockLevel:function(l,c){dockLevel(l,c)},
+    pwFace:function(){return pwFace()},dock:function(){return{on:dockOn(),wide:dockWide(),lv:DK.lv,cat:DK.cat,top:DK.top,mode:PAN.dock,strip:DKEL?[].map.call(DKEL.strip.querySelectorAll(".db"),function(b){return(b.getAttribute("data-tool")||"")+"|"+b.textContent}):[]}},dockSet:function(v){dockSet(v)},dockLevel:function(l,c){dockLevel(l,c)},
     dkq:function(){var q=DKEL&&DKEL.q;return{on:dkqOn(),cap:DKQ.cap,w:DKQ.w,sep:DKEL?!DKEL.qs.hidden:null,ids:q?[].map.call(q.querySelectorAll(".dq"),function(b){return b.getAttribute("data-q")}):[],act:q?[].map.call(q.querySelectorAll(".dq.on"),function(b){return b.getAttribute("data-q")}):[],rank:DKQ.o.slice(),last:DKQ.l,reg:dkqItems().order.slice(),u:JSON.parse(JSON.stringify(DKQ.u)),sc:JSON.parse(JSON.stringify(DKQ.sc))}},
     dkqUse:function(id,w){dkqUse(id,w);dockSync()},dkqSeed:function(u,o,l){DKQ.u=u||{};DKQ.o=o||[];DKQ.l=l||"";dkqSave();DKQ.dirty=1;dockSync()},dkqReset:function(){dkqReset()},dkqSet:function(v){dkqSet(v)},dkqScore:function(id){return dkqScore(id,Date.now())},dkqLoad:function(){dkqLoad();DKQ.dirty=1;dockSync()},sn:function(){return SNL.map(function(it){return{id:it.id,px:it.s.x,py:it.s.y,bx:it.bx,by:it.by,lx:it.lx,ly:it.ly,r:it.r,hs:it.hs,fl:it.flush?1:0,rot:it.rot,hidden:it.w.e.getAttribute("display")==="none"}})},
     dimAng:function(id){var d=objOf("dim",id);return d?dimAngOf(d):null},
@@ -315,6 +318,7 @@ function boot(){
     dxf:function(u){return buildDXF(measData(),u||"m")},
     csv:function(){return measCSV(measData())},
     zip:function(){return makeZip([{name:"a.txt",data:utf8("hola")},{name:"b.txt",data:utf8("mundo")}])},
+    planZip:function(){return enlZip().then(function(z){return Array.from(z)})},enlace:function(){return enlArma()},
     mac:function(){return MC},
     macCapture:mcCapture,
     macSave:mcSaveNamed,
@@ -324,6 +328,9 @@ function boot(){
     room:mcRoom,
     blank:newBlankPlan,
     selmulti:function(items){selectMulti(items)},
+    lkTodo:function(){lkSoltarTodo()},
+    roomAt:function(x,y){var r=roomAt({x:x,y:y});return r&&r.n},toq:function(){return JSON.stringify(TOQ)+' '+TOOL},
+    lz:{data:function(id){return lzData(symById(id))},calc:function(id){var q=rmInfoOf(id),r=lzCalc(q,lzDe(q),lzCfg(q.r));return{avg:r.avg,min:r.min,ind:r.ind,n:r.n,w:r.w}},nec:function(id,p){var q=rmInfoOf(id),r=lzNecesarias(q,lzPreData(p||lzCfg(q.r).p),lzCfg(q.r),[]);return{n:r.n,nx:r.nx,ny:r.ny,pts:r.pts,avg:r.r.avg}},cfg:function(id){return lzCfg(ambRoom(id))},dlg:lzDlg,ies:lzIES,ff:lzFF,mapa:lzMapaOn,dist:function(d){var x=lzDist(d);return{up:x.up,i0:x.I(0)}}},
     selone:function(kind,id){selectObj({kind:kind,id:id})},
     tabFit:function(id){var o=null;S.syms.forEach(function(q){if(q.id===id)o=q});if(!o)return null;var r=tabFit(o);
       return{sum:r.sum,rows:r.rows,fix:r.fix.map(function(f){return{k:f.k,t:f.t,dx:f.dx,dy:f.dy,ah:f.ah}}),zone:r.geo&&r.geo.z?{fd:r.geo.z.fd,full:r.geo.z.full,wz:r.geo.z.Wz,dz:r.geo.z.Dz}:null}},
@@ -364,6 +371,7 @@ function boot(){
     grCalc:grCalc,grLibre:function(){return grLibre()},grOpen:function(id){grOpen(id)},grDatos:function(i,id){return grDatos(i,id)},
     rmPolys:function(){return rmInfos().filter(function(q){return q.ok}).map(function(q){return{n:q.r.n,p:q.poly}})},selDim:function(id){selectObj({kind:"dim",id:id})},
     endCuenta:function(){return endCuenta()},endBoton:function(){return endBoton()},distribOpen:function(id,k){return distribOpen(id,k)},armOpen:function(o){armOpen(o)},arm:function(){return JSON.parse(JSON.stringify({tipo:ARM.tipo,n:ARM.n,w:ARM.w,l:ARM.l,ops:ARM.ops,pega:ARM.pega,kind:ARM.kind,sel:ARM.sel,muebles:ARM.muebles,edit:ARM.edit&&ARM.edit.id}))},
+    madHoja:function(i){var P=madPaginas();if(!P[i])return P.length;var s=document.createElementNS(NS,"svg"),g=el(s,"g",{});P[i].draw(g);var z=P[i].size();s.setAttribute("viewBox","0 0 "+z[0]+" "+z[1]);s.setAttribute("style","position:fixed;left:0;top:0;width:100vw;background:#fff;z-index:99999");document.body.appendChild(s);return P.length},
     obraBOM:function(){return obraBOM()},obra:function(id){var q=ambList().filter(function(x){return x.r.id===id})[0];if(!q)return null;var P=obraPisoCalc(q),C=obraCieloCalc(q);return{piso:P&&{n:P.n,full:P.T.full,cut:P.T.cut,x:P.T.x,y:P.T.y,cajas:P.cajas,m2:P.m2,pega:P.pega,sisa:P.sisa},cielo:C&&obraCieloFilas(C),casa:obraBlockCasa()}},
     alzOpen:function(wid,sg,it){return alzOpen(wid,sg,it||null)},alzRing:function(){return alzRing()},alzSides:function(id){var s=alzSides(wallOf(id));return{p:{k:s.p.kind,n:s.p.names},m:{k:s.m.kind,n:s.m.names}}},alzPick:alzPick,
     alz:function(){var sc=ALZ.sc;return sc?{wid:ALZ.wid,sg:ALZ.sg,v:ALZ.v,dp:ALZ.dp,m:ALZ.m,sel:ALZ.sel,tg:JSON.parse(JSON.stringify(ALZ.tg)),px:ALZ.px,cam:ALZ.cam?{k:ALZ.cam.k,ox:ALZ.cam.ox,oy:ALZ.cam.oy}:null,L:sc.L,T:sc.T,Hmax:sc.Hmax,Hmin:sc.Hmin,top:sc.top.map(function(q){return[q.x,q.h]}),names:[alzSideName(sc.sides.p,sc.sides.m),alzSideName(sc.sides.m,sc.sides.p)],kinds:[sc.sides.p.kind,sc.sides.m.kind],
@@ -383,7 +391,7 @@ function boot(){
     sdOpen:sdOpenLib,sdNew:sdNew,sdEdit:function(id){SDG.stack=[];sdEditId(id)},sdClose:sdClose,sdX:function(){return SDX},sdInst:sdOpenInst,sdPlan:sdOpenPlanDz,sdGuia:function(){SDG.stack=[];sdGo(function(r){r.appendChild(sdHead("Guía",{back:sdBack}));dzGuiaSheet()})},
     simPut:function(d){var c=simClean(d);return c?simPut(c):null},simGet:function(id){return UD[id]?JSON.parse(JSON.stringify(UD[id])):null},simLib:function(){return JSON.parse(JSON.stringify(SIM.items))},simDel:simDel,simDup:simDup,
     simParse:simParse,simImport:simImport,simJsonOne:simJsonOne,simJsonCol:simJsonCol,simTemplate:simTemplate,simTpl:function(){return SIM_TPL.map(function(t){return t.id})},simPrims:simPrims,simAi:simAiText,simClean:simClean,simPlan:simPlan,simGrupo:simGrupo,obG:function(){return JSON.parse(JSON.stringify(OB_G))},
-    openHojas:openHojas,openFila:openFila,filaParse:filaParse,filaPut:function(t,a){var r=filaPut(t,a);if(r.length)commit();return r},simTplEnsure:simTplEnsure,pipes:function(){return JSON.parse(JSON.stringify(S.pipes||[]))},pipePut:function(k,x1,y1,x2,y2,d,pd){var o=pipeAdd(k,{x:x1,y:y1},{x:x2,y:y2});if(!o)return null;if(d)o.d=d;if(pd!=null)o.pd=pd;pipeClean(o);commit();return o.id},pipeStats:pipeStats,pipeListRows:pipeListRows,pipeText:pipeText,openPipes:openPipes,pipeArm:pipeArm,pipesPDF:function(){var g=document.createElementNS(NS,"g"),r={};TXSINK=[];try{drawPlan(g,false);r.txt=TXSINK.map(function(x){return x.s})}finally{TXSINK=null}PIPE_K.forEach(function(P){r[P.k]=g.querySelectorAll('line[stroke="'+P.c+'"]').length});r.arrows=g.querySelectorAll("polygon").length;return r},pipeKinds:function(){return PIPE_K.map(function(q){return q.k})},pipeSnap:function(x,y,k){return pipeSnap({x:x,y:y},null,null,k)},hid:function(){return HID.map(function(d){return d.id})},biIds:function(){return Object.keys(SIM_BI)},
+    openHojas:openHojas,ejemploCrudo:function(){return CASA_EJEMPLO},openFila:openFila,filaParse:filaParse,filaPut:function(t,a){var r=filaPut(t,a);if(r.length)commit();return r},simTplEnsure:simTplEnsure,pipes:function(){return JSON.parse(JSON.stringify(S.pipes||[]))},pipePut:function(k,x1,y1,x2,y2,d,pd){var o=pipeAdd(k,{x:x1,y:y1},{x:x2,y:y2});if(!o)return null;if(d)o.d=d;if(pd!=null)o.pd=pd;pipeClean(o);commit();return o.id},pipeStats:pipeStats,pipeListRows:pipeListRows,pipeText:pipeText,openPipes:openPipes,pipeArm:pipeArm,pipesPDF:function(){var g=document.createElementNS(NS,"g"),r={};TXSINK=[];try{drawPlan(g,false);r.txt=TXSINK.map(function(x){return x.s})}finally{TXSINK=null}PIPE_K.forEach(function(P){r[P.k]=g.querySelectorAll('line[stroke="'+P.c+'"]').length});r.arrows=g.querySelectorAll("polygon").length;return r},pipeKinds:function(){return PIPE_K.map(function(q){return q.k})},pipeSnap:function(x,y,k){return pipeSnap({x:x,y:y},null,null,k)},hid:function(){return HID.map(function(d){return d.id})},biIds:function(){return Object.keys(SIM_BI)},
     terrInfo:function(){var g=document.createElementNS(NS,"g"),r={};TXSINK=[];try{drawPlan(g,false);r.txt=TXSINK.map(function(x){return x.s})}finally{TXSINK=null}r.paths=g.querySelectorAll('path[stroke="'+TERR_COL+'"]').length;var D=measData();r.dxf=buildDXF(D,"m");r.secs=measSections(D,false).map(function(q){return q.title});r.csv=measSections(D,true).filter(function(q){return q.k==="terr"}).map(function(q){return{head:q.head,rows:q.rows}});r.tabs=measSections(D,true).filter(function(q){return q.k==="tabs"}).map(function(q){return{head:q.head,rows:q.rows}});r.pb=planBox();r.pbs=planBox(0,0,0,true);r.fuera=dibujoFuera();return r},
     dzCalc:dzCalc,dzRun:dzRun,dzClean:dzClean,dzBoxes:dzBoxes,dzvFormas:dzvFormas,dzFoot:dzFoot,dzAsym:dzAsym,simDynSym:simDynSym,dzSideSeg:dzSideSeg,dzvPanel:dzvPanel,dzvDraw:dzvDraw,dzvIso:dzvIso,dzvFrAuto:dzvFrAuto,dzGeoUp:dzGeoUp,dzRunOf:dzRunOf,matList:matList,matGet:matGet,matSet:matSet,matAdd:matAdd,matDel:matDel,matUndo:matUndo,matCn:matCn,matCnSet:matCnSet,matCnReset:matCnReset,matHwSet:matHwSet,matHwPrice:matHwPrice,matHwStore:matHwStore,matHwStoreOwn:matHwStoreOwn,matHwSetStore:matHwSetStore,matTiendas:matTiendas,dzBuyStores:dzBuyStores,matResetAll:matResetAll,matEdited:matEdited,matExport:matExport,matImport:matImport,matQ:matQ,matRoleParam:matRoleParam,matMt:matMt,matBoard:matBoard,matFilt:matFilt,matOpen:matOpen,matPick:matPick,dzBuy:dzBuy,dzBuyTxt:dzBuyTxt,dzCnE:dzCnE,dzCantoLeg:dzCantoLeg,dzBandTxt:dzBandTxt,matE:matE,matSpec:matSpec,matInch:matInch,matEParse:matEParse,matEiLabel:matEiLabel,dzPriceTxt:dzPriceTxt,dzOvRole:dzOvRole,dzOvPiece:dzOvPiece,dzRoleFor:dzRoleFor,dzLinkRole:dzLinkRole,dzvHoja:dzvHoja,dzvLay:dzvLay,dzvPiezas:dzvPiezas,dzvCell:dzvCell,dzvMue:dzvMue,dzvPaginas:dzvPaginas,dzvPagina:dzvPagina,dzTn:dzTn,dzTnRows:dzTnRows,dzTnTal:dzTnTal,dzUnion:dzUnion,dzUnionSet:dzUnionSet,dzvRedrawAll:dzvRedrawAll,dzTornOn:dzTornOn,dzTornSet:dzTornSet,simCuerpo:simCuerpo,simCats:function(){return SIM_CATS.slice()},simTplCat:function(){var o={};SIM_TPL.forEach(function(t){o[t.id]=t.cat||SIM_CAT[t.id]||"Otros"});return o},simTplFull:function(id){var t=null;SIM_TPL.forEach(function(x){if(x.id===id)t=x});return t?{id:t.id,n:t.n,ancho:t.ancho,fondo:t.fondo,alto:t.alto,col:!!t.col,dz:t.dz()}:null},dzpBuild:dzpBuild,dzpSrc:dzpSrc,dzpBlob:dzpBlob,dzpPrint:dzpPrint,dzCanto:dzCanto,dzBis:dzBis,dzRun:dzRun,dzClean:dzClean,dzGroups:dzGroups,dzPack:dzPack,dzCsv:dzCsv,dzText:dzText,dzOptText:dzOptText,dzParse:dzParse,dzFmt:dzFmt,dzUnit:dzUnit,dzUnitSet:dzUnitSet,dzKerf:dzKerf,dzKerfSet:dzKerfSet,dzTrim:dzTrim,dzTrimSet:dzTrimSet,dzPlaced:function(){return dzPlacedAll().map(function(a){return{id:a.o.id,t:a.o.t,lab:a.lab}})},dzOf:function(id){var o=dzObjById(id),ud=o&&UD[o.t];return ud&&ud.despiece?dzRunOf(o,ud):null},dzAll:function(){return dzPlacedAll().map(function(a){var r=dzRunOf(a.o,a.ud,a.ppm);return{id:a.o.id,t:a.o.t,lab:a.lab,sheet:a.sheet,errs:r&&r.errs?r.errs.slice():["sin resultado"],pieces:r&&r.rows?r.rows.length:0}})},dynOf:function(id){var o=dzObjById(id),ud=o&&UD[o.t],r=ud&&ud.despiece?simDynSym(o,ud):null;return r?JSON.parse(JSON.stringify({base:r.base,formas:r.formas})):null},guia:function(){return DZ_GUIA}
   };
