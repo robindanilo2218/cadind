@@ -53,7 +53,58 @@ function murInsp(box,o){
 }
 
 /* ---------- «Nave» ---------- */
-var NAVE={n:"Nave",w:30,l:60,h:8,sep:6,int:0,lados:["bajo","bajo","bajo","bajo"],hb:1.5};
+var NAVE={n:"Nave",w:30,l:60,h:8,sep:6,int:0,lados:["bajo","bajo","bajo","bajo"],hb:1.5,techo:"2",pega:""};
+var NAVE_P=.2;                                           // pendiente del techo de dos aguas
+/* cada módulo lleva su propio techo a dos aguas, con la cumbrera a lo largo */
+function naveTecha(r,w,l,h){if(!r)return;r.ht=h;r.tk=2;r.hb=Math.round((h+NAVE_P*Math.min(w,l)/2)*100)/100;if(l>w)r.td=1;else delete r.td}
+/* la nave que ya está en esta hoja y su pared del lado donde se va a pegar otro módulo: "d" derecha, "a" abajo */
+function naveLado(lado){
+  var bb={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};if(!S.walls.length)return null;
+  S.walls.forEach(function(w){[S.nodes[w.a],S.nodes[w.b]].forEach(function(p){bb.x0=Math.min(bb.x0,p.x);bb.y0=Math.min(bb.y0,p.y);bb.x1=Math.max(bb.x1,p.x);bb.y1=Math.max(bb.y1,p.y)})});
+  var d=lado==="d",ig=function(a,b){return Math.abs(a-b)<1};
+  var q=S.walls.filter(function(w){var a=S.nodes[w.a],b=S.nodes[w.b];
+    return d?ig(a.x,bb.x1)&&ig(b.x,bb.x1):ig(a.y,bb.y1)&&ig(b.y,bb.y1)});
+  var suma=0;q.forEach(function(w){var a=S.nodes[w.a],b=S.nodes[w.b];suma+=d?Math.abs(a.y-b.y):Math.abs(a.x-b.x)});   // puede ser de varios módulos seguidos
+  return q.length&&ig(suma,d?bb.y1-bb.y0:bb.x1-bb.x0)?{bb:bb,ws:q}:null;
+}
+/* otro módulo pegado: comparte la pared (queda abierta) y sus columnas */
+function navePega(o){
+  var L=naveLado(o.pega);if(!L)return{ok:false,msg:"En esta hoja no hay una nave con ese lado entero. Abre la hoja de la nave."};
+  var d=o.pega==="d",ppm=S.ppm,e=cotaHalf(),bb=L.bb,largo=((d?bb.y1-bb.y0:bb.x1-bb.x0)-2*e)/ppm,w=d?o.w:largo,l=d?largo:o.l;
+  var x0=d?bb.x1-0:bb.x0,y0=d?bb.y0:bb.y1,nx1=x0+w*ppm+2*e,ny1=y0+l*ppm+2*e,pw=Math.ceil(Math.max(PW,nx1+90)),ph=Math.ceil(Math.max(PH,ny1+90+LEG_H));
+  if(pw>3700||ph>3700)return{ok:false,msg:"Ya no cabe en el papel. Usa una escala más chica y vuelve a probar."};
+  if(pw>PW||ph>PH)sheetApply(pw,ph);
+  showTab("plan");dropSel();
+  var antes={};Object.keys(S.nodes).forEach(function(k){antes[k]=1});
+  var B=mcRoomBuild(r1(x0),r1(y0),w,l,e,[],{name:o.n,ht:o.h},false),out=B.out,nuevas=out.filter(function(q){return q.kind==="wall"}).map(function(q){return wallOf(q.id)});
+  nuevas.forEach(function(q,i){murPon(q,o.lados[i]);if(o.lados[i]==="bajo"&&o.hb!==MUR_HB)q.hb=o.hb});
+  /* las esquinas que caen sobre las que ya había son las mismas, y la pared común queda una sola y abierta */
+  var igual={};
+  Object.keys(S.nodes).forEach(function(k){if(antes[k])return;var p=S.nodes[k];Object.keys(antes).some(function(j){var q=S.nodes[j];if(Math.abs(p.x-q.x)<1.5&&Math.abs(p.y-q.y)<1.5){igual[k]=j;return true}return false})});
+  nuevas.forEach(function(q){if(igual[q.a])q.a=igual[q.a];if(igual[q.b])q.b=igual[q.b]});
+  Object.keys(igual).forEach(function(k){delete S.nodes[k]});
+  var com=nuevas[d?3:0];                                  // su pared izquierda o de arriba: ya está la de la nave
+  S.walls.splice(S.walls.indexOf(com),1);out=out.filter(function(q){return q.id!==com.id});L.ws.forEach(function(w){murPon(w,"abi")});
+  if(o.techo==="2")naveTecha(B.rm,w,l,o.h);
+  naveColumnas(o,x0,y0,w,l,e,out);
+  commit();render();fitBox(planBox(),40);
+  mcShowPlaced(out,"Módulo de "+lenNumM(w)+" × "+lenNumM(l)+unSuf()+" pegado a la nave: comparten columnas.");
+  return{ok:true,col:out.filter(function(q){return q.kind==="obj"}).length};
+}
+/* columnas en la orilla y, si se piden, en filas por dentro; donde ya hay una no se pone otra */
+function naveColumnas(o,x0,y0,w,l,e,out){
+  if(!(o.sep>0))return;
+  var ppm=S.ppm,nx=Math.max(1,Math.round(w/o.sep)),ny=Math.max(1,Math.round(l/o.sep)),largo=l>=w,P=[],g=newId("g"),i,j,f=o.int||0;
+  if(largo){for(j=0;j<=ny;j++){P.push([0,j/ny],[1,j/ny]);for(i=1;i<=f;i++)P.push([i/(f+1),j/ny])}}
+  else for(i=0;i<=nx;i++){P.push([i/nx,0],[i/nx,1]);for(j=1;j<=f;j++)P.push([i/nx,j/(f+1)])}
+  if(!S.objs)S.objs=[];
+  var lado=r1(Math.max(5,.35*ppm)),ya=S.objs.filter(function(q){return q.t==="m:columna"});
+  P.forEach(function(p){
+    var c={id:newId("o"),t:"m:columna",x:r1(x0+e+p[0]*w*ppm),y:r1(y0+e+p[1]*l*ppm),w:lado,h:lado,ht:clamp(o.h,.5,12),g:g};
+    if(ya.some(function(q){return Math.hypot(q.x-c.x,q.y-c.y)<Math.max(lado,3*e)}))return;
+    S.objs.push(c);out.push({kind:"obj",id:c.id});
+  });
+}
 /* la escala redonda y el papel para que quepa; primero el papel de ahora */
 function naveCabe(w,l,pw,ph){
   var E=[50,75,100,125,200,250,300,400,500,750,1000],i;
@@ -61,6 +112,7 @@ function naveCabe(w,l,pw,ph){
   return 0;
 }
 function navePon(o){
+  if(o.pega)return navePega(o);
   var vacia=Object.keys(S.nodes).length===0&&!S.syms.length&&!(S.objs||[]).length&&!(S.esq||[]).length,ppm=S.ppm,N=0;
   if(vacia||o.w*ppm>PW-170||o.l*ppm>PH-190){
     var pw=Math.max(PW,PH),ph=Math.min(PW,PH);if(o.l>o.w){var t=pw;pw=ph;ph=t}
@@ -81,14 +133,8 @@ function navePon(o){
   x0=r1(x0);y0=r1(y0);
   var B=mcRoomBuild(x0,y0,o.w,o.l,e,[],{name:o.n,ht:o.h},false),out=B.out;
   B.out.filter(function(q){return q.kind==="wall"}).forEach(function(q,i){var w=wallOf(q.id);murPon(w,o.lados[i]);if(o.lados[i]==="bajo"&&o.hb!==MUR_HB)w.hb=o.hb});
-  /* columnas: en la orilla y, si se piden, en filas por dentro */
-  if(o.sep>0){
-    var nx=Math.max(1,Math.round(o.w/o.sep)),ny=Math.max(1,Math.round(o.l/o.sep)),largo=o.l>=o.w,P=[],g=newId("g"),i,j,f=o.int||0;
-    if(largo){for(j=0;j<=ny;j++){P.push([0,j/ny],[1,j/ny]);for(i=1;i<=f;i++)P.push([i/(f+1),j/ny])}}
-    else for(i=0;i<=nx;i++){P.push([i/nx,0],[i/nx,1]);for(j=1;j<=f;j++)P.push([i/nx,j/(f+1)])}
-    if(!S.objs)S.objs=[];
-    P.forEach(function(p){var c={id:newId("o"),t:"m:columna",x:r1(x0+e+p[0]*o.w*ppm),y:r1(y0+e+p[1]*o.l*ppm),w:r1(Math.max(5,.35*ppm)),h:r1(Math.max(5,.35*ppm)),ht:clamp(o.h,.5,12),g:g};S.objs.push(c);out.push({kind:"obj",id:c.id})});
-  }
+  if(o.techo==="2")naveTecha(B.rm,o.w,o.l,o.h);
+  naveColumnas(o,x0,y0,o.w,o.l,e,out);
   commit();if(N){render();fitBox(planBox(),40)}
   mcShowPlaced(out,"«"+(o.n||"Nave")+"» de "+lenNumM(o.w)+" × "+lenNumM(o.l)+unSuf()+(N?" a escala 1:"+N:"")+". Toca un lado para cambiarlo.");
   return{ok:true,N:N,col:out.filter(function(q){return q.kind==="obj"}).length};
@@ -101,7 +147,11 @@ function naveOpen(){
   ["Arriba","Derecha","Abajo","Izquierda"].forEach(function(t,i){indSel(lad,t,MUR_T.slice(0,4),C.lados[i],function(v){C.lados[i]=v})});
   Array.prototype.forEach.call(lad.querySelectorAll("select"),function(s){s.style.minWidth="200px"});
   var fil=h("div",{class:"acts l"});indSel(fil,"Filas de columnas por dentro",[["0","Ninguna"],["1","1"],["2","2"],["3","3"],["4","4"]],String(C.int),function(v){C.int=+v});
-  d.appendChild(h("div",{class:"box"},[h("h3",{text:"Nave industrial"}),
+  var peg=h("div",{class:"acts l"});
+  if(!S.walls.length)C.pega="";
+  else indSel(peg,"Pegar a la nave de esta hoja",[["","No, aparte"],["d","A la derecha"],["a","Abajo"]],C.pega,function(v){C.pega=v});
+  var tch=h("div",{class:"acts l"});indSel(tch,"Techo",[["2","Dos aguas"],["","Losa"]],C.techo,function(v){C.techo=v});
+  d.appendChild(h("div",{class:"box"},[h("h3",{text:"Nave industrial"}),peg,tch,
     h("div",{class:"acts l"},[h("label",{class:"f"},["Nombre",nom])]),
     h("div",{class:"acts l"},[campo("Ancho","w"),campo("Largo","l"),campo("Alto","h")]),
     h("div",{class:"sec",text:"De qué es cada lado"}),lad,

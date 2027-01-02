@@ -649,6 +649,7 @@ function ejGranja(casa){
     S.hojas.push(hj);swapTo(S,S.hojas.length-1);syncSheet();
     var P=[[0,0],[16,0],[16,10],[0,10]].map(function(q){var id=newId("n");S.nodes[id]={x:r1(x0+q[0]*ppm),y:r1(y0+q[1]*ppm)};return id});
     P.forEach(function(a,i){var q={id:newId("w"),a:a,b:P[(i+1)%4]};S.walls.push(q);murPon(q,"lam")});
+    var nr={id:newId("r"),n:"Granja",x:r1(x0+8*ppm),y:r1(y0+5*ppm)};naveTecha(nr,16,10,4);S.rooms=[nr];
     S.txts=[{id:newId("t"),x:x0,y:90,s:"Granja",sz:40,an:"start",col:"ink",hand:1,rot:0,ch:1,ul:1,jit:.4},
       {id:newId("t"),x:x0,y:126,s:"Toca una máquina para ver su diagrama, su gabinete y su mantenimiento",sz:15,an:"start",col:"ink",hand:0,rot:0,ch:1,ul:0,jit:.5}];
     S.objs=EJ_GRANJA.map(function(m){return{id:newId("o"),t:MAQ_T,x:r1(x0+m.x*ppm),y:r1(y0+m.y*ppm),w:r1(m.l*ppm),h:r1(m.w*ppm),n:m.am}});

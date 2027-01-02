@@ -55,4 +55,21 @@ with sync_playwright() as p:
     ok('sin errores de JavaScript', not err, err)
     e.close()
 print('== t_nave  FAIL=%d' % bad)
+
+# módulos pegados: comparten la pared (abierta) y las columnas, cada uno con su techo a dos aguas
+with sync_playwright() as p:
+    e=Ed(p,mobile=False,w=1280,h=900,full=True,croquis=True).open(1500); pg=e.pg
+    base="{n:'%s',w:10,l:20,h:5,sep:5,int:0,lados:['lam','lam','lam','lam'],hb:1.5,techo:'2',pega:'%s'}"
+    pg.evaluate("window.__plano.nave.pon(%s)"%(base%('Uno',''))); a=e.S()
+    col=lambda s:[(round(o['x']),round(o['y'])) for o in s['objs'] if o['t']=='m:columna']
+    r=pg.evaluate("window.__plano.nave.pon(%s)"%(base%('Dos','d'))); b=e.S()
+    r2=pg.evaluate("window.__plano.nave.pon(%s)"%(base%('Tres','a'))); c=e.S()
+    assert r['ok'] and len(b['walls'])==7 and len(b['nodes'])==6, (r,len(b['walls']),len(b['nodes']))
+    assert [w.get('mat') for w in b['walls']].count('abi')==1
+    assert len(col(a))==10 and len(col(b))==15 and len(set(col(b)))==15, (len(col(a)),len(col(b)))
+    assert [(q['n'],q.get('tk')) for q in b['rooms']]==[('Uno',2),('Dos',2)]
+    assert r2['ok'] and len(c['rooms'])==3 and [w.get('mat') for w in c['walls']].count('abi')==3 and len(set(col(c)))==len(col(c)), r2
+    assert not e.errs, e.errs
+    print('PASS módulos de nave')
+
 sys.exit(1 if bad else 0)

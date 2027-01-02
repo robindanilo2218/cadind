@@ -194,7 +194,8 @@ function esqAny(){return!!(S&&S.esq&&S.esq.length)}
 function esqFuera(L){
   var c=L.filter(function(v){return!(v.esq&&v.esq.length&&!(v.walls||[]).length&&!(v.rooms||[]).length)});
   /* una planta de máquinas sin cuartos tampoco es un piso, si el plano ya tiene pisos con cuartos */
-  if(c.some(function(v){return(v.rooms||[]).length}))c=c.filter(function(v){return(v.rooms||[]).length||!(v.objs||[]).some(function(o){return o.t===MAQ_T})});
+  var maq=function(v){return(v.objs||[]).some(function(o){return o.t===MAQ_T})};
+  if(c.some(function(v){return(v.rooms||[]).length&&!maq(v)}))c=c.filter(function(v){return!maq(v)});
   return c.length?c:L;
 }
 function drawEsq(g,lista){

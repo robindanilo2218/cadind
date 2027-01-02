@@ -326,6 +326,10 @@ function casaCarasTecho(D){
     if(r.tk>=2){if(r.tk===3||r.td===1)xs=[b.x0,(b.x0+b.x1)/2,b.x1];if(r.tk===3||r.td!==1)ys=[b.y0,(b.y0+b.y1)/2,b.y1]}
     for(j=0;j+1<ys.length;j++)for(i=0;i+1<xs.length;i++)
       cara([[xs[i],ys[j]],[xs[i+1],ys[j]],[xs[i+1],ys[j+1]],[xs[i],ys[j+1]]].map(function(q){return[q[0],q[1],casaZCuarto(r,q[0],q[1])-n.ht]}),r.tk?CASA_C.techo:"#d9dce6",r.tk?CASA_C.techoF:CASA_C.filo);
+    if(r.tk===2){   // la punta triangular del techo a dos aguas: la de adelante o la de la derecha, que son las que se ven
+      var al=casaZCuarto(r,b.x0,b.y0)-n.ht,cu=Math.max(r.ht,r.hb)-n.ht,mx=(b.x0+b.x1)/2,my=(b.y0+b.y1)/2;
+      cara(r.td===1?[[b.x0,b.y1,al],[mx,b.y1,cu],[b.x1,b.y1,al]]:[[b.x1,b.y1,al],[b.x1,my,cu],[b.x1,b.y0,al]],CASA_C.cara,CASA_C.filo);
+    }
   }
   if(R.f==="r"){n.rooms.filter(function(r){return!r.ex}).sort(orden).forEach(cuarto);return out}
   /* los de aparte que quedan al fondo se pintan antes que el corrido; los de adelante, después */
