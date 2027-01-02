@@ -82,6 +82,7 @@ function bqItems(){
   a("Simular el diagrama","probar accionar marcha paro motor gira funcionamiento",function(){simiAbre()});
   a("Mantenimiento de máquinas","revision historial cambio falla plan preventivo fecha",function(){gabVer("mant")});
   a("Causas de fallo de los aparatos","averia problema no arranca",function(){gabVer("fallas")});
+  a("Máquina en la planta","bloque maquina corrugadora imprenta equipo planta nave",function(){maqBloqueOpen()});
   a("Documentos por ambiente","pdf gabinete materiales borneras ambiente maquina",function(){ambiDocs()});
   a("Borneras","bornes terminales campo regleta clemas",function(){gabVer("bornes")});
   a("Numerar cables","numero etiqueta alambre",function(){gabNumera()});

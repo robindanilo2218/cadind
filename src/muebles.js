@@ -331,13 +331,14 @@ function objInsp(box,o){
   var nm=h("input",{type:"text",class:"wide","aria-label":"Nombre de la pieza",placeholder:"Nombre: "+obT(o.t).n,maxlength:24});
   nm.value=o.n||"";
   nm.addEventListener("input",function(){var c=selObj();if(c){var v=nm.value.trim().slice(0,24);if(v)c.n=v;else delete c.n;schedule()}});
-  nm.addEventListener("change",function(){commit()});
+  var antes=o.n;nm.addEventListener("change",function(){var c=selObj();if(c&&c.t===MAQ_T){if(!c.n)c.n=antes||maqNombre("Máquina");maqRenombra(antes,c.n);antes=c.n}commit();if(c&&c.t===MAQ_T)renderInsp()});
   nm.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();nm.blur()}});
   box.appendChild(nm);
-  inspRefs.ow=mkNum(fmtM(o.w),function(n){var c=selObj();if(!c)return;c.w=r1(clamp(n*S.ppm,5,3000));commit()},(gra?"Largo de la escalera en ":"Ancho en ")+unName(),"len");
-  inspRefs.oh=mkNum(fmtM(o.h),function(n){var c=selObj();if(!c)return;c.h=r1(clamp(n*S.ppm,5,3000));commit()},(gra?"Ancho de la escalera en ":"Largo en ")+unName(),"len");
-  box.appendChild(h("label",{class:"f"},[(gra?"Largo ("+unAb()+")":"Ancho ("+unAb()+")"),inspRefs.ow]));
-  box.appendChild(h("label",{class:"f"},[(gra?"Ancho ("+unAb()+")":"Largo ("+unAb()+")"),inspRefs.oh]));
+  if(o.t===MAQ_T)maqInsp(box,o);
+  inspRefs.ow=mkNum(fmtM(o.w),function(n){var c=selObj();if(!c)return;c.w=r1(clamp(n*S.ppm,5,4000));commit()},(gra?"Largo de la escalera en ":(o.t===MAQ_T?"Largo en ":"Ancho en "))+unName(),"len");
+  inspRefs.oh=mkNum(fmtM(o.h),function(n){var c=selObj();if(!c)return;c.h=r1(clamp(n*S.ppm,5,4000));commit()},(gra?"Ancho de la escalera en ":(o.t===MAQ_T?"Ancho en ":"Largo en "))+unName(),"len");
+  box.appendChild(h("label",{class:"f"},[(gra||o.t===MAQ_T?"Largo ("+unAb()+")":"Ancho ("+unAb()+")"),inspRefs.ow]));
+  box.appendChild(h("label",{class:"f"},[(gra||o.t===MAQ_T?"Ancho ("+unAb()+")":"Largo ("+unAb()+")"),inspRefs.oh]));
   simInsp(box,o);
   if(gra){
     inspRefs.ons=obNumIn(String(obSteps(o)),function(n){var c=selObj();if(c){c.ns=clamp(Math.round(n),2,60);commit()}},"Número de escalones");

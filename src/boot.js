@@ -337,6 +337,7 @@ function boot(){
     maqAbrir:function(t,ids,auto){var r=maqParse(typeof t==="string"?t:JSON.stringify(t));if(r.err)return{ok:0,err:r.err};var c=maqCandidatas(r.M,!!auto),sel2=ids?c.filter(function(p){return ids.indexOf(p.id)>=0}):c.slice(0,ESQ_HOJAS_MAX);if(!sel2.length)return{ok:0,err:"sin hojas"};var st=maqEstado(r.M,sel2);replacePlan(st,"máquina","todo");return{ok:1,hojas:sel2.length,candidatas:c.length}},
     maqPlanos:function(){return JSON.parse(JSON.stringify(maqPlanos()))},maqMezclar:function(M){return maqMezclar(typeof M==="string"?JSON.parse(M):M,maqPlanos())},maqSoloHojas:function(){return maqSoloHojas(maqPlanos())},
     nave:{pon:navePon,abre:naveOpen,partes:function(id,h){return murPartes(wallOf(id),h)}},
+    maq:{pon:maqBloquePon,abre:maqBloqueOpen,bloques:maqBloques},
     simi:{abre:simiAbre,toca:simiToca,r:function(){var r=SIMI.r;return r&&{mot:r.mot,on:Object.keys(r.on),corto:r.corto,vibra:r.vibra}},reset:function(){simiReset();simiCalc();simiPinta()}},
     mant:{lista:function(am){return mantLista(am).map(function(q){return Object.assign({n:q.o.n,q:q.o.q,id:q.o.e&&q.o.e.id},q.p)})},abre:mantAbre,docs:ambiDocs,hojas:ambiHojas,todos:gabTodos},
     gab:{pon:function(id,o){return gabPon(id,o||{})},ver:gabVer,arma:function(am){return JSON.parse(JSON.stringify(gabArma(am)))},lista:gabMateriales,bornes:gabBorneLista,numera:gabNumera,granja:gabGranjaPlano,open:gabOpen,redes:function(){return gabRedes(S.esq).map(function(r){return r.length})}},

@@ -108,7 +108,7 @@ function mantAbre(id){
 /* ---------- ambientes ---------- */
 function ambiHoja(){var m=indMarco();return m&&m.am||""}
 function ambiUsados(){var o=[];hojaViews().forEach(function(v){var m=indMarco(v.esq);if(m&&m.am&&o.indexOf(m.am)<0)o.push(m.am)});return o}
-function ambiLista(){var o=ambiUsados();hojaViews().forEach(function(v){(v.rooms||[]).forEach(function(r){if(r.n&&o.indexOf(r.n)<0)o.push(r.n)})});return o}
+function ambiLista(){var o=ambiUsados();hojaViews().forEach(function(v){(v.rooms||[]).forEach(function(r){if(r.n&&o.indexOf(r.n)<0)o.push(r.n)})});maqBloques().forEach(function(b){if(o.indexOf(b.n)<0)o.push(b.n)});return o}
 function ambiCampo(val){
   var dl=$("ambiDL");if(!dl){dl=h("datalist",{id:"ambiDL"});document.body.appendChild(dl)}
   dl.textContent="";ambiLista().slice(0,200).forEach(function(n){dl.appendChild(h("option",{value:n}))});
@@ -129,6 +129,7 @@ function ambiDocs(am){
     if(!indTodos().some(function(q){return!am||q.am===am})){say("No hay símbolos todavía.",true);return}
     gabTodos(am);ptGuardar(ambiSrc(am),say);
   },"Diagramas, gabinete, materiales, borneras, mantenimiento y causas de fallo en un PDF")]));
+  if(am&&maqBloques().some(function(b){return b.n===am}))cont.push(h("div",{class:"acts l"},[mkBtn("Ver en la planta","",function(){maqEnPlanta(am)},"Ir al bloque de «"+am+"»")]));
   cont.push(h("div",{class:"acts l"},[mkTog("Bornes en el diagrama",!(S.par&&S.par.bo===0),function(){if(!S.par)S.par={};if(S.par.bo===0)delete S.par.bo;else S.par.bo=0;commit();render();ambiDocs(am)},"Dibujar en cada cable de campo el borne por donde pasa")]));
   if(m&&!m.v){
     var i=ambiCampo(m.am);i.addEventListener("change",function(){var v=i.value.trim();if(v)m.am=v.slice(0,30);else delete m.am;commit();ambiDocs(m.am||"")});

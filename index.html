@@ -3744,13 +3744,14 @@ function objInsp(box,o){
   var nm=h("input",{type:"text",class:"wide","aria-label":"Nombre de la pieza",placeholder:"Nombre: "+obT(o.t).n,maxlength:24});
   nm.value=o.n||"";
   nm.addEventListener("input",function(){var c=selObj();if(c){var v=nm.value.trim().slice(0,24);if(v)c.n=v;else delete c.n;schedule()}});
-  nm.addEventListener("change",function(){commit()});
+  var antes=o.n;nm.addEventListener("change",function(){var c=selObj();if(c&&c.t===MAQ_T){if(!c.n)c.n=antes||maqNombre("Máquina");maqRenombra(antes,c.n);antes=c.n}commit();if(c&&c.t===MAQ_T)renderInsp()});
   nm.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();nm.blur()}});
   box.appendChild(nm);
-  inspRefs.ow=mkNum(fmtM(o.w),function(n){var c=selObj();if(!c)return;c.w=r1(clamp(n*S.ppm,5,3000));commit()},(gra?"Largo de la escalera en ":"Ancho en ")+unName(),"len");
-  inspRefs.oh=mkNum(fmtM(o.h),function(n){var c=selObj();if(!c)return;c.h=r1(clamp(n*S.ppm,5,3000));commit()},(gra?"Ancho de la escalera en ":"Largo en ")+unName(),"len");
-  box.appendChild(h("label",{class:"f"},[(gra?"Largo ("+unAb()+")":"Ancho ("+unAb()+")"),inspRefs.ow]));
-  box.appendChild(h("label",{class:"f"},[(gra?"Ancho ("+unAb()+")":"Largo ("+unAb()+")"),inspRefs.oh]));
+  if(o.t===MAQ_T)maqInsp(box,o);
+  inspRefs.ow=mkNum(fmtM(o.w),function(n){var c=selObj();if(!c)return;c.w=r1(clamp(n*S.ppm,5,4000));commit()},(gra?"Largo de la escalera en ":(o.t===MAQ_T?"Largo en ":"Ancho en "))+unName(),"len");
+  inspRefs.oh=mkNum(fmtM(o.h),function(n){var c=selObj();if(!c)return;c.h=r1(clamp(n*S.ppm,5,4000));commit()},(gra?"Ancho de la escalera en ":(o.t===MAQ_T?"Ancho en ":"Largo en "))+unName(),"len");
+  box.appendChild(h("label",{class:"f"},[(gra||o.t===MAQ_T?"Largo ("+unAb()+")":"Ancho ("+unAb()+")"),inspRefs.ow]));
+  box.appendChild(h("label",{class:"f"},[(gra||o.t===MAQ_T?"Ancho ("+unAb()+")":"Largo ("+unAb()+")"),inspRefs.oh]));
   simInsp(box,o);
   if(gra){
     inspRefs.ons=obNumIn(String(obSteps(o)),function(n){var c=selObj();if(c){c.ns=clamp(Math.round(n),2,60);commit()}},"Número de escalones");
@@ -18288,7 +18289,7 @@ function mantAbre(id){
 /* ---------- ambientes ---------- */
 function ambiHoja(){var m=indMarco();return m&&m.am||""}
 function ambiUsados(){var o=[];hojaViews().forEach(function(v){var m=indMarco(v.esq);if(m&&m.am&&o.indexOf(m.am)<0)o.push(m.am)});return o}
-function ambiLista(){var o=ambiUsados();hojaViews().forEach(function(v){(v.rooms||[]).forEach(function(r){if(r.n&&o.indexOf(r.n)<0)o.push(r.n)})});return o}
+function ambiLista(){var o=ambiUsados();hojaViews().forEach(function(v){(v.rooms||[]).forEach(function(r){if(r.n&&o.indexOf(r.n)<0)o.push(r.n)})});maqBloques().forEach(function(b){if(o.indexOf(b.n)<0)o.push(b.n)});return o}
 function ambiCampo(val){
   var dl=$("ambiDL");if(!dl){dl=h("datalist",{id:"ambiDL"});document.body.appendChild(dl)}
   dl.textContent="";ambiLista().slice(0,200).forEach(function(n){dl.appendChild(h("option",{value:n}))});
@@ -18309,6 +18310,7 @@ function ambiDocs(am){
     if(!indTodos().some(function(q){return!am||q.am===am})){say("No hay símbolos todavía.",true);return}
     gabTodos(am);ptGuardar(ambiSrc(am),say);
   },"Diagramas, gabinete, materiales, borneras, mantenimiento y causas de fallo en un PDF")]));
+  if(am&&maqBloques().some(function(b){return b.n===am}))cont.push(h("div",{class:"acts l"},[mkBtn("Ver en la planta","",function(){maqEnPlanta(am)},"Ir al bloque de «"+am+"»")]));
   cont.push(h("div",{class:"acts l"},[mkTog("Bornes en el diagrama",!(S.par&&S.par.bo===0),function(){if(!S.par)S.par={};if(S.par.bo===0)delete S.par.bo;else S.par.bo=0;commit();render();ambiDocs(am)},"Dibujar en cada cable de campo el borne por donde pasa")]));
   if(m&&!m.v){
     var i=ambiCampo(m.am);i.addEventListener("change",function(){var v=i.value.trim();if(v)m.am=v.slice(0,30);else delete m.am;commit();ambiDocs(m.am||"")});
@@ -18433,6 +18435,88 @@ function naveOpen(){
       if(!(C.hb>=.2&&C.hb<=6)){msg.textContent="El block bajo va de "+lenTextM(.2)+" a "+lenTextM(6)+".";return}
       var r=navePon(C);if(r.ok)d.hidden=true;else msg.textContent=r.msg;
     })])]));
+  d.hidden=false;
+}
+
+/* ================= MÁQUINAS EN EL PLANO DE LA PLANTA =================
+   Un bloque con el largo y el ancho reales de la máquina. Su nombre es también su «ambiente»: las hojas de esquema
+   con ese ambiente son las de esa máquina, y de ellas salen su gabinete, su mantenimiento y sus documentos.
+   No guarda nada nuevo: es un mueble más (tipo «m:maquina») y el ambiente de cada hoja ya se guardaba. */
+var MAQ_T="m:maquina",MAQB={l:12,w:3};
+mbcDef(MAQ_T,"Máquina",6,2,1.8,{lab:"Máquina",sp:{},lleno:.1,sin:"maquina corrugadora imprenta troqueladora pegadora caldera compresor equipo industrial planta",
+  d:function(q){var a=q.fx(.15),b=q.fy(.15);if(a<.4&&b<.4)q.r(a,b,1-a,1-b,.7)},
+  m:function(M){M.B(0,1,0,1,0,.65,"c");M.B(.08,.92,.15,.85,.65,1,"s")}});
+OB_G.push(["Planta industrial",[MAQ_T]]);
+function maqBloques(){var o=[];hojaViews().forEach(function(v){(v.objs||[]).forEach(function(b){if(b.t===MAQ_T&&b.n)o.push({n:b.n,i:v.i,id:b.id})})});return o}
+function maqNombre(base){var u={},n=1;ambiLista().forEach(function(q){u[q.toLowerCase()]=1});while(u[(base+" "+n).toLowerCase()])n++;return base+" "+n}
+function maqDiagramas(am){return hojaViews().filter(function(v){var m=indMarco(v.esq);return m&&!m.v&&m.am===am})}
+function maqHaySimbolos(am){return indTodos().some(function(q){return q.am===am})}
+/* al cambiarle el nombre, se van con ella sus hojas (salvo que otro bloque siga con el nombre de antes: eso es una copia) */
+function maqRenombra(antes,ahora){
+  if(!antes||!ahora||antes===ahora||maqBloques().some(function(b){return b.n===antes}))return;
+  hojaViews().forEach(function(v){
+    var m=indMarco(v.esq);if(!m||m.am!==antes)return;
+    m.am=ahora;
+    var q=S.hojas&&S.hojas[v.i];if(q&&q.n.indexOf(antes+" · ")===0)q.n=(ahora+q.n.slice(antes.length)).slice(0,40);
+  });
+}
+function maqDiagrama(am){
+  var H=maqDiagramas(am);$("dlg").hidden=true;showTab("plan");
+  if(H.length){if(!H[0].act)goHoja(H[0].i);toast("Diagrama de «"+am+"»");return}
+  indHojaNueva();indMarco().am=am;S.hojas[S.cur].n=(am+" · Diagrama").slice(0,40);commit();render();
+  toast("Hoja nueva para «"+am+"»: pon sus circuitos o sus símbolos");gabOpen();
+}
+function maqVer(v,am){
+  if(!maqHaySimbolos(am)){toast("«"+am+"» todavía no tiene diagrama","Hacerlo",function(){maqDiagrama(am)});return}
+  gabVer(v,am);
+}
+function maqEnPlanta(am){
+  var b=maqBloques().filter(function(q){return q.n===am})[0];if(!b)return;
+  $("dlg").hidden=true;showTab("plan");if(S.hojas&&b.i!==S.cur)goHoja(b.i);
+  setTool("select");selectObj({kind:"obj",id:b.id});
+}
+function maqInsp(box,o){
+  var am=o.n;if(!am)return;
+  var n=maqBloques().filter(function(b){return b.n===am}).length;
+  box.appendChild(h("div",{class:"acts l"},[
+    mkBtn("Diagrama","on",function(){maqDiagrama(am)},"Abrir (o empezar) el diagrama de esta máquina"),
+    mkBtn("Gabinete","",function(){maqVer("gab",am)},"El gabinete de esta máquina"),
+    mkBtn("Mantenimiento","",function(){maqVer("mant",am)},"Qué se le revisa y cuándo"),
+    mkBtn("Documentos","",function(){ambiDocs(am)},"Gabinete, materiales, borneras, mantenimiento y PDF de esta máquina")]));
+  if(n>1)box.appendChild(h("p",{class:"fine",text:"Hay "+n+" bloques llamados «"+am+"» y comparten el diagrama. Si es otra máquina, cámbiale el nombre."}));
+}
+function maqBloquePon(o){
+  var planta=null,mm=indMarco();
+  if(esqAny()&&mm){hojaViews().some(function(v){if(!indMarco(v.esq)){planta=v.i;return true}return false});if(planta==null)return{ok:false,msg:"Primero pon la nave o el plano de la planta."};goHoja(planta)}
+  var W=o.l*S.ppm,H=o.w*S.ppm,rot=0;
+  if(!(o.l>=.3&&o.w>=.3))return{ok:false,msg:"El largo y el ancho van desde "+lenTextM(.3)+"."};
+  if(W>S.pw-40||H>S.ph-40){if(H<=S.pw-40&&W<=S.ph-40)rot=90;else return{ok:false,msg:"No cabe en esta hoja a su escala. Pon primero la nave, que elige la escala."}}
+  if(W>4000||H>4000)return{ok:false,msg:"Es demasiado larga para esta escala."};
+  /* a lo largo de la nave: si acostada se sale de las paredes y de pie no, va de pie */
+  var xs=[],ys=[];(S.walls||[]).forEach(function(q){[S.nodes[q.a],S.nodes[q.b]].forEach(function(n){if(n){xs.push(n.x);ys.push(n.y)}})});
+  var caja=xs.length?{x0:Math.min.apply(0,xs),x1:Math.max.apply(0,xs),y0:Math.min.apply(0,ys),y1:Math.max.apply(0,ys)}:null;
+  if(!rot&&caja&&W>caja.x1-caja.x0&&W<=caja.y1-caja.y0&&H<=caja.x1-caja.x0&&W<=S.ph-40)rot=90;
+  showTab("plan");setTool("select");
+  var bw=rot?H:W,bh=rot?W:H,x=clamp(view.cx,bw/2+20,S.pw-bw/2-20),y=clamp(view.cy,bh/2+20,S.ph-bh/2-20);
+  var otros=(S.objs||[]).filter(function(b){return b.t===MAQ_T}),i;
+  for(i=0;i<20&&otros.some(function(b){return Math.abs(b.x-x)<Math.max(bw,b.w)/2&&Math.abs(b.y-y)<(bh+(b.rot?b.w:b.h))/2});i++)y=y+bh+15>S.ph-bh/2-20?bh/2+20:y+bh+15;
+  var c={id:newId("o"),t:MAQ_T,x:r1(x),y:r1(y),w:r1(Math.max(2,W)),h:r1(Math.max(2,H)),n:String(o.n||"").trim().slice(0,24)||maqNombre("Máquina")};if(rot)c.rot=rot;
+  if(!S.objs)S.objs=[];S.objs.push(c);commit();
+  selectObj({kind:"obj",id:c.id});render();
+  toast("«"+c.n+"» en el plano: arrástrala a su lugar y tócala para ver lo suyo","Deshacer",undo);
+  return{ok:true,id:c.id,n:c.n};
+}
+function maqBloqueOpen(){
+  var d=$("dlg"),IM=unTecladoTexto()?"text":"decimal",msg=h("p",{class:"msg bad"});d.textContent="";
+  var dl=$("maqDL");if(!dl){dl=h("datalist",{id:"maqDL"});document.body.appendChild(dl)}
+  dl.textContent="";["Corrugadora","Imprenta","Troqueladora","Pegadora","Caldera","Compresor","Enfardadora"].forEach(function(k){dl.appendChild(h("option",{value:maqNombre(k)}))});
+  var nom=h("input",{type:"text",class:"wide","aria-label":"Nombre de la máquina",maxlength:"24",list:"maqDL",style:"width:180px;min-width:0"});nom.value=maqNombre("Máquina");
+  function campo(t,k){var i=h("input",{type:"text",inputmode:IM,"aria-label":t,style:"width:92px;min-width:0"});i.value=lenNumM(MAQB[k]);i.addEventListener("change",function(){var n=parseLen(i.value);if(n>0)MAQB[k]=n;else i.value=lenNumM(MAQB[k])});return h("label",{class:"f"},[t+" ("+unAb()+")",i])}
+  function pon(){var r=maqBloquePon({n:nom.value,l:MAQB.l,w:MAQB.w});if(r.ok)d.hidden=true;else msg.textContent=r.msg}
+  d.appendChild(h("div",{class:"box"},[h("h3",{text:"Máquina en la planta"}),
+    h("div",{class:"acts l"},[h("label",{class:"f"},["Nombre",nom]),campo("Largo","l"),campo("Ancho","w")]),
+    h("p",{class:"fine",text:"Cada máquina tiene su diagrama, su gabinete y su mantenimiento."}),msg,
+    h("div",{class:"acts"},[mkBtn("Cancelar","",function(){d.hidden=true}),mkBtn("Poner en el plano","on",pon)])]));
   d.hidden=false;
 }
 
@@ -29949,7 +30033,7 @@ function dkData(cat){
        dkA("Normas",DKI.nor,function(){openNormas()})]
     ];
     case"ind":return[
-      [dkA("Buscar",DKI.bus,function(){indOpen()},{tk:"industrial"}),dkA("Circuitos",DKI.cir,function(){gabOpen()}),dkA("Gabinete",DKI.maq,function(){gabVer("gab")}),dkA("Simular",DKI.play,function(){simiAbre()}),dkA("Docs",DKI.lisg,function(){ambiDocs()})],
+      [dkA("Buscar",DKI.bus,function(){indOpen()},{tk:"industrial"}),dkA("Máquina",DKI.maq,function(){maqBloqueOpen()}),dkA("Circuitos",DKI.cir,function(){gabOpen()}),dkA("Gabinete",DKI.maq,function(){gabVer("gab")}),dkA("Simular",DKI.play,function(){simiAbre()}),dkA("Docs",DKI.lisg,function(){ambiDocs()})],
       [{kind:"i",k:"cable"},{kind:"i",k:"riel3"},{kind:"i",k:"riel24"},{kind:"i",k:"riel0"}],
       ["guardamotor3","breaker3","breaker1","contactor3","termico3","variador3","motor3"].map(function(k){return{kind:"i",k:k}}),
       ["paro","pulsador_nc","pulsador_na","selector","contacto_na","contacto_nc","bobina","lampara","sensor3","fuente","borne"].map(function(k){return{kind:"i",k:k}}),
@@ -43623,6 +43707,7 @@ function bqItems(){
   a("Simular el diagrama","probar accionar marcha paro motor gira funcionamiento",function(){simiAbre()});
   a("Mantenimiento de máquinas","revision historial cambio falla plan preventivo fecha",function(){gabVer("mant")});
   a("Causas de fallo de los aparatos","averia problema no arranca",function(){gabVer("fallas")});
+  a("Máquina en la planta","bloque maquina corrugadora imprenta equipo planta nave",function(){maqBloqueOpen()});
   a("Documentos por ambiente","pdf gabinete materiales borneras ambiente maquina",function(){ambiDocs()});
   a("Borneras","bornes terminales campo regleta clemas",function(){gabVer("bornes")});
   a("Numerar cables","numero etiqueta alambre",function(){gabNumera()});
@@ -44696,6 +44781,7 @@ function boot(){
     maqAbrir:function(t,ids,auto){var r=maqParse(typeof t==="string"?t:JSON.stringify(t));if(r.err)return{ok:0,err:r.err};var c=maqCandidatas(r.M,!!auto),sel2=ids?c.filter(function(p){return ids.indexOf(p.id)>=0}):c.slice(0,ESQ_HOJAS_MAX);if(!sel2.length)return{ok:0,err:"sin hojas"};var st=maqEstado(r.M,sel2);replacePlan(st,"máquina","todo");return{ok:1,hojas:sel2.length,candidatas:c.length}},
     maqPlanos:function(){return JSON.parse(JSON.stringify(maqPlanos()))},maqMezclar:function(M){return maqMezclar(typeof M==="string"?JSON.parse(M):M,maqPlanos())},maqSoloHojas:function(){return maqSoloHojas(maqPlanos())},
     nave:{pon:navePon,abre:naveOpen,partes:function(id,h){return murPartes(wallOf(id),h)}},
+    maq:{pon:maqBloquePon,abre:maqBloqueOpen,bloques:maqBloques},
     simi:{abre:simiAbre,toca:simiToca,r:function(){var r=SIMI.r;return r&&{mot:r.mot,on:Object.keys(r.on),corto:r.corto,vibra:r.vibra}},reset:function(){simiReset();simiCalc();simiPinta()}},
     mant:{lista:function(am){return mantLista(am).map(function(q){return Object.assign({n:q.o.n,q:q.o.q,id:q.o.e&&q.o.e.id},q.p)})},abre:mantAbre,docs:ambiDocs,hojas:ambiHojas,todos:gabTodos},
     gab:{pon:function(id,o){return gabPon(id,o||{})},ver:gabVer,arma:function(am){return JSON.parse(JSON.stringify(gabArma(am)))},lista:gabMateriales,bornes:gabBorneLista,numera:gabNumera,granja:gabGranjaPlano,open:gabOpen,redes:function(){return gabRedes(S.esq).map(function(r){return r.length})}},
