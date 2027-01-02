@@ -12,12 +12,13 @@
     breaker4:{n:"Breaker o disyuntor, 4 polos",s:"Breaker 4P",l:"Q",w:34,pt:[[-30,-20],[-10,-20],[10,-20],[30,-20],[-30,20],[-10,20],[10,20],[30,20]],k:"termomagnetico flipon pastilla tetrapolar neutro",f:[-30,-10,10,30].reduce(function(a,x){return a.concat(indNA(x),indCruz(x))},[]).concat([["d",-35,0,25,0]])},
     contactor2:{n:"Contactor: contactos de fuerza, 2 polos",s:"Contactor 2P",hijo:"K",w:24,pt:IND_PF,k:"arrancador monofasico",f:x2(function(x){return indNA(x).concat(indLazo(x))}).concat([["d",-25,0,15,0]])},
     motor6:{n:"Motor trifásico de 6 puntas",s:"Motor 6 puntas",l:"M",w:24,pt:IND_P3,k:"estrella triangulo bomba ventilador",f:[["l",-20,-20,-12,-10],["l",0,-20,0,-15],["l",20,-20,12,-10],["l",-20,20,-12,10],["l",0,20,0,15],["l",20,20,12,10],["c",0,0,15],["t",0,1,"M",13],["t",0,10,"3~",8]]},
+    hmi:{n:"HMI (pantalla de operación)",s:"HMI",l:"P",w:28,pt:[[0,-20],[0,20]],k:"pantalla tactil panel operador consola touch",f:[["l",0,-20,0,-12],["p",[[-24,-12],[24,-12],[24,12],[-24,12]],1],["l",0,12,0,20],["t",0,4,"HMI",12]]},
     ent_var:{n:"Entrada de un equipo (variador o arrancador suave)",s:"Entrada equipo",hijo:"U",w:22,pt:[[0,-20],[0,20]],k:"di marcha run borne variador",f:[["l",0,-20,0,-10],["l",0,10,0,20]].concat(indCaja("RUN",20,10,12))}
   };
   Object.keys(N).forEach(function(k){
     N[k].nuevo=1;ESQ_SIM[k]=N[k];TOOLLAYER["i:"+k]="esq";HINTS["i:"+k]="Toca el cuadro donde va: "+N[k].n.toLowerCase();
   });
-  var F=IND_GRUPOS[0][1];F.splice(F.indexOf("breaker3")+1,0,"breaker2","breaker4");F.splice(F.indexOf("contactor3")+1,0,"contactor2");F.splice(F.indexOf("motor3")+1,0,"motor6");IND_GRUPOS[1][1].push("ent_var");
+  var F=IND_GRUPOS[0][1];F.splice(F.indexOf("breaker3")+1,0,"breaker2","breaker4");F.splice(F.indexOf("contactor3")+1,0,"contactor2");F.splice(F.indexOf("motor3")+1,0,"motor6");IND_GRUPOS[1][1].push("hmi","ent_var");
 })();
 
 /* ---------- circuitos preparados ---------- */
@@ -220,11 +221,11 @@ var GAB_MM={
   seccionador3:[90,100,"r",0],breaker1:[18,85,"r",0],breaker2:[36,85,"r",0],breaker3:[54,85,"r",0],breaker4:[72,85,"r",0],guardamotor3:[45,90,"r",0],guardamotor:[45,90,"r",0],fusible:[18,80,"r",0],fusible3:[54,80,"r",0],
   bobina:[18,80,"r",1],bobina_t:[18,80,"r",1],termico3:[45,80,"r",1],variador3:[90,180,"r",2],variador:[90,180,"r",2],suave3:[55,160,"r",2],
   trafo:[100,90,"r",3],fuente:[50,125,"r",3],plc:[110,90,"r",3],borne:[6,50,"r",4],
-  paro:[40,40,"p"],pulsador_na:[30,30,"p"],pulsador_nc:[30,30,"p"],selector:[30,30,"p"],lampara:[30,30,"p"],
+  paro:[40,40,"p"],hmi:[220,160,"p"],pulsador_na:[30,30,"p"],pulsador_nc:[30,30,"p"],selector:[30,30,"p"],lampara:[30,30,"p"],
   motor3:[0,0,"c",0,3],motor1m:[0,0,"c",0,2],motor6:[0,0,"c",0,6],motor:[0,0,"c",0,3],sensor3:[0,0,"c",0,3],fotocelda:[0,0,"c",0,3],sensor:[0,0,"c",0,2],final_na:[0,0,"c",0,2],final_nc:[0,0,"c",0,2],
   presostato:[0,0,"c",0,2],flotador:[0,0,"c",0,2],termostato:[0,0,"c",0,2],valvula:[0,0,"c",0,2],freno:[0,0,"c",0,2],bocina:[0,0,"c",0,2]
 };
-var GAB_VA={r:"Placa",p:"Puerta",c:"Campo"};
+var GAB_VA={r:"Placa",p:"Puerta",k:"Consola",c:"Campo"};
 /* los aparatos de todo el plano: [{e, n nombre, q material, w, h, va, g, pu}] */
 function gabCosas(am){
   var T=indTodos().filter(function(q){return!am||q.am===am}),fz={},out=[],plc=0,bor=0;
@@ -292,7 +293,7 @@ function gabTrazos(m){
   function B(x,y,w,hh,col,g){o.push({k:"p",pts:[[x,y],[x+w,y],[x+w,y+hh],[x,y+hh]],cerrado:1,col:col||INK,w:g||1.3})}
   function T(x,y,s,z,an,rot,mano){o.push({k:"t",x:x,y:y,s:String(s),size:z,col:INK,an:an||"middle",rot:rot||0,mano:mano})}
   function L(a,b,c,d,w,dash){o.push({k:"p",pts:[[a,b],[c,d]],col:INK,w:w||1,dash:dash})}
-  if(m.v==="port")gabPortTrazos(T,L,m);else if(m.v==="lista")gabTabla(T,L,m.pg||1,m.am);else if(m.v==="bornes")gabBornes(T,L,m.pg||1,m.am);else if(m.v==="mant")mantTabla(T,L,m);else if(m.v==="fallas")mantFallas(T,L,m);else if(m.v==="calor")calTabla(T,L,m);else gabDibujo(B,T,L,o,m.am);
+  if(m.v==="port")gabPortTrazos(T,L,m);else if(m.v==="gab"&&m.pg>1)gabRotulos(T,L,B,o,m.pg-1,m.am);else if(m.v==="lista")gabTabla(T,L,m.pg||1,m.am);else if(m.v==="bornes")gabBornes(T,L,m.pg||1,m.am);else if(m.v==="mant")mantTabla(T,L,m);else if(m.v==="fallas")mantFallas(T,L,m);else if(m.v==="calor")calTabla(T,L,m);else gabDibujo(B,T,L,o,m.am);
   return o;
 }
 function gabCabe(s,w,hh,max){                                // letra que cabe en la caja, acostada o parada
@@ -341,12 +342,64 @@ function gabDibujo(B,T,L,o,am){
   });
   T(550,692,G.W+" × "+G.H+" × "+G.D+" mm (ancho, alto, fondo) · "+G.filas.length+(G.filas.length===1?" fila":" filas")+" · 20 % de riel libre",13);
 }
+/* ---------- los rótulos de la puerta y de las consolas ---------- */
+/* lo que dice cada rótulo: el equipo y lo que hace el botón, piloto o pantalla */
+var GAB_HACE={pulsador_na:"Marcha",pulsador_nc:"Paro",paro:"Paro emergencia",lampara:"En marcha",selector:"Selector",hmi:"HMI"};
+function gabRotulo(e,F){                                     // F: los demás del mismo tablero
+  var h=GAB_HACE[e.s]||indDef(e).s||"",M=(F||[]).map(function(a){return a.e}).filter(function(q){return e.eq&&q.eq===e.eq});
+  var seg=M.some(function(q){return q.s==="paro"}),na=M.filter(function(q){return q.s==="pulsador_na"}).sort(function(a,b){return a.x-b.x});
+  if(seg&&e.s==="pulsador_na")h="Rearme";else if(seg&&e.s==="lampara")h="Listo";
+  else if(e.s==="pulsador_na"&&na.length===2)h=na[0]===e?"Adelante":"Reversa";      // inversión de giro
+  return{eq:trP(e.eq||""),que:e.que&&e.que!=="-"?e.que:trP(h)};
+}
+/* los tableros con mando: la puerta y cada consola, con lo suyo ordenado por equipo */
+function gabTableros(am){
+  var M={},L=[];
+  gabCosas(am).L.forEach(function(a){
+    if(a.va!=="p"&&a.va!=="k")return;
+    var k=a.va==="p"?"":(a.e.cons||"Consola 1");
+    if(!M[k]){M[k]={n:k||"Puerta",L:[]};L.push(M[k])}
+    M[k].L.push(a);
+  });
+  L.sort(function(a,b){return(a.n==="Puerta"?0:1)-(b.n==="Puerta"?0:1)||a.n.localeCompare(b.n,"es",{numeric:true})});
+  L.forEach(function(t){t.L.sort(function(a,b){return String(a.e.eq||"").localeCompare(String(b.e.eq||""),"es",{numeric:true})||String(a.n).localeCompare(String(b.n),"es",{numeric:true})})});
+  return L;
+}
+/* hojas de a 6 columnas por 4 renglones; cada tablero empieza su renglón */
+function gabRotPag(am){
+  var P=[[]],r=0;
+  gabTableros(am).forEach(function(t){
+    for(var i=0;i<t.L.length;i+=6){
+      if(r===4){P.push([]);r=0}
+      P[P.length-1].push({n:t.n,L:t.L.slice(i,i+6),todos:t.L,sigue:i>0});r++;
+    }
+  });
+  return P[0].length?P:[];
+}
+function gabRotulos(T,L,B,o,pg,am){
+  var P=gabRotPag(am)[pg-1];
+  if(!P){T(550,360,"Aquí salen los rótulos de la puerta y de las consolas",22,"middle",0,1);return}
+  P.forEach(function(f,r){
+    var y=46+r*164;
+    T(52,y+10,trP(f.n)+(f.sigue?" …":""),15,"start");L(50,y+16,1040,y+16,1.4);
+    f.L.forEach(function(a,c){
+      var x=52+c*165,cx=x+75,cy=y+56,e=a.e,q=gabRotulo(e,f.todos);
+      if(e.s==="hmi")B(x+20,y+28,110,56,RED,1.6);
+      else{o.push({k:"c",x:cx,y:cy,r:e.s==="paro"?30:22,col:RED,w:1.6});if(e.s==="paro")o.push({k:"c",x:cx,y:cy,r:18,col:RED,w:1.4});
+        if(e.s==="lampara"){L(cx-15,cy-15,cx+15,cy+15,1);L(cx+15,cy-15,cx-15,cy+15,1)}}
+      T(cx,y+102,a.n,13,"middle",0,1);
+      B(x+4,y+108,142,42,INK,1.4);
+      T(cx,y+124,mpCorta(q.eq,13,136,0),13);T(cx,y+142,mpCorta(q.que,13,136,0),13);
+    });
+  });
+}
+
 /* ---------- lista de materiales ---------- */
 function gabMateriales(am){
   var G=gabArma(am),por={},out=[];if(G.nada)return out;
   G.L.forEach(function(a){
     var esp=a.e&&(a.e.esp||ampTexto(a.e,a.am))||"",k=a.q+"|"+esp+"|"+a.va;
-    if(!por[k]){por[k]={c:0,q:a.q,esp:esp,va:GAB_VA[a.va],N:[],o:"rpc".indexOf(a.va)*10+(a.g||0),u:"pza"};out.push(por[k])}
+    if(!por[k]){por[k]={c:0,q:a.q,esp:esp,va:GAB_VA[a.va],N:[],o:"rpkc".indexOf(a.va)*10+(a.g||0),u:"pza"};out.push(por[k])}
     por[k].c++;por[k].N.push(a.n+(a.va==="c"&&a.e&&a.e.eq?" ("+a.e.eq+")":""));
   });
   out.sort(function(a,b){return a.o-b.o});
@@ -422,7 +475,7 @@ function gabBornes(T,L,pg,am){
   }
 }
 function gabHojasV(v,am){return hojaViews().filter(function(q){var m=indMarco(q.esq);return m&&m.v===v&&(m.am||"")===(am||"")})}
-function gabCuantas(v,am){return v==="lista"?gabListaPag(am).length:(v==="mant"?mantPag(am).length:(v==="fallas"?mantFPag(am).length:(v==="bornes"?Math.max(1,Math.ceil(gabBorneLista(am).length/70)):1)))}
+function gabCuantas(v,am){return v==="gab"?1+gabRotPag(am).length:v==="lista"?gabListaPag(am).length:(v==="mant"?mantPag(am).length:(v==="fallas"?mantFPag(am).length:(v==="bornes"?Math.max(1,Math.ceil(gabBorneLista(am).length/70)):1)))}
 function gabNom(v,am){return(am?am+" · ":"")+GAB_DOCS.filter(function(q){return q[0]===v})[0][1]}
 /* hace las hojas calculadas que falten, sin guardar: ¿hizo alguna? */
 function gabFaltan(v,am){var n=gabHojasV(v,am).length,k=gabCuantas(v,am),i;for(i=n;i<k;i++)gabHoja(gabNom(v,am)+(i?" "+(i+1):""),v,i+1,am);if(v==="port"&&k>n)gabPortMueve(am);return k>n}
@@ -522,6 +575,11 @@ function gabInsp(box,o){
   esqField(box,"Dato","esp",o);
   if(MANT_DE[o.s])box.appendChild(mkBtn("Mantenimiento","",function(){mantAbre(o.id)},"Revisiones, causas de fallo, historial y próximo cambio"));
   indSel(box,"Va en",[["",GAB_VA[M[2]]+" (normal)"]].concat(Object.keys(GAB_VA).filter(function(k){return k!==M[2]}).map(function(k){return[k,GAB_VA[k]]})),o.va||"",function(v){var c=selObj();if(c){indPon(c,"va",v);commit()}});
+  if((o.va||M[2])==="k"){
+    var co=h("input",{type:"text",class:"wide","aria-label":"Consola",maxlength:"30",placeholder:"Consola 1"});co.value=o.cons||"";
+    co.addEventListener("change",function(){var c=selObj();if(c){indPon(c,"cons",co.value.trim());commit()}});
+    box.appendChild(h("label",{class:"f"},["Consola",co]));
+  }
   if((o.va||M[2])==="r"){
     var an=h("input",{type:"number",min:"5",max:"800",class:"wide","aria-label":"Ancho en mm",placeholder:"normal"});an.value=o.an||"";
     an.addEventListener("change",function(){var c=selObj(),v=+an.value;if(c){indPon(c,"an",v>=5&&v<=800?Math.round(v):0);commit()}});

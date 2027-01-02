@@ -84,7 +84,7 @@ function esqCleanEl(e,st){
   if(e.au)o.au=1;
   if(okId(e.de))o.de=e.de;
   esqOpt(o,"que",esqS(e.que,30));esqOpt(o,"amp",esqS(e.amp,16));esqOpt(o,"eq",esqS(e.eq,40));esqOpt(o,"esp",esqS(e.esp,40));           // equipo, dato, lugar y ancho (gabinete.js)
-  if(e.va==="r"||e.va==="p"||e.va==="c")o.va=e.va;
+  if(e.va==="r"||e.va==="p"||e.va==="k"||e.va==="c")o.va=e.va;esqOpt(o,"cons",esqS(e.cons,30));
   if(e.seg)o.seg=1;
   if(e.hi){var hh=mantHist(e.hi);if(hh.length)o.hi=hh}
   if(esqN(e.mm)&&e.mm>=1&&e.mm<=120)o.mm=Math.round(e.mm);

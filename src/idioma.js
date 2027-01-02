@@ -15,6 +15,7 @@ var LG_D={"Marcha":["Start","Marche"],"Paro":["Stop","Arrêt"],"Paro NC":["Stop 
 "Fuerza":["Power","Puissance"],"Mando":["Control","Commande"],"Gabinete":["Cabinet","Armoire"],"Materiales":["Parts list","Nomenclature"],"Borneras":["Terminals","Borniers"],"Mantenimiento":["Maintenance","Entretien"],"Causas de fallo":["Failure causes","Causes de panne"],"Calor y aire":["Heat & A/C","Chaleur et clim"],"Portada":["Cover","Garde"],
 "Proyecto":["Project","Projet"],"Contenido":["Title","Contenu"],"Fecha · Revisión":["Date · Revision","Date · Révision"],"Hoja":["Sheet","Folio"],"Esquema eléctrico":["Electrical diagram","Schéma électrique"],
 "Diagramas eléctricos":["Electrical diagrams","Schémas électriques"],"Equipo o máquina":["Machine","Machine"],"Cliente":["Customer","Client"],"Ubicación":["Location","Lieu"],"Alimentación":["Power supply","Alimentation"],"Número de serie":["Serial No.","No de série"],"Dibujó":["Drawn by","Dessiné par"],"Fecha":["Date","Date"],"Revisión":["Revision","Révision"],"Descripción":["Description","Description"],"Índice de hojas":["Sheet index","Liste des folios"],
+"En marcha":["Running","En marche"],"Rearme":["Reset","Réarmement"],"Listo":["Ready","Prêt"],"Adelante":["Forward","Avant"],"Reversa":["Reverse","Arrière"],"Puerta":["Door","Porte"],"Consola":["Console","Pupitre"],"Consola 1":["Console 1","Pupitre 1"],"HMI":["HMI","IHM"],
 "NA":["NO","NO"],"NC":["NC","NF"],"más":["more","de plus"]};
 function lgModo(){return(S&&S.par&&S.par.lg)||window.__langDefault||"en"}
 function lgUna(x,k){

@@ -47,3 +47,39 @@ with sync_playwright() as p:
         D = e.S(); pg.evaluate("t=>window.__plano.load(t)", __import__('json').dumps(D)); pg.wait_for_timeout(400)
         ok('la portada se guarda y se abre igual', sum(1 for i, h in enumerate(e.S()['hojas']) for q in ((e.S() if i == e.S()['cur'] else h).get('esq') or []) if q['t'] == 'marco' and q.get('v') == 'port') == 3)
     ok('sin errores', not e.errs, e.errs[:3])
+
+# rótulos de la puerta y las consolas, y el HMI
+with sync_playwright() as p:
+    e = Ed(p, mobile=False, w=1280, h=900, full=False, croquis=False, granja=True)
+    e.ctx.add_init_script('window.__langDefault="en"; window.__centroDefault=0'); e.open(1500); pg = e.pg
+    def hojas():
+        D = e.S(); return [(h['n'], (D if i == D['cur'] else h).get('esq') or []) for i, h in enumerate(D['hojas'])]
+    n = [h for h, _ in hojas()]
+    ok('la granja trae su hoja de rótulos', 'Alimento · Gabinete 2' in n, n)
+    pg.evaluate("window.__plano.goHoja(%d)" % n.index('Alimento · Gabinete 2')); pg.wait_for_timeout(600); t = textos(pg)
+    ok('cada botón de la puerta tiene su rótulo', all(x in t for x in ['Door', 'Conveyor 1', 'Start', 'Stop', 'E-stop', 'Running', 'Reset', 'Forward', 'Reverse']), t[:30])
+    e.shot('rotulos')
+    pg.evaluate("window.__plano.goHoja(%d)" % n.index('Alimento · Mando 1')); pg.wait_for_timeout(600)
+    b = [q for q in dict(hojas())['Alimento · Mando 1'] if q.get('s') == 'pulsador_na'][0]['id']
+    pg.evaluate("i=>window.__plano.selOne('esq:'+i)", b); pg.wait_for_timeout(300)
+    pg.locator('select[aria-label="Va en"]').first.select_option('k'); pg.wait_for_timeout(400)
+    ok('se puede mandar a una consola', pg.locator('input[aria-label="Consola"]').count() >= 1)
+    h = pg.evaluate("window.__plano.ind.poner('hmi',800,300)"); pg.wait_for_timeout(300)
+    ok('hay símbolo de HMI', any(q.get('s') == 'hmi' for _, L in hojas() for q in L))
+    pg.evaluate("window.__plano.goHoja(%d)" % n.index('Alimento · Gabinete 2')); pg.wait_for_timeout(600); t = textos(pg)
+    ok('la consola sale aparte con lo suyo', 'Console 1' in t and 'HMI' in t, t[:40])
+    e.shot('consola')
+    ok('sin errores', not e.errs, e.errs[:3])
+
+# la nave o granja se ve aparte, como «⌂ Casa»
+with sync_playwright() as p:
+    e = Ed(p, mobile=False, w=1280, h=900, full=True, croquis=False, granja=True).open(1500); pg = e.pg
+    ok('hay botón «⌂ Nave» junto a «⌂ Casa»', pg.locator('#hojas button.nave').count() == 1)
+    pg.click('#hojas button.nave'); pg.wait_for_timeout(1200)
+    def vista(): return pg.evaluate("[].map.call(document.querySelectorAll('#sdg .casapg text'),function(t){return t.textContent})")
+    t = vista()
+    ok('se ve la granja sola', 'Granja' in t and 'Planta baja' not in t, t[:20])
+    pg.click('#sdg [aria-label="Volver al plano"]'); pg.wait_for_timeout(700)
+    pg.click('#hojas button.casa:not(.nave)'); pg.wait_for_timeout(1200); t = vista()
+    ok('y «⌂ Casa» sigue con la casa', 'Granja' not in t and any('Planta baja' in x for x in t), t[:20])
+    ok('sin errores', not e.errs, e.errs[:3])

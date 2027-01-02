@@ -298,7 +298,7 @@ function casaCabeIzq(g,x,y,s,max,size,o){
 
 /* ---------- los botones de «Torre» en «Casa completa» ---------- */
 function torreBarra(bar,fila,D){
-  var opc=[["Toda la casa",TORRE.q==="casa",function(){TORRE.q="casa";casaRepinta()},"Todos los pisos completos"]];
+  var opc=[[(CASA.nave?"Toda la nave":"Toda la casa"),TORRE.q==="casa",function(){TORRE.q="casa";casaRepinta()},"Todos los pisos completos"]];
   if(torreZona(D,"gradas")!==undefined)opc.push(["Solo las gradas",TORRE.q==="gradas",function(){TORRE.q="gradas";casaRepinta()},"Solo la columna de las gradas, piso sobre piso"]);
   if(TORRE.amb)opc.push(["Solo «"+TORRE.amb.n+"»",TORRE.q==="amb",function(){TORRE.q="amb";casaRepinta()},"Lo que queda arriba y abajo de este ambiente"]);
   bar.appendChild(casaChips(opc));
@@ -318,4 +318,4 @@ function torreDesde(inf){
   TORRE.q=(grDeCuarto(inf)||/grada|escalera/i.test(inf.r.n||""))&&torreZona(D,"gradas")!==undefined?"gradas":"amb";
   torreAbrir(D);
 }
-function torreAbrir(D){CASA.d=D||casaData();if(!CASA.d)return;CASA.v="torre";CASA.z=1;CASA.vy=null;sdGo(casaPantalla)}
+function torreAbrir(D){CASA.nave=false;CASA.d=D||casaData();if(!CASA.d)return;CASA.v="torre";CASA.z=1;CASA.vy=null;sdGo(casaPantalla)}
